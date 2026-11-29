@@ -10,12 +10,12 @@ const reviewed=Object.freeze({
   learn:{file:"library-books.webp",sha:"40f423c29636b5553946bb5f8095cd93d786bd2b78cbcda2dc8a1697d206427e",alt:"A tightly cropped bookshelf filled with books",caption:"Actual reading collection"}
 });
 const items=Object.freeze([
-  {key:"podcast",href:"/podcast/",title:"Podcast",desc:"Long-form conversations and interviews.",mark:"01",asset:"/professional/podcast-cover.webp",alt:"",caption:"Show artwork"},
-  {key:"work",href:"/work/",title:"Work / Projects",desc:"Software, tools and documented engineering work.",mark:"02"},
-  {key:"research",href:"/research/",title:"Research",desc:"Mathematics, science and ongoing exploration.",mark:"03"},
-  {key:"writing",href:"/fieldnotes/",title:"Writing / Books",desc:"Essays, manuscripts and creative work.",mark:"04"},
-  {key:"learn",href:"/courses/",title:"Learn",desc:"Lessons, reading and practical education.",mark:"05"},
-  {key:"setup",href:"/setup/",title:"My Setup",desc:"The tools and workspace behind the show.",mark:"06"}
+  {key:"writing",href:"/fieldnotes/",title:"Writing / Books",desc:"Essays, manuscripts and creative work as they become available.",mark:"01"},
+  {key:"learn",href:"/courses/",title:"Learn",desc:"Practical education, reading and accessible workflows. The core curriculum is intended to remain free.",mark:"02"},
+  {key:"work",href:"/work/",title:"Work / Projects",desc:"Software, accessibility experiments and documented engineering work.",mark:"03"},
+  {key:"podcast",href:"/podcast/",title:"Podcast",desc:"Long-form conversations and interviews.",mark:"04",asset:"/professional/podcast-cover.webp",alt:"",caption:"Show artwork"},
+  {key:"research",href:"/research/",title:"Research",desc:"Mathematics, science and ongoing exploration.",mark:"05"},
+  {key:"setup",href:"/setup/",title:"My Setup",desc:"The tools and developing workspace behind the work.",mark:"06"}
 ]);
 const portrait="/professional/devon-portrait.avif";
 const cover="/professional/podcast-cover.webp";
@@ -40,7 +40,7 @@ function replaceRegion(html,key,contents){
   return html.slice(0,a)+contents+html.slice(b+end.length);
 }
 export function renderEditorialCollection(assets){
-  return '<section class="editorial-collection" aria-labelledby="editorial-title"><header><div><p class="eyebrow">THE WORK BEHIND THE SHOW</p><h2 id="editorial-title">Explore the work.</h2></div><p>Real projects, real learning and recorded conversations. More as it is finished.</p></header><div class="editorial-grid">'+items.map(item=>{
+  return '<section class="editorial-collection" aria-labelledby="editorial-title"><header><div><p class="eyebrow">THE PUBLIC LIBRARY</p><h2 id="editorial-title">Explore the work.</h2></div><p>Real projects, real learning and recorded conversations. More as it is finished.</p></header><div class="editorial-grid">'+items.map(item=>{
     const a=assets[item.key];
     return '<article class="editorial-card"><div class="editorial-card-media">'+(a?'<img src="'+esc(a.src)+'" alt="'+esc(a.alt)+'" loading="lazy" decoding="async">':'<span class="artmark" aria-hidden="true">'+item.mark+'</span>')+'</div><div class="editorial-card-copy"><h3>'+item.title+'</h3><p>'+item.desc+'</p>'+(a?'<small>'+esc(a.caption)+'</small>':'')+'<a class="editorial-card-link" href="'+item.href+'">Explore '+item.title+' <span aria-hidden="true">↗</span></a></div></article>';
   }).join("")+'</div></section>';

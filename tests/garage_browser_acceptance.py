@@ -21,7 +21,9 @@ ENTRY = "/" if HOME else "/garage/"
 def open_preview(page, path=ENTRY):
     response = page.goto(origin + path)
     assert response and response.status == 200
-    expect(page.get_by_role("heading", name="The Devon Alan Akins Podcast.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Devon Alan Akins.", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Read my writing")).to_be_visible()
+    assert page.get_by_role("link", name="Read my writing").get_attribute("href") == "/fieldnotes/"
     expect(page.get_by_role("link", name="Explore the podcast")).to_be_visible()
     assert page.get_by_role("link", name="Explore the podcast").get_attribute("href") == "/podcast/"
     expect(page.locator('[data-zone="podcast"]')).to_have_attribute("aria-pressed","true")
@@ -45,10 +47,11 @@ try:
                 page.get_by_text("Menu", exact=True).click()
                 expect(page.get_by_role("navigation", name="Site navigation")).to_be_visible()
                 page.get_by_text("Menu", exact=True).click()
-                page.get_by_role("link", name="Explore the podcast").focus()
-                expect(page.get_by_role("link", name="Explore the podcast")).to_be_focused()
+                page.get_by_role("link", name="Read my writing").focus()
+                expect(page.get_by_role("link", name="Read my writing")).to_be_focused()
                 expect(page.locator(".editorial-grid")).to_be_visible()
                 assert page.locator(".editorial-card").count() == 6
+                assert page.locator(".editorial-card-link").evaluate_all("(links) => links.map(a => a.getAttribute('href'))") == ["/fieldnotes/", "/courses/", "/work/", "/podcast/", "/research/", "/setup/"]
                 for anchor in page.locator(".zones a, .hero-actions a, .episode-link, .discover a, .menu nav a, .editorial-card-link").all():
                     href = anchor.get_attribute("href")
                     assert page.request.get(origin + href).ok, href
@@ -68,14 +71,15 @@ try:
             expect(page.locator("#studio-fallback-note")).to_be_visible()
             expect(page.locator("#enable")).to_be_hidden()
             expect(page.locator(".fallback")).to_be_visible()
+            expect(page.get_by_role("link", name="Read my writing")).to_be_visible()
             expect(page.get_by_role("link", name="Explore the podcast")).to_be_visible()
             expect(page.get_by_role("link", name="Live ↗", exact=True)).to_be_visible()
             page.close()
             if HOME:
                 page = browser.new_page(viewport={"width":393,"height":852})
                 open_preview(page, "/garage/")
-                page.get_by_role("link", name="Explore the podcast").click()
-                assert page.url == origin + "/podcast/"
+                page.get_by_role("link", name="Read my writing").click()
+                assert page.url == origin + "/fieldnotes/"
                 assert page.locator("body").get_attribute("data-garage-preview") is None
                 assert page.locator("html").get_attribute("data-garage-editorial") == "true"
                 page.close()

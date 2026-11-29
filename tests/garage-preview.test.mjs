@@ -24,9 +24,14 @@ test("six named perspectives and ordinary link fallbacks",()=>{
   assert.match(scene,/import\("three"\)/);
   assert.match(scene,/webglcontextlost/);
 });
-test("podcast is primary, personal interests are subordinate",()=>{
-  assert.match(html,/<h1 id="title">The Devon Alan Akins <span>Podcast\.<\/span><\/h1>/);
-  assert.match(html,/<a class="button primary" href="\/podcast\/"/);
+test("author identity is primary; podcast remains the flagship media destination",()=>{
+  assert.match(html,/<h1 id="title">Devon Alan <span>Akins\.<\/span><\/h1>/);
+  assert.match(html,/<a class="button primary" href="\/fieldnotes\/">Read my writing/);
+  assert.match(html,/<a class="button secondary" href="\/podcast\/">Explore the podcast/);
+  assert.ok(html.indexOf("FROM THE AUTHOR") < html.indexOf("GARAGE_EPISODE_START"));
+  const collection=renderEditorialCollection({});
+  assert.deepEqual([...collection.matchAll(/class="editorial-card-link" href="([^"]+)"/g)].map(x=>x[1]),["/fieldnotes/","/courses/","/work/","/podcast/","/research/","/setup/"]);
+  assert.match(collection,/core curriculum is intended to remain free/);
   assert.match(html,/data-zone="podcast" aria-pressed="true"/);
   assert.match(scene,/let selected="podcast"/);
   assert.match(html,/Personal interests/);
