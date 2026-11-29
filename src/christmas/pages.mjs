@@ -1,0 +1,180 @@
+import { chapters, wishes } from "./content.mjs";
+import { illustration } from "./art.mjs";
+
+const first = chapters[0];
+const last = chapters.at(-1);
+const chapterURL = (chapter) => "#" + chapter.id;
+const text = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const star = '<span class="stamp" aria-hidden="true">✧</span>';
+const outArrow = '<svg class="out-arrow" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 11l8-8M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+const lights = '<div class="lights" aria-hidden="true"></div>';
+const summary = "Synthetic development preview. Selections and bookmarks stay in this browser.";
+
+function frame({ title, kind, content }) {
+  const source = kind === "entry" ? "../../src/christmas" : "../../../src/christmas";
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#162a22">
+  <meta name="referrer" content="no-referrer">
+  <title>${text(title)} · Christmas ’93</title>
+  <link rel="stylesheet" href="${source}/theme.css">
+  <script type="module" src="${source}/${kind}.ts"></script>
+</head>
+<body class="${kind}">
+  <a class="skip" href="#main">Skip to content</a>
+  ${content}
+</body>
+</html>`;
+}
+
+function header({ book = false } = {}) {
+  return `<header class="mast">
+    <a class="identity" href="${book ? "../" : "#main"}">
+      <span class="monogram" aria-hidden="true">D</span>
+      <span>Devon Akins<small>Christmas ’93</small></span>
+    </a>
+    <nav class="mast-links" aria-label="Site">
+      ${book ? '<a href="../#main">Close book</a>' : ""}
+      <a href="https://devonakins.com/">DevonAkins.com ${outArrow}</a>
+    </nav>
+  </header>`;
+}
+
+export function renderEntry() {
+  return frame({
+    title: "Our Adventure Book",
+    kind: "entry",
+    content: `
+    ${header()}
+    <main class="entry-main" id="main" tabindex="-1">
+      ${lights}
+      <section class="gift-scene" aria-labelledby="entry-title">
+        <div class="room" aria-hidden="true"></div>
+        <div class="gift-copy">
+          <p class="eyebrow">A Christmas gift</p>
+          <h1 id="entry-title">Our<br> Adventure <em>Book</em></h1>
+          <p class="dedication">For my favorite adventure.</p>
+          <p class="intro-copy">A Christmas scrapbook with six chapters, little keepsakes and a letter tucked into the final page.</p>
+          <div class="entry-actions">
+            <button class="button primary" data-unwrap type="button" hidden>Unwrap the gift <span aria-hidden="true">→</span></button>
+            <a class="button secondary" href="./book/${chapterURL(first)}">Open the book</a>
+          </div>
+          <a class="letter-link" data-resume hidden>Resume bookmarked page</a>
+          <a class="letter-link" href="./book/${chapterURL(last)}">Go straight to the letter ${outArrow}</a>
+          <div class="effect-controls" hidden>
+            <button class="button quiet" data-sound type="button" aria-pressed="false">Sound</button>
+            <button class="button quiet" data-motion type="button" aria-pressed="false">Pause effects</button>
+          </div>
+          <p class="sr-only" role="status" data-opening-status></p>
+        </div>
+        <div class="gift-art" aria-hidden="true">
+          <div class="burst">
+            ${Array.from({ length: 18 }, (_, index) => `<i style="--i:${index}"></i>`).join("")}
+          </div>
+          <div class="gift-cover miniature"><span>Our Adventure<br>Book</span>${star}</div>
+          <div class="present">
+            <div class="present-base"></div>
+            <div class="present-lid"></div>
+            <div class="ribbon"><i></i><b></b></div>
+            <div class="gift-tag">For you</div>
+          </div>
+        </div>
+      </section>
+      <p class="preview-foot">Synthetic development preview</p>
+    </main>`,
+  });
+}
+
+function keepsake(chapter) {
+  return `<details class="keepsake-note">
+    <summary>${star}<span>Discover a keepsake</span></summary>
+    <div class="keepsake-inside">
+      <strong>${text(chapter.keepsake.name)}</strong>
+      <p>${text(chapter.keepsake.note)}</p>
+      <button class="button paper-button" type="button" data-collect="${chapter.id}" aria-pressed="false" hidden>Keep ${text(chapter.keepsake.name.toLowerCase())}</button>
+    </div>
+  </details>`;
+}
+
+function chapterPage(chapter, index) {
+  const folio = index * 2 + 1;
+  return `<article class="spread" id="${chapter.id}" aria-labelledby="${chapter.id}-heading">
+    <div class="page verso">
+      <p class="eyebrow page-label">Chapter 0${index + 1} <span aria-hidden="true">/</span> ${text(chapter.subtitle)}</p>
+      <h2 id="${chapter.id}-heading" tabindex="-1">${text(chapter.title)}</h2>
+      <div class="flourish" aria-hidden="true">✧</div>
+      <p class="lead">${text(chapter.lead)}</p>
+      ${chapter.paragraphs.map((line) => `<p>${text(line)}</p>`).join("")}
+      ${chapter.note ? `<p class="note">${text(chapter.note)}</p>` : ""}
+      ${chapter.timeline ? `<ol class="timeline">${chapter.timeline.map((label) => `<li>${text(label)} <small>Memory placeholder</small></li>`).join("")}</ol>` : ""}
+      <span class="folio" aria-hidden="true">${folio}</span>
+    </div>
+    <div class="page recto">
+      ${chapter.letter ? `<div class="envelope">
+        <div class="letter-snow" aria-hidden="true">
+          ${Array.from({ length: 8 }, (_, index) => `<i style="--i:${index}"></i>`).join("")}
+        </div>
+        ${illustration("mistletoe")}
+        <div class="letter-paper"><p class="eyebrow">Sample letter</p>${chapter.letter.map((line) => `<p>${text(line)}</p>`).join("")}</div>
+      </div>` : `<figure class="photo ${chapter.art}">
+        <div class="photo-inset">
+          ${illustration(chapter.art)}
+          <span class="photo-label">${chapter.art === "map" ? "Adventure map" : "Illustrated placeholder"}</span>
+        </div>
+        <figcaption>${text(chapter.caption)}</figcaption>
+      </figure>`}
+      ${chapter.art === "map" ? `<div class="wishes">
+        <h3>Ideas to bookmark</h3>
+        <ul>${wishes.map(({ id, label }) => `<li><span data-wish-fallback>${text(label)}</span><button type="button" class="button paper-button" data-wish="${id}" aria-pressed="false" hidden>${text(label)}</button></li>`).join("")}</ul>
+      </div>` : ""}
+      ${keepsake(chapter)}
+      <span class="folio" aria-hidden="true">${folio + 1}</span>
+    </div>
+  </article>`;
+}
+
+export function renderBook() {
+  return frame({
+    title: "Our Adventure Book",
+    kind: "book",
+    content: `
+    ${header({ book: true })}
+    <main id="main" tabindex="-1" class="book-main">
+      ${lights}
+      <header class="book-header">
+        <div>
+          <p class="eyebrow">Christmas ’93</p>
+          <h1>Our Adventure Book</h1>
+          <p class="dedication">For my favorite adventure.</p>
+        </div>
+        <div class="book-tools">
+          <button class="button quiet" data-bookmark type="button" aria-pressed="false" hidden>Bookmark page</button>
+          <button class="button quiet" data-open-collection type="button" aria-haspopup="dialog" hidden>Keepsakes <span data-count>0</span></button>
+        </div>
+      </header>
+      <nav class="contents" aria-label="Chapters">
+        <ol>${chapters.map((chapter, index) => `<li><a href="${chapterURL(chapter)}" data-chapter-link aria-label="0${index + 1} ${text(chapter.title)}">0${index + 1} <span>${text(chapter.title)}</span></a></li>`).join("")}</ol>
+      </nav>
+      <div class="bookbinding">
+        ${chapters.map(chapterPage).join("")}
+      </div>
+      <nav class="page-turns" aria-label="Page controls">
+        <a class="button secondary" data-previous hidden>← Previous</a>
+        <a class="letter-link" href="${chapterURL(last)}" data-letter-link>Read the letter ${outArrow}</a>
+        <a class="button primary" data-next hidden>Next page →</a>
+      </nav>
+      <p class="preview-foot">${summary}</p>
+      <p role="status" class="sr-only" data-book-status></p>
+    </main>
+    <dialog class="collection" aria-labelledby="collection-title">
+      <div class="collection-header"><div><p class="eyebrow">Our Adventure Book</p><h2 id="collection-title">Keepsakes</h2></div>
+      <button class="button quiet" type="button" data-close-collection>Close</button></div>
+      <p data-empty-collection>Any keepsakes you save will be here.</p>
+      <ul class="collection-list">${chapters.map((chapter) => `<li data-found="${chapter.id}" hidden>${star}<div><strong>${text(chapter.keepsake.name)}</strong><p>${text(chapter.keepsake.note)}</p></div></li>`).join("")}</ul>
+    </dialog>`,
+  });
+}

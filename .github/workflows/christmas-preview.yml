@@ -1,0 +1,45 @@
+name: Christmas scrapbook review
+on:
+  pull_request:
+    paths:
+      - 'src/christmas/**'
+      - 'scripts/build-christmas-preview.mjs'
+      - 'tests/christmas*'
+      - '.github/workflows/christmas-preview.yml'
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Build the preview and prove the Worker release excludes it
+        run: |
+          LABORATORY_SITE_CANDIDATE=1 npm run build
+          npm run build:christmas-preview
+          node --test tests/christmas-preview.test.mjs
+          node tests/christmas_release_boundary.mjs
+      - run: python3 -m pip install --disable-pip-version-check playwright==1.57.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - name: Check actual review pages in Chromium and WebKit
+        run: |
+          python3 tests/christmas_preview_browser.py --engine chromium
+          python3 tests/christmas_preview_browser.py --engine webkit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: christmas-scrapbook-screenshots
+          path: .artifacts/christmas-93/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
