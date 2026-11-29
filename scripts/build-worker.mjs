@@ -34,6 +34,7 @@ async function walk(dir) {
 // other design variants retain their original assets and behavior.
 if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
   await rm("dist/professional/cinematic",{recursive:true,force:true});
+  execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
 }
 const files = await walk("dist");
 const assets = {};

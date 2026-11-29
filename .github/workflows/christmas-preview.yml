@@ -1,0 +1,61 @@
+name: Christmas scrapbook review
+on:
+  pull_request:
+    paths:
+      - 'src/christmas/**'
+      - 'scripts/build-christmas-preview.mjs'
+      - 'tests/christmas*'
+      - 'scripts/build-worker.mjs'
+      - 'scripts/pages.mjs'
+      - 'scripts/verify-public-christmas.mjs'
+      - 'src/professional/research-facility.mjs'
+      - 'src/worker.mjs'
+      - 'tests/fixtures/christmas-private.mjs'
+      - 'scripts/prepare-christmas-release.mjs'
+      - 'wrangler.family.jsonc'
+      - 'package.json'
+      - '.github/workflows/christmas-preview.yml'
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Build the preview and prove the Worker release excludes it
+        run: |
+          LABORATORY_SITE_CANDIDATE=1 npm run build
+          npm run build:christmas-preview
+          npm run build:christmas-private-shell
+          node --test tests/christmas-preview.test.mjs tests/christmas-private.test.mjs
+          node tests/christmas_release_boundary.mjs
+      - run: python3 -m pip install --disable-pip-version-check playwright==1.57.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - name: Check actual review pages in Chromium and WebKit
+        run: |
+          python3 tests/christmas_preview_browser.py --engine chromium
+          python3 tests/christmas_preview_browser.py --engine webkit
+          python3 tests/christmas_preview_browser.py --engine chromium --public-build --out .artifacts/christmas-93/screenshots/public
+          python3 tests/christmas_diorama_browser.py --public-build
+      - name: Verify the isolated family Worker with local workerd and R2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/christmas" --no-save --no-package-lock --no-fund --no-audit miniflare@5.20261104.0-beta
+          CHRISTMAS_MINIFLARE_ROOT="$RUNNER_TEMP/christmas/node_modules" CHRISTMAS_BROWSER=1 node tests/christmas_private_runtime.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: christmas-scrapbook-screenshots
+          path: .artifacts/christmas-93/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7

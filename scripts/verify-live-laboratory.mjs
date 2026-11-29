@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {LABORATORY_ROUTES,LABORATORY_REDIRECTS} from '../src/professional/laboratory-routes.mjs';
 import {approvedPublicProjects} from '../src/publication-manifest.mjs';
+import {verifyPublicChristmas} from "./verify-public-christmas.mjs";
 import {validPublicListening} from './validate-public-listening.mjs';
 const origin=(process.env.VERIFY_ORIGIN||'https://devonakins.com').replace(/\/+$/,'');
 const expected=process.env.EXPECTED_COMMIT||process.env.GITHUB_SHA;
@@ -118,4 +119,5 @@ for(const path of ['/owner/gpt/','/owner/listening/','/owner/presence/','/owner/
  assert.doesNotMatch(r.headers.get('content-security-policy')||'',/api\.github\.com/);
 }
 const www=await fetch('https://www.devonakins.com/',{redirect:'manual',signal:AbortSignal.timeout(15000)});assert.equal(www.status,308);assert.equal(new URL(www.headers.get('location')).hostname,'devonakins.com');
+await verifyPublicChristmas(get);
 console.log('LIVE verified cinematic portfolio at '+expected+': exact Worker, all public routes/cases and the approved portrait asset, retired analytics, sourced playback/history, owner protections, security headers and www redirect.');
