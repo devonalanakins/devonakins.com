@@ -1,5 +1,6 @@
 """Run the built synthetic scrapbook through a real browser, without an external server."""
 import argparse
+from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -164,6 +165,32 @@ def interactions(browser, origin, out, engine):
     page.close()
 
 
+def christmas_clock(browser, origin):
+    page = browser.new_page(reduced_motion="reduce", timezone_id="America/New_York")
+    page.clock.install(time=datetime.fromisoformat("2026-12-24T23:59:56-05:00"))
+    page.clock.pause_at(datetime.fromisoformat("2026-12-24T23:59:57-05:00"))
+    page.goto(origin + "/")
+    timer = page.get_by_role("timer", name="Time until Christmas")
+    expect(timer).to_be_visible()
+    expect(timer.locator("[data-unit]").last).to_have_text("03")
+    page.clock.run_for(1500)
+    expect(timer.locator("[data-unit]").last).to_have_text("02")
+    page.clock.run_for(1510)
+    expect(page.get_by_text("Merry Christmas!")).to_be_visible()
+    expect(timer).not_to_be_visible()
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-26T12:00:00-05:00"))
+    page.clock.run_for(1005)
+    expect(page.locator("[data-countdown] time")).to_have_attribute("datetime", "2027-12-25")
+    expect(timer).to_be_visible()
+    shelf = page.get_by_role("region", name="My game shelf")
+    editor = shelf.get_by_text("Hammer Editor", exact=True)
+    editor.click()
+    expect(shelf.get_by_text("Building in Hammer", exact=False)).to_be_visible()
+    page.get_by_role("link", name="Go straight to the letter").click()
+    expect(page.get_by_role("heading", name="Under the Mistletoe")).to_be_visible()
+    page.close()
+
+
 def fallbacks(browser, origin):
     page = browser.new_page(reduced_motion="reduce")
     page.goto(origin + "/")
@@ -195,6 +222,7 @@ def fallbacks(browser, origin):
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 740})
     page.goto(origin + "/")
     expect(page.get_by_role("button", name="Unwrap the gift")).not_to_be_visible()
+    expect(page.locator("[data-countdown] time")).to_have_text("December 25")
     page.get_by_role("link", name="Go straight to the letter").click()
     expect(page.get_by_text("Sample letter")).to_be_visible()
     expect(page.locator("article.spread:visible")).to_have_count(6)
@@ -222,6 +250,7 @@ def main():
                 try:
                     screenshots_and_layout(browser, origin, args.out, args.engine)
                     interactions(browser, origin, args.out, args.engine)
+                    christmas_clock(browser, origin)
                     fallbacks(browser, origin)
                     print(f"{args.engine} {browser.version}: layouts at 320/390/768/1440 px, axe, interaction, motion, storage and no-JS checks passed")
                 finally:

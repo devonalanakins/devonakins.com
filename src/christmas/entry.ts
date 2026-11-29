@@ -1,3 +1,4 @@
+import { startCountdown } from "./countdown-view";
 import type { Diorama } from "./diorama";
 import { readProgress } from "./progress";
 
@@ -211,3 +212,6 @@ function enhanceEntry(scene: HTMLElement) {
 
 const scene = document.querySelector<HTMLElement>(".gift-scene");
 if (scene) enhanceEntry(scene);
+
+const countdown = document.querySelector<HTMLElement>("[data-countdown]");
+if (countdown) startCountdown(countdown);

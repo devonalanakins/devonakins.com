@@ -45,6 +45,38 @@ function header({ book = false } = {}) {
   </header>`;
 }
 
+const countdown = `<section class="christmas-countdown" data-countdown aria-labelledby="countdown-title">
+  <div class="countdown-heading">
+    <h2 id="countdown-title">Christmas countdown</h2>
+    <time datetime="12-25">December 25</time>
+  </div>
+  <div class="countdown-grid" role="timer" aria-label="Time until Christmas" data-countdown-grid hidden>
+    ${["Days", "Hours", "Minutes", "Seconds"].map((name) => `<div class="countdown-cell"><b data-unit>00</b><span>${name}</span></div>`).join("")}
+  </div>
+  <p class="christmas-greeting" data-christmas-greeting hidden>Merry Christmas!</p>
+</section>`;
+
+const gameShelf = `<section class="game-shelf" aria-labelledby="game-shelf-title">
+  <div class="shelf-heading">
+    <h2 id="game-shelf-title">My game shelf</h2>
+    <p>A few of the worlds I keep coming back to.</p>
+  </div>
+  <div class="save-files">
+    <details class="save-file save-blue">
+      <summary><span>Hammer Editor</span><small>Half-Life maps and modding</small></summary>
+      <p>Building in Hammer is part of why I love making digital places you can walk into. Look over by the chair for the wireframe level on the wall.</p>
+    </details>
+    <details class="save-file save-purple">
+      <summary><span>Skyrim, WoW &amp; D&amp;D</span><small>Roleplaying worlds</small></summary>
+      <p>Skyrim, World of Warcraft, and D&amp;D all deserve a spot on my shelf. There’s a purple d20 on the end table if you look close.</p>
+    </details>
+    <details class="save-file save-red">
+      <summary><span>Donkey Kong</span><small>Arcade nights</small></summary>
+      <p>The glowing CRT and little controller are my nod to Donkey Kong. The platform level on the screen is an original miniature.</p>
+    </details>
+  </div>
+</section>`;
+
 export function renderEntry(edition) {
   const bookChapters = edition?.chapters ?? chapters;
   const dedication = edition?.dedication ?? "For my favorite adventure.";
@@ -62,10 +94,10 @@ export function renderEntry(edition) {
         </div>
         <div class="diorama" data-diorama-stage aria-hidden="true"></div>
         <div class="gift-copy">
-          <p class="eyebrow">A Christmas gift</p>
+          <p class="eyebrow">A Christmas save file</p>
           <h1 id="entry-title">Our<br> Adventure <em>Book</em></h1>
           <p class="dedication">${text(dedication)}</p>
-          <p class="intro-copy">A Christmas scrapbook with six chapters, little keepsakes and a letter tucked into the final page.</p>
+          <p class="intro-copy">A little piece of my life in six chapters. There’s a letter tucked into the last page.</p>
           <div class="entry-actions">
             <button class="button primary" data-unwrap type="button" hidden>Unwrap the gift <span aria-hidden="true">→</span></button>
             <a class="button secondary" href="./book/${chapterURL(bookChapters[0])}">Open the book</a>
@@ -79,6 +111,7 @@ export function renderEntry(edition) {
           </div>
           <p class="sr-only" role="status" data-opening-status></p>
         </div>
+        ${countdown}
         <div class="gift-art" aria-hidden="true">
           <div class="burst">
             ${Array.from({ length: 18 }, (_, index) => `<i style="--i:${index}"></i>`).join("")}
@@ -92,6 +125,7 @@ export function renderEntry(edition) {
           </div>
         </div>
       </section>
+      ${gameShelf}
       ${edition ? "" : '<p class="preview-foot">Synthetic development preview</p>'}
     </main>`,
   });

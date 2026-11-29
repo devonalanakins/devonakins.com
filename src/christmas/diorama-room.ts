@@ -161,8 +161,10 @@ function tree(room: THREE.Group, random: () => number) {
 
   const ornaments = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), surface(0xffffff, .31, .27), 35);
   const lights = [];
+  const lightColors = [];
+  const bulbs = [0x70f8d6, 0xed76ab, 0x94a5fb, 0xffce77, 0x82e1ff];
   const wire = [];
-  const palette = [0x993138, 0xd7a955, 0xbe694d, 0xe9c694];
+  const palette = [0xdc3f69, 0xffc557, 0x3bc8cc, 0x9970e4, 0xfa9261];
   for (let i = 0; i < 102; i++) {
     const t = i / 101;
     const a = i * .407;
@@ -172,29 +174,32 @@ function tree(room: THREE.Group, random: () => number) {
     const z = Math.sin(a) * radius;
     wire.push(new THREE.Vector3(x, y, z));
     lights.push(x, y, z);
+    color.setHex(bulbs[(i + Math.floor(t * 7)) % bulbs.length]);
+    lightColors.push(color.r, color.g, color.b);
     if (i % 3 === 0) {
       pose.position.set(x * 1.03, y - .11, z * 1.03);
       pose.rotation.set(0, 0, 0);
       pose.scale.setScalar(.077 + random() * .041);
       pose.updateMatrix();
       ornaments.setMatrixAt(i / 3, pose.matrix);
-      ornaments.setColorAt(i / 3, color.setHex(palette[(i / 3) % 4]));
+      ornaments.setColorAt(i / 3, color.setHex(palette[(i / 3) % palette.length]));
     }
   }
   group.add(ornaments);
   group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wire), new THREE.LineBasicMaterial({ color: 0x87673b })));
   const glow = paintedTexture(32, 32, (ctx) => {
     const spread = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    spread.addColorStop(0, "#fff7d3"); spread.addColorStop(.25, "#ffbe5ca8"); spread.addColorStop(1, "#ff923000");
+    spread.addColorStop(0, "#ffffff"); spread.addColorStop(.25, "#ffffffa8"); spread.addColorStop(1, "#ffffff00");
     ctx.fillStyle = spread;
     ctx.fillRect(0, 0, 32, 32);
   });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(lights, 3));
-  const shimmer = new THREE.PointsMaterial({ color: 0xffd29a, map: glow, size: .19, transparent: true,
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(lightColors, 3));
+  const shimmer = new THREE.PointsMaterial({ vertexColors: true, map: glow, size: .26, transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false, opacity: .93 });
   group.add(new THREE.Points(geometry, shimmer));
-  group.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xffdf94, size: .039 })));
+  group.add(new THREE.Points(geometry, new THREE.PointsMaterial({ vertexColors: true, size: .049 })));
 
   const star = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -212,12 +217,115 @@ function tree(room: THREE.Group, random: () => number) {
   return shimmer;
 }
 
+function arcadeCorner(room: THREE.Group, wood: THREE.Material) {
+  const setup = new THREE.Group();
+  setup.position.set(-2.78, 0, 1.04);
+  setup.rotation.y = -.09;
+  room.add(setup);
+  const purple = surface(0x796bb2, .67);
+  const charcoal = surface(0x20304a, .76);
+  const mint = surface(0x6ae1cf, .63);
+  const peach = surface(0xf07c93, .62);
+  block(setup, wood, [1.91, .13, .86], 0, .73);
+  for (const x of [-.76, .76]) block(setup, wood, [.19, .66, .62], x, .34, 0);
+  block(setup, charcoal, [1.28, .88, .61], -.20, 1.24, -.14).rotation.x = -.04;
+  block(setup, purple, [1.39, .91, .11], -.20, 1.25, .20);
+  block(setup, charcoal, [1.16, .71, .042], -.20, 1.27, .267);
+  const pixels = paintedTexture(160, 110, (ctx) => {
+    ctx.fillStyle = "#151f44";
+    ctx.fillRect(0, 0, 160, 110);
+    ctx.fillStyle = "#6e5487";
+    ctx.fillRect(0, 83, 160, 27);
+    ctx.fillStyle = "#ffcc79";
+    ctx.fillRect(126, 13, 11, 11);
+    ctx.fillStyle = "#222c5c";
+    for (let i = 0; i < 11; i++) ctx.fillRect(i * 16, 51 + (i % 3) * 9, 13, 34);
+    const ledges = [[8, 84, 122], [24, 64, 64], [80, 47, 66], [30, 29, 64]];
+    ledges.forEach(([x, y, width], index) => {
+      ctx.fillStyle = ["#e886a5", "#ad92ff", "#70edcf", "#ffd184"][index];
+      ctx.fillRect(x, y, width, 5);
+      ctx.fillStyle = "#332c57";
+      for (let offset = 2; offset < width - 4; offset += 9) ctx.fillRect(x + offset, y + 3, 4, 2);
+    });
+    ctx.strokeStyle = "#b4ddfb";
+    ctx.lineWidth = 2;
+    for (const [x, y, bottom] of [[43, 65, 84], [85, 48, 65], [87, 30, 48]]) {
+      ctx.strokeRect(x, y, 8, bottom - y);
+      for (let step = y + 4; step < bottom; step += 5) ctx.fillRect(x, step, 9, 1);
+    }
+    for (const [x, y] of [[35, 21], [77, 19], [116, 39], [128, 39], [109, 76]]) {
+      ctx.fillStyle = "#ffe7a0";
+      ctx.fillRect(x, y, 4, 4);
+      ctx.fillRect(x + 1, y - 1, 2, 6);
+    }
+    ctx.fillStyle = "#14203b40";
+    for (let y = 0; y < 110; y += 3) ctx.fillRect(0, y, 160, 1);
+  });
+  pixels.magFilter = THREE.NearestFilter;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.06, .664), new THREE.MeshBasicMaterial({
+    map: pixels, toneMapped: false,
+  }));
+  screen.position.set(-.20, 1.27, .293);
+  setup.add(screen);
+  block(setup, mint, [.055, .026, .025], .35, .857, .268);
+
+  const controller = new THREE.Group();
+  controller.position.set(.02, .815, .66);
+  controller.rotation.y = .22;
+  setup.add(controller);
+  block(controller, mint, [.53, .080, .25]);
+  block(controller, charcoal, [.11, .025, .049], -.13, .045);
+  block(controller, charcoal, [.049, .027, .119], -.13, .045);
+  for (const x of [.10, .18]) {
+    const key = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .028, 10), peach);
+    key.position.set(x, .05, .012);
+    controller.add(key);
+  }
+  const die = new THREE.Mesh(new THREE.IcosahedronGeometry(.173), surface(0xb268f9, .42, .20));
+  die.position.set(.64, .941, .04);
+  die.rotation.set(.4, .88, .25);
+  setup.add(die);
+  const lines = new THREE.LineSegments(new THREE.EdgesGeometry(die.geometry), new THREE.LineBasicMaterial({ color: 0xf0c4ff }));
+  die.add(lines);
+  for (const [x, color] of [[-.78, peach], [.39, mint]] as const) {
+    block(setup, color, [.25, .048, .29], x, .805, .21).rotation.y = -.18;
+    block(setup, charcoal, [.19, .009, .13], x, .836, .22).rotation.y = -.18;
+  }
+
+  const blueprint = paintedTexture(240, 180, (ctx) => {
+    ctx.fillStyle = "#273f6c";
+    ctx.fillRect(0, 0, 240, 180);
+    ctx.strokeStyle = "#6fadd24c";
+    for (let i = 10; i < 240; i += 12) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 180); ctx.stroke(); }
+    for (let i = 6; i < 180; i += 12) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(240, i); ctx.stroke(); }
+    ctx.strokeStyle = "#81eed8";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(44, 113); ctx.lineTo(111, 137); ctx.lineTo(199, 99);
+    ctx.lineTo(129, 71); ctx.closePath();
+    ctx.moveTo(44, 113); ctx.lineTo(44, 65); ctx.lineTo(129, 27); ctx.lineTo(199, 55); ctx.lineTo(199, 99);
+    ctx.moveTo(129, 27); ctx.lineTo(129, 71);
+    ctx.moveTo(111, 137); ctx.lineTo(111, 90); ctx.lineTo(44, 65);
+    ctx.moveTo(111, 90); ctx.lineTo(199, 55); ctx.stroke();
+    ctx.strokeStyle = "#f9b0d6";
+    ctx.strokeRect(12, 12, 216, 156);
+  });
+  block(room, wood, [1.56, 1.22, .09], -3.91, 3.01, -3.28);
+  const framedPlan = new THREE.Mesh(new THREE.PlaneGeometry(1.39, 1.04), new THREE.MeshBasicMaterial({ map: blueprint, toneMapped: false }));
+  framedPlan.position.set(-3.91, 3.01, -3.22);
+  room.add(framedPlan);
+
+  const glow = new THREE.PointLight(0xa094fb, 6, 3.9, 1.8);
+  glow.position.set(-2.95, 1.36, 1.57);
+  room.add(glow);
+}
+
 export function buildRoom(scene: THREE.Scene) {
   const random = randomFrom(16);
   const room = new THREE.Group();
   scene.add(room);
   const wood = timber();
-  const panel = surface(0x33453a);
+  const panel = surface(0x445683);
   const edge = surface(0x60432f);
   block(room, edge, [10.7, .21, 7.37], 0, -.16, -.10);
   for (let i = 0; i < 16; i++) {
@@ -276,10 +384,10 @@ export function buildRoom(scene: THREE.Scene) {
   lamp.add(lampLight);
   const treeLights = tree(room, random);
   const chair = new THREE.Group();
-  chair.position.set(-3.24, 0, .36);
+  chair.position.set(-4.03, 0, -.52);
   chair.rotation.y = .16;
   room.add(chair);
-  const velvet = surface(0x673740, .97);
+  const velvet = surface(0x8c3d67, .97);
   const cushion = surface(0x894f4c, .95);
   block(chair, velvet, [1.42, .25, 1.24], 0, .44);
   block(chair, cushion, [1.08, .23, 1.06], 0, .65, .025);
@@ -289,6 +397,8 @@ export function buildRoom(scene: THREE.Scene) {
     for (const dz of [-.45, .43]) block(chair, wood, [.14, .32, .14], dx, .16, dz);
   }
   block(chair, surface(0xb08b58), [.56, .49, .16], -.18, 1.02, -.33).rotation.z = -.22;
+
+  arcadeCorner(room, wood);
 
   const garland = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), surface(0x58784d), 53);
   const berries = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), surface(0xbc5340, .50), 18);
@@ -326,7 +436,7 @@ export function buildRoom(scene: THREE.Scene) {
   room.add(new THREE.Points(motesGeometry, motesMaterial));
 
   const rug = paintedTexture(512, 400, (ctx) => {
-    ctx.fillStyle = "#693639";
+    ctx.fillStyle = "#614871";
     ctx.fillRect(0, 0, 512, 400);
     for (const margin of [6, 15, 29, 36]) {
       ctx.strokeStyle = margin % 2 ? "#b4935e" : "#422b29";
@@ -344,7 +454,7 @@ export function buildRoom(scene: THREE.Scene) {
   carpet.receiveShadow = true;
   room.add(carpet);
 
-  for (const [x, z, width, shade] of [[2.65, .68, .59, 0x743245], [3.48, .19, .77, 0x365e4e], [1.63, .12, .46, 0xad7c4b]]) {
+  for (const [x, z, width, shade] of [[2.65, .68, .59, 0xd85783], [3.48, .19, .77, 0x37a492], [1.63, .12, .46, 0xe3ae53]]) {
     block(room, surface(shade), [width, width * .69, width], x, width * .35, z).rotation.y = .32;
     block(room, brass, [width * .19, .013, width], x, width * .70, z).rotation.y = .32;
     block(room, brass, [width, .013, width * .19], x, width * .71, z).rotation.y = .32;

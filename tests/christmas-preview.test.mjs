@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { christmasCountdown } from "../src/christmas/countdown.mjs";
 import { chapters, wishes } from "../src/christmas/content.mjs";
 import { renderBook, renderEntry } from "../src/christmas/pages.mjs";
 import { parseProgress } from "../src/christmas/progress.ts";
@@ -36,5 +37,30 @@ test("bookmark, keepsake, and wishlist persistence accept known IDs only", () =>
   for (const raw of [null, "bad json", "null", "false", "[]", '"text"',
     '{"bookmark":7,"keepsakes":{},"wishes":"family"}', " ".repeat(4097)]) {
     assert.deepEqual(parseProgress(raw), { bookmark: "", keepsakes: [], wishes: [] });
+  }
+});
+
+test("the countdown uses midnight in the reader's time zone and never reaches zero early", () => {
+  const before = christmasCountdown(new Date(2026, 11, 24, 23, 59, 59, 950));
+  assert.deepEqual(before, { isChristmas: false, targetYear: 2026, days: 0, hours: 0, minutes: 0, seconds: 1 });
+  const earlier = christmasCountdown(new Date(2026, 11, 22, 20, 28, 15));
+  assert.deepEqual(earlier, { isChristmas: false, targetYear: 2026, days: 2, hours: 3, minutes: 31, seconds: 45 });
+});
+
+test("Christmas Day shows a greeting, then the following day targets the next Christmas", () => {
+  for (const hour of [0, 12, 23]) {
+    const holiday = christmasCountdown(new Date(2026, 11, 25, hour));
+    assert.deepEqual(holiday, { isChristmas: true, targetYear: 2026, days: 0, hours: 0, minutes: 0, seconds: 0 });
+  }
+  const after = christmasCountdown(new Date(2026, 11, 26));
+  assert.deepEqual(after, { isChristmas: false, targetYear: 2027, days: 364, hours: 0, minutes: 0, seconds: 0 });
+});
+
+test("the static entry keeps Christmas Day, personal game references and an unrestricted letter link", () => {
+  const entry = renderEntry();
+  assert.match(entry, /<time datetime="12-25">December 25<\/time>/);
+  assert.match(entry, /role="timer" aria-label="Time until Christmas" data-countdown-grid hidden/);
+  for (const reference of ["Hammer Editor", "Half-Life", "Skyrim", "World of Warcraft", "Donkey Kong"]) {
+    assert.ok(entry.includes(reference), reference);
   }
 });

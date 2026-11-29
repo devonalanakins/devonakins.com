@@ -119,7 +119,7 @@ export function mountDiorama(
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
     scene.add(new THREE.HemisphereLight(0xf4e6d1, 0x5a443d, 1.58));
-    const fill = new THREE.DirectionalLight(0xafcff0, .93);
+    const fill = new THREE.DirectionalLight(0xa9c4ff, 1.18);
     fill.position.set(-4, 5, -3.5);
     scene.add(fill);
     const golden = new THREE.DirectionalLight(0xffd4ad, 2.08);
