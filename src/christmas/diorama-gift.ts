@@ -172,7 +172,7 @@ export function buildGift(scene: THREE.Scene) {
       for (const [index, flap] of flaps.entries()) flap.rotation.x = ease(.22 + index * .024, .63 + index * .028, t) * 1.35;
 
       const lift = ease(.40, .76, t);
-      const open = ease(.81, .995, t);
+      const open = ease(.754, .913, t);
       book.visible = t > .40;
       book.position.set(.14 * open, .25 + lift * 1.92 + Math.sin(clock * 3) * .024 * lift, -.04 + lift * .63);
       book.rotation.set(mix(.10, 1.26, lift) - open * .23, -.23 + lift * .13, -.12 + lift * .15);

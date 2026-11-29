@@ -150,10 +150,12 @@ export function mountDiorama(
         refresh();
       }
     };
-    let previousProgress = -1;
+    let lastShadowStep = -1;
     paint = (t, delta) => {
-      if (t !== previousProgress) renderer!.shadowMap.needsUpdate = true;
-      previousProgress = t;
+      // Reuse the expensive shadow pass between several movement frames.
+      const shadowStep = Math.floor(t * 18);
+      if (shadowStep !== lastShadowStep) renderer!.shadowMap.needsUpdate = true;
+      lastShadowStep = shadowStep;
       const approach = THREE.MathUtils.smootherstep(t, .0, .47);
       const reveal = THREE.MathUtils.smootherstep(t, .51, .96);
       drift.lerp(input, delta ? .065 : 0);

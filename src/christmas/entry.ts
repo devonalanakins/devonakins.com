@@ -14,6 +14,7 @@ function enhanceEntry(scene: HTMLElement) {
   if (!unwrap || !controls || !sound || !motion || !mode || !stage || !status || !book || !resume) return;
 
   const duration = 5500;
+  const readingHold = 720;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fallbackAudio = (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   const Audio = window.AudioContext || fallbackAudio;
@@ -135,7 +136,7 @@ function enhanceEntry(scene: HTMLElement) {
 
   function runTimer() {
     began = performance.now();
-    timer = window.setTimeout(openBook, duration - elapsed);
+    timer = window.setTimeout(openBook, duration + readingHold - elapsed);
   }
 
   scene.style.setProperty("--opening-duration", duration + "ms");
