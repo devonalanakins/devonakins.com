@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/pages.mjs && npm run check && vite build && node scripts/build-worker.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "build:christmas-preview": "node scripts/build-christmas-preview.mjs"
+    "build:christmas-preview": "node scripts/build-christmas-preview.mjs",
+    "build:christmas-private-shell": "node scripts/build-christmas-preview.mjs --private-shell"
   },
   "dependencies": {
     "three": "0.186.1"

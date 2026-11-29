@@ -23,25 +23,40 @@ Open <http://127.0.0.1:8767/>. The book is at `/book/`. The direct sample letter
 
 The editorial rhythm is a quiet masthead, a single focal object, then readable details. Entry art is a synthetic 1990s living-room plate, with a separate animated gift. Book navigation frames the parchment spread like index tabs. The mobile spread stacks in reading order. Use Georgia for book headings and prose, system type for controls, 44px targets where space permits, and modest event-triggered motion with an OS override. The generated room plate is bundled as optimized WebP. The gift, leather, paper, tape, ornaments and map use CSS and small authored vectors. The chime is a four-note synthesized motif. There are no network-loaded fonts, analytics, audio files or rendering dependencies.
 
-## Add approved material after the private release gate
+## Prepare a private edition offline
 
-The preview fixture has stable chapter IDs and independent paragraph, note, caption, timeline, keepsake, letter and wishlist fields. Keep it synthetic. For private material, load a validated, versioned content record server-side after authorization. Preserve stable chapter and item IDs so saved positions survive edits.
+The same book renderer accepts an edited release manifest with stable chapter IDs, plain-text paragraphs and letter, optional timeline and photograph records, and an optional original MP3. Authored content lives in a dedicated private R2 release prefix. The Worker renders it after authorization. It never packages the manifest into public Git, CI, Vite, the public Worker or the public sitemap.
 
-| Content | Proposed fields | Review before activation |
-| --- | --- | --- |
-| Memory | Stable ID, chapter ID, optional date precision, order, caption, body and asset references | Verify wording and dates with the people concerned. Leave uncertain details blank. |
-| Photograph | Object ID, alt text, optional caption, display dimensions and editorial approval reference | Obtain appropriate permission, re-encode without EXIF/IPTC/XMP, check the output, and serve only selected derivatives. |
-| Letter | Revision, recipient-visible text, editor role and private publication state | Review exact wording before reader access. Keep revisions and draft rendering private. |
-| Original music | Object ID, title, creator and rights status, duration and accessible label | Confirm rights and provide an intentional play/pause control. Store tracks privately by default. |
-| Wishlist | Stable idea ID, text and optional author for shared contributions | Preview selections are device-local. Use private, authorized storage only if shared editing is approved. |
+```sh
+npm run build:christmas-private-shell
+node scripts/prepare-christmas-release.mjs template
+node scripts/prepare-christmas-release.mjs photo /path/to/approved-photo.jpg
+node scripts/prepare-christmas-release.mjs release edition-01 \
+  .local/christmas-93-content/book-template.json .local/christmas-93-content/media
+```
+
+Edit the private template before preparing the release. The photo command auto-orients, resizes and re-encodes into WebP without metadata. It prints a content-addressed key and dimensions. Add these three fields plus meaningful `alt` and `caption` to the intended chapter's `photos` array. Add memories as plain text and put the reviewed letter in the top-level `letter` array. The template uses the fixed six chapter IDs.
+
+To include owner-approved music, prepare a metadata-free MP3, calculate its SHA-256 digest, and save it as `<digest>.mp3` in the local media directory. Add a top-level `music` object with `key` and a human-readable `title`. Playback is opt-in. The release command checks every referenced object and strips fields outside the manifest schema. It writes the approved manifest, shell assets, and referenced media to `.local/christmas-93-content/releases/<release-id>/`, with a new release ID for each revision. Keep these files in authorized private storage. The prepare command performs no upload.
 
 ### Private release gate
 
-Use a dedicated family-scoped Cloudflare Access application. The Worker must enforce the family audience and explicit participant authorization before returning HTML, content JSON, media, range responses or conditional responses. Prefer a private R2 bucket using a Worker binding. Give the bucket no public endpoint. Return private no-store headers, keep the route out of the public sitemap, and keep content, identifiers and access tokens out of telemetry. Treat visibility of an account's owner tools as separate from family authorization.
+`wrangler.family.jsonc` defines an isolated Family Room Worker with public preview endpoints disabled. It starts off and has no deployed bindings or hostname in source. The public Worker and its release workflow are independent of this configuration.
 
-Before inserting any real material, prove allowed and denied synthetic identities against the intended Cloudflare environment. Verify every page and media response, including direct URLs, HEAD, ranges, expired sessions and a signed-in identity with the wrong role. Verify header behavior through Cloudflare, cache isolation, absence from both release bundles and public logs, and recovery with the route disabled. Only activate the surprise after owner approval, applicable participant permission and final letter review.
+| Setting | Approved Cloudflare setup |
+| --- | --- |
+| Host and Access | Host `family.devonakins.com` with an Access application covering the entire host and an explicit allowed-reader policy. |
+| `ADVENTURE_BOOK_AUD` | The dedicated Access application's audience. The Worker checks Cloudflare's runtime-authenticated context. |
+| `ADVENTURE_BOOK_READERS` | A secret comma-delimited allowlist of approved reader email addresses. |
+| `ADVENTURE_BOOK_BUCKET` | A dedicated R2 binding with public URLs and public access disabled. |
+| `ADVENTURE_BOOK_RELEASE` | An immutable release ID in the bucket under `adventure-book/<release-id>/`. Upload the prepared files under that prefix. |
+| `ADVENTURE_BOOK_ENABLED` | Set to `true` only during an approved review or release. All other values deny access. |
 
-Cloudflare references [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/), [JWT validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/), and [R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+The family origin is distinct so public-site code and browser storage do not share the book's origin. The Worker checks the exact origin, audience, and reader before reading storage. The manifest stays internal, only known shell assets and referenced media are servable, and every response carries no-store headers. The private route is `/family/adventure/`.
+
+After approval, configure Access and a private bucket for a synthetic staging release. Keep the production surprise offline while proving allowed read, anonymous denial, wrong identity and audience denial, expiry and revocation, direct image/audio URLs, HEAD, ranges, cache isolation and rollback with the gate disabled. Include real iPhone Safari and VoiceOver. Switch the release ID only after approved content is fully staged and verified, keeping the prior release ID for rollback. Review the exact letter and get appropriate permission before any public use of family material.
+
+Cloudflare references [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) and [R2 private buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/).
 
 ## Extend DevonAkins.com by reusing live routes
 
@@ -65,9 +80,12 @@ For a site-wide proposal, carry the pine backdrop, gold keylines, cranberry acce
 npm test
 LABORATORY_SITE_CANDIDATE=1 npm run build
 npm run build:christmas-preview
+npm run build:christmas-private-shell
 node tests/christmas_release_boundary.mjs
 python3 tests/christmas_preview_browser.py --engine chromium
 python3 tests/christmas_preview_browser.py --engine webkit
 ```
 
 Playwright and its browser binaries are required for the last two commands. The PR workflow runs them and retains synthetic screenshots. The test covers native reading without JavaScript, viewport fit, keyboard and dialog behavior, the skip path, the audio preference, OS reduced motion, and blocked browser capabilities. Automated WCAG checks supplement manual assistive-technology review. Linux WebKit results cannot establish Safari, iPhone or VoiceOver behavior.
+
+The review workflow exercises the Family Room Worker in local workerd with a local R2 binding and synthetic Access contexts. A separate synthetic Chromium check loads the protected shell and an image, verifies direct anonymous denial and takes mobile and desktop captures. Cloudflare identity propagation requires hosted staging validation.

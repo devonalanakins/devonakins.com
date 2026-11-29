@@ -5,6 +5,10 @@ on:
       - 'src/christmas/**'
       - 'scripts/build-christmas-preview.mjs'
       - 'tests/christmas*'
+      - 'tests/fixtures/christmas-private.mjs'
+      - 'scripts/prepare-christmas-release.mjs'
+      - 'wrangler.family.jsonc'
+      - 'package.json'
       - '.github/workflows/christmas-preview.yml'
 permissions:
   contents: read
@@ -28,7 +32,8 @@ jobs:
         run: |
           LABORATORY_SITE_CANDIDATE=1 npm run build
           npm run build:christmas-preview
-          node --test tests/christmas-preview.test.mjs
+          npm run build:christmas-private-shell
+          node --test tests/christmas-preview.test.mjs tests/christmas-private.test.mjs
           node tests/christmas_release_boundary.mjs
       - run: python3 -m pip install --disable-pip-version-check playwright==1.57.0
       - run: python3 -m playwright install --with-deps chromium webkit
@@ -36,6 +41,10 @@ jobs:
         run: |
           python3 tests/christmas_preview_browser.py --engine chromium
           python3 tests/christmas_preview_browser.py --engine webkit
+      - name: Verify the isolated family Worker with local workerd and R2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/christmas" --no-save --no-package-lock --no-fund --no-audit miniflare@5.20261104.0-beta
+          CHRISTMAS_MINIFLARE_ROOT="$RUNNER_TEMP/christmas/node_modules" CHRISTMAS_BROWSER=1 node tests/christmas_private_runtime.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

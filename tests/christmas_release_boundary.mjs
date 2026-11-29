@@ -14,9 +14,11 @@ assert.ok(releasedPaths.includes("/index.html"));
 assert.ok(releasedPaths.includes("/404/index.html"));
 assert.ok(!releasedPaths.some((path) => /^\/(?:christmas-93|book)(?:\/|$)/.test(path)));
 const sitemap = await readFile(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
-assert.doesNotMatch(sitemap, /christmas-93|\/book\//);
+assert.doesNotMatch(sitemap, /christmas-93|\/book\/|\/family\/adventure\//);
 for (const path of [
   "/christmas-93/", "/christmas-93/book/", "/book/",
+  "/family/adventure/", "/family/adventure/book/", "/family/adventure/assets/entry.js",
+  "/family/adventure/book.json",
   ...previewAssets.map((file) => "/assets/" + file),
 ]) {
   assert.ok(!Object.hasOwn(releasedAssets, path), path);
