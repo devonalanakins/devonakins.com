@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { chapters } from "../src/christmas/content.mjs";
-import { privateShellAssets } from "../src/christmas/private-book.mjs";
+import { privateShellAssets, privateShellAssetLimit } from "../src/christmas/private-book.mjs";
 import {
   manifestBytes, musicBytes, photoBytes, readPrivateBook, releaseName,
 } from "../src/christmas/private-content.mjs";
@@ -85,7 +85,7 @@ async function prepare(name, manifestPath, mediaDir) {
       await writeFile(resolve(media, key), bytes, { mode: 0o600 });
     }
     for (const filename of Object.keys(privateShellAssets)) {
-      const bytes = await readAsset(resolve(repository, ".local/christmas-93-shell/assets", filename), 500_000);
+      const bytes = await readAsset(resolve(repository, ".local/christmas-93-shell/assets", filename), privateShellAssetLimit(filename));
       await writeFile(resolve(assets, filename), bytes, { mode: 0o600 });
     }
     // Serialize only validated fields so stray notes and metadata are discarded.

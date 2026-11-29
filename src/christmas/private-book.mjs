@@ -7,12 +7,16 @@ export const familyHost = "family.devonakins.com";
 export const familyPath = "/family/adventure/";
 
 export const privateShellAssets = Object.freeze({
+  "diorama.js": "text/javascript; charset=utf-8",
   "entry.js": "text/javascript; charset=utf-8",
   "book.js": "text/javascript; charset=utf-8",
   "progress.js": "text/javascript; charset=utf-8",
   "christmas-theme.css": "text/css; charset=utf-8",
   "winter-room.webp": "image/webp",
+  "three-license.txt": "text/plain; charset=utf-8",
 });
+
+export const privateShellAssetLimit = (name) => name === "diorama.js" ? 720_000 : 500_000;
 
 const privateHeaders = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -139,7 +143,7 @@ export async function servePrivateBook(request, url, env, ctx) {
   const prefix = "adventure-book/" + env.ADVENTURE_BOOK_RELEASE + "/";
   try {
     if (knownAsset) return await serveObject(request, bucket, prefix + path, {
-      type: privateShellAssets[asset], maxSize: 500_000,
+      type: privateShellAssets[asset], maxSize: privateShellAssetLimit(asset),
     });
     const book = await loadBook(bucket, prefix + "book.json");
     if (!book) return failure(request, 503, "Book temporarily unavailable");

@@ -57,7 +57,10 @@ export function renderEntry(edition) {
     <main class="entry-main" id="main" tabindex="-1">
       ${lights}
       <section class="gift-scene" aria-labelledby="entry-title">
-        <div class="room" aria-hidden="true"></div>
+        <div class="room" aria-hidden="true">
+          <div class="window-flurry">${Array.from({ length: 10 }, (_, index) => `<i style="--snow:${index}"></i>`).join("")}</div>
+        </div>
+        <div class="diorama" data-diorama-stage aria-hidden="true"></div>
         <div class="gift-copy">
           <p class="eyebrow">A Christmas gift</p>
           <h1 id="entry-title">Our<br> Adventure <em>Book</em></h1>
@@ -72,6 +75,7 @@ export function renderEntry(edition) {
           <div class="effect-controls" hidden>
             <button class="button quiet" data-sound type="button" aria-pressed="false">Sound</button>
             <button class="button quiet" data-motion type="button" aria-pressed="false">Pause effects</button>
+            <button class="button quiet" data-render-mode type="button" aria-pressed="false" hidden>3D scene</button>
           </div>
           <p class="sr-only" role="status" data-opening-status></p>
         </div>
@@ -183,6 +187,7 @@ export function renderBook(edition) {
       </nav>
       <div class="bookbinding">
         ${bookChapters.map((chapter, index) => chapterPage(chapter, index, !!edition)).join("")}
+        <div class="turn-effect" aria-hidden="true" hidden><i></i><i></i><i></i></div>
       </div>
       <nav class="page-turns" aria-label="Page controls">
         <a class="button secondary" data-previous hidden>← Previous</a>

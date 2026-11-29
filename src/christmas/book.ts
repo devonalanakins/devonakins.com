@@ -25,6 +25,19 @@ function enhanceBook(root: HTMLElement) {
   const items = [...(collection?.querySelectorAll<HTMLElement>("[data-found]") ?? [])];
 
   let active = 0;
+  const turn = root.querySelector<HTMLElement>(".turn-effect");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let turnTimer: number | undefined;
+  function showPageCurl(backwards: boolean) {
+    if (!turn || reduced.matches) return;
+    window.clearTimeout(turnTimer);
+    turn.hidden = true;
+    // Restart the decorative animation if a reader moves through several tabs quickly.
+    void turn.offsetWidth;
+    turn.dataset.direction = backwards ? "back" : "forward";
+    turn.hidden = false;
+    turnTimer = window.setTimeout(() => { turn.hidden = true; }, 670);
+  }
   let progress = readProgress();
 
   const indexFor = (hash: string) => chapters.findIndex((chapter) => "#" + chapter.id === hash);
@@ -56,6 +69,7 @@ function enhanceBook(root: HTMLElement) {
   }
 
   function show(index: number, focus = false) {
+    if (focus && index !== active) showPageCurl(index < active);
     active = index;
     for (const [position, chapter] of chapters.entries()) {
       const selected = position === index;

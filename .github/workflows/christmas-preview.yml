@@ -41,6 +41,7 @@ jobs:
         run: |
           python3 tests/christmas_preview_browser.py --engine chromium
           python3 tests/christmas_preview_browser.py --engine webkit
+          python3 tests/christmas_diorama_browser.py
       - name: Verify the isolated family Worker with local workerd and R2
         run: |
           npm install --prefix "$RUNNER_TEMP/christmas" --no-save --no-package-lock --no-fund --no-audit miniflare@5.20261104.0-beta

@@ -87,7 +87,7 @@ try {
     ...more, headers: { ...more.headers, ...(reader ? { "X-Synthetic-Reader": reader } : {}) },
   });
   for (const reader of [undefined, "wrong-app", "wrong-reader", "disabled"]) {
-    for (const location of ["", "book/", "assets/christmas-theme.css", "media/" + imageKey, "media/" + audioKey]) {
+    for (const location of ["", "book/", "assets/christmas-theme.css", "assets/diorama.js", "media/" + imageKey, "media/" + audioKey]) {
       const result = await send(location, reader);
       assert.equal(result.status, 404);
       assert.equal(await result.text(), "Not found");
@@ -109,6 +109,11 @@ try {
   const style = await send("assets/christmas-theme.css", "allowed");
   assert.equal(style.status, 200);
   assert.match(await style.text(), /winter-room\.webp/);
+  const module = await send("assets/diorama.js", "allowed");
+  assert.equal(module.status, 200);
+  assert.equal(module.headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal(module.headers.get("Cache-Control"), "private, no-store, max-age=0");
+  assert.equal((await module.arrayBuffer()).byteLength, (await readFile(join(shellPath, "diorama.js"))).length);
 
   if (process.env.CHRISTMAS_BROWSER === "1" || process.env.CHRISTMAS_BROWSER_EXECUTABLE) {
     await run("python3", ["tests/christmas_private_browser.py", String(await mf.ready)], { env: process.env });

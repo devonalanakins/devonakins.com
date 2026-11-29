@@ -1,4 +1,4 @@
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { build } from "vite";
@@ -42,6 +42,8 @@ await build({
     },
   },
 });
+
+await copyFile(resolve(repository, "public/three-license.txt"), resolve(outDir, "assets/three-license.txt"));
 
 if (privateShell) {
   const assets = await readdir(resolve(outDir, "assets"));

@@ -1,3 +1,4 @@
+import type { Diorama } from "./diorama";
 import { readProgress } from "./progress";
 
 function enhanceEntry(scene: HTMLElement) {
@@ -5,12 +6,14 @@ function enhanceEntry(scene: HTMLElement) {
   const controls = scene.querySelector<HTMLElement>(".effect-controls");
   const sound = scene.querySelector<HTMLButtonElement>("[data-sound]");
   const motion = scene.querySelector<HTMLButtonElement>("[data-motion]");
+  const mode = scene.querySelector<HTMLButtonElement>("[data-render-mode]");
+  const stage = scene.querySelector<HTMLElement>("[data-diorama-stage]");
   const status = scene.querySelector<HTMLElement>("[data-opening-status]");
   const book = scene.querySelector<HTMLAnchorElement>(".entry-actions a");
   const resume = scene.querySelector<HTMLAnchorElement>("[data-resume]");
-  if (!unwrap || !controls || !sound || !motion || !status || !book || !resume) return;
+  if (!unwrap || !controls || !sound || !motion || !mode || !stage || !status || !book || !resume) return;
 
-  const duration = 2300;
+  const duration = 5500;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fallbackAudio = (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   const Audio = window.AudioContext || fallbackAudio;
@@ -21,6 +24,47 @@ function enhanceEntry(scene: HTMLElement) {
   let timer: number | undefined;
   let elapsed = 0;
   let began = 0;
+  let viewer: Diorama | null = null;
+  let viewerGeneration = 0;
+  let mounting = false;
+  let mountedPage = true;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  let prefers3D = !connection?.saveData;
+
+  async function showDiorama() {
+    if (viewer || mounting || !mountedPage || !prefers3D || reduceMotion.matches ||
+        typeof window.WebGL2RenderingContext !== "function" || typeof window.ResizeObserver !== "function") return;
+    const generation = ++viewerGeneration;
+    mounting = true;
+    try {
+      const { mountDiorama } = await import("./diorama");
+      if (generation !== viewerGeneration || !mountedPage || !prefers3D || reduceMotion.matches) return;
+      viewer = mountDiorama(stage!, () => ({
+        progress: opening ? Math.min(1, (elapsed + (paused ? 0 : performance.now() - began)) / duration) : 0,
+        paused: paused || reduceMotion.matches,
+      }), () => hideDiorama());
+      if (!viewer) return;
+      scene.dataset.diorama = "ready";
+      mode!.setAttribute("aria-pressed", "true");
+    } catch {
+      hideDiorama();
+    } finally {
+      if (generation === viewerGeneration) mounting = false;
+    }
+  }
+
+  function hideDiorama() {
+    viewerGeneration++;
+    mounting = false;
+    viewer?.dispose();
+    viewer = null;
+    delete scene.dataset.diorama;
+    mode!.setAttribute("aria-pressed", "false");
+  }
+
+  function showModeControl() {
+    mode!.hidden = reduceMotion.matches || typeof window.WebGL2RenderingContext !== "function";
+  }
 
   function stopSound() {
     const player = audio;
@@ -28,30 +72,40 @@ function enhanceEntry(scene: HTMLElement) {
     if (player && player.state !== "closed") void player.close().catch(() => {});
   }
 
-  async function playFanfare() {
-    if (!Audio || !soundEnabled) return;
+  async function playFanfare(offset = 0) {
+    if (!Audio || !soundEnabled || audio) return;
+    let player: AudioContext | undefined;
     try {
-      const player = new Audio();
+      player = new Audio();
       audio = player;
       await player.resume();
       if (audio !== player || paused || !opening) return;
       const start = player.currentTime;
-      // An original four-note bell motif, synthesized on this device.
-      [523.25, 659.25, 783.99, 1046.5].forEach((pitch, index) => {
+      // The short original bell phrase follows the ribbon, the cover and the opening page.
+      const notes = [[.12, 523.25], [.63, 659.25], [1.24, 783.99], [2.30, 587.33],
+        [2.68, 783.99], [3.41, 1046.50], [4.10, 880], [4.55, 1046.50]];
+      for (const [cue, pitch] of notes) {
+        if (cue <= offset) continue;
+        const time = start + cue - offset;
         const bell = player.createOscillator();
+        const overtone = player.createOscillator();
+        const harmony = player.createGain();
         const envelope = player.createGain();
-        const time = start + index * 0.15;
-        bell.type = "sine";
         bell.frequency.value = pitch;
-        envelope.gain.setValueAtTime(0.0001, time);
-        envelope.gain.exponentialRampToValueAtTime(0.055, time + 0.025);
-        envelope.gain.exponentialRampToValueAtTime(0.0001, time + 0.55);
+        overtone.frequency.value = pitch * 2.01;
+        harmony.gain.value = .19;
+        envelope.gain.setValueAtTime(.0001, time);
+        envelope.gain.exponentialRampToValueAtTime(.049, time + .018);
+        envelope.gain.exponentialRampToValueAtTime(.0001, time + .68);
         bell.connect(envelope).connect(player.destination);
-        bell.start(time);
-        bell.stop(time + 0.56);
-      });
+        overtone.connect(harmony).connect(envelope);
+        for (const voice of [bell, overtone]) {
+          voice.start(time);
+          voice.stop(time + .69);
+        }
+      }
     } catch {
-      stopSound();
+      if (audio === player) stopSound();
     }
   }
 
@@ -96,12 +150,14 @@ function enhanceEntry(scene: HTMLElement) {
     unwrap.setAttribute("aria-disabled", "true");
     status.textContent = "The gift is opening. You can open the book now from the link.";
     runTimer();
+    viewer?.refresh();
     void playFanfare();
   });
   motion.addEventListener("click", () => {
     paused = !paused;
     motion.setAttribute("aria-pressed", String(paused));
     scene.toggleAttribute("data-paused", paused);
+    viewer?.refresh();
     if (!opening) return;
     if (paused) {
       elapsed += performance.now() - began;
@@ -111,23 +167,45 @@ function enhanceEntry(scene: HTMLElement) {
     } else {
       status.textContent = "Gift effects resumed.";
       runTimer();
+      void playFanfare(elapsed / 1000);
     }
+  });
+  mode.addEventListener("click", () => {
+    prefers3D = !viewer && !mounting;
+    if (prefers3D) void showDiorama();
+    else hideDiorama();
   });
   sound.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     sound.setAttribute("aria-pressed", String(soundEnabled));
     if (!soundEnabled) stopSound();
+    else if (opening && !paused) void playFanfare((elapsed + performance.now() - began) / 1000);
   });
   // A changed OS preference wins, including during a paused sequence.
   reduceMotion.addEventListener?.("change", (event) => {
-    if (event.matches && opening) openBook();
+    showModeControl();
+    if (event.matches) {
+      hideDiorama();
+      if (opening) openBook();
+    } else void showDiorama();
   });
-  window.addEventListener("pagehide", reset);
-  window.addEventListener("pageshow", reset);
+  window.addEventListener("pagehide", () => {
+    mountedPage = false;
+    hideDiorama();
+    reset();
+  });
+  window.addEventListener("pageshow", () => {
+    mountedPage = true;
+    reset();
+    window.setTimeout(showDiorama, 160);
+  });
   reset();
+  showModeControl();
+  window.setTimeout(showDiorama, 160);
   sound.hidden = !Audio;
   unwrap.hidden = false;
   controls.hidden = false;
+  scene.dataset.effects = "";
 }
 
 const scene = document.querySelector<HTMLElement>(".gift-scene");

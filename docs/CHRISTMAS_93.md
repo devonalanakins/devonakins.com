@@ -21,7 +21,9 @@ Open <http://127.0.0.1:8767/>. The book is at `/book/`. The direct sample letter
 | Antique gold | `#D8B77A` | Section labels, area accents and foil details |
 | Midnight navy | `#263449` | Seasonal night palette for future room treatments |
 
-The editorial rhythm is a quiet masthead, a single focal object, then readable details. Entry art is a synthetic 1990s living-room plate, with a separate animated gift. Book navigation frames the parchment spread like index tabs. The mobile spread stacks in reading order. Use Georgia for book headings and prose, system type for controls, 44px targets where space permits, and modest event-triggered motion with an OS override. The generated room plate is bundled as optimized WebP. The gift, leather, paper, tape, ornaments and map use CSS and small authored vectors. The chime is a four-note synthesized motif. There are no network-loaded fonts, analytics, audio files or rendering dependencies.
+The editorial rhythm is a quiet masthead, a single focal object, then readable details. The opening is a hand-built miniature rendered with the site's existing Three.js dependency. A snowy window, table lamp, garland, book spines, layered pine, ornaments and woven rug establish the room. The camera approaches as the ribbon, lid and folded sides move independently. The leather book lifts, turns into the light and physically opens before the reader lands on the first page. Book navigation frames the parchment spread like index tabs. The mobile spread stacks in reading order. Use Georgia for book headings and prose, system type for controls, 44px targets where space permits, and modest event-triggered motion with an OS override. The original image and animated CSS gift provide a fallback. Book turns animate decorative parchment leaves in the direction of travel. The cover, timber and paper textures are painted procedurally, and the eight-note bell phrase is synthesized on-device when the reader opts in. No network-loaded fonts, analytics or media vendors are involved.
+
+Three.js is a deferred entry-page chunk with a bundled license. The scene renders at up to roughly 33 frames per second and 750,000 physical pixels. The renderer pauses while offscreen, hidden or manually paused, and releases its GPU resources on exit. The reader can disable 3D. Reduced-motion readers bypass the sequence and keep the static book and direct letter links.
 
 ## Prepare a private edition offline
 
@@ -84,6 +86,7 @@ npm run build:christmas-private-shell
 node tests/christmas_release_boundary.mjs
 python3 tests/christmas_preview_browser.py --engine chromium
 python3 tests/christmas_preview_browser.py --engine webkit
+python3 tests/christmas_diorama_browser.py
 ```
 
 Playwright and its browser binaries are required for the last two commands. The PR workflow runs them and retains synthetic screenshots. The test covers native reading without JavaScript, viewport fit, keyboard and dialog behavior, the skip path, the audio preference, OS reduced motion, and blocked browser capabilities. Automated WCAG checks supplement manual assistive-technology review. Linux WebKit results cannot establish Safari, iPhone or VoiceOver behavior.
