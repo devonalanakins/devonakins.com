@@ -5,6 +5,11 @@ on:
       - 'src/christmas/**'
       - 'scripts/build-christmas-preview.mjs'
       - 'tests/christmas*'
+      - 'scripts/build-worker.mjs'
+      - 'scripts/pages.mjs'
+      - 'scripts/verify-public-christmas.mjs'
+      - 'src/professional/research-facility.mjs'
+      - 'src/worker.mjs'
       - 'tests/fixtures/christmas-private.mjs'
       - 'scripts/prepare-christmas-release.mjs'
       - 'wrangler.family.jsonc'
@@ -41,7 +46,8 @@ jobs:
         run: |
           python3 tests/christmas_preview_browser.py --engine chromium
           python3 tests/christmas_preview_browser.py --engine webkit
-          python3 tests/christmas_diorama_browser.py
+          python3 tests/christmas_preview_browser.py --engine chromium --public-build --out .artifacts/christmas-93/screenshots/public
+          python3 tests/christmas_diorama_browser.py --public-build
       - name: Verify the isolated family Worker with local workerd and R2
         run: |
           npm install --prefix "$RUNNER_TEMP/christmas" --no-save --no-package-lock --no-fund --no-audit miniflare@5.20261104.0-beta

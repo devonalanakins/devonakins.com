@@ -8,7 +8,7 @@ const outArrow = '<svg class="out-arrow" viewBox="0 0 14 14" width="12" height="
 const lights = '<div class="lights" aria-hidden="true"></div>';
 const summary = "Synthetic development preview. Selections and bookmarks stay in this browser.";
 
-function frame({ title, kind, content, privateEdition }) {
+function frame({ title, kind, content, privateEdition, publicEdition }) {
   const relative = kind === "entry" ? "." : "..";
   const source = kind === "entry" ? "../../src/christmas" : "../../../src/christmas";
   const style = privateEdition ? relative + "/assets/christmas-theme.css" : source + "/theme.css";
@@ -18,7 +18,10 @@ function frame({ title, kind, content, privateEdition }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow, noarchive">
+  ${publicEdition && kind === "entry"
+    ? '<meta name="description" content="A handmade Christmas arcade with a live countdown, a 3D room and a sample scrapbook.">'
+    : '<meta name="robots" content="noindex, nofollow, noarchive">'}
+  ${publicEdition ? `<link rel="canonical" href="https://devonakins.com/christmas/${kind === "book" ? "book/" : ""}">` : ""}
   <meta name="theme-color" content="#162a22">
   <meta name="referrer" content="no-referrer">
   <title>${text(title)} · Christmas ’93</title>
@@ -77,27 +80,28 @@ const gameShelf = `<section class="game-shelf" aria-labelledby="game-shelf-title
   </div>
 </section>`;
 
-export function renderEntry(edition) {
+export function renderEntry(edition, { publicEdition = false } = {}) {
+  if (edition && publicEdition) throw new Error("A private edition cannot be published");
   const bookChapters = edition?.chapters ?? chapters;
-  const dedication = edition?.dedication ?? "For my favorite adventure.";
+  const dedication = edition?.dedication ?? (publicEdition ? "A little holiday arcade, built by hand." : "For my favorite adventure.");
   return frame({
-    privateEdition: !!edition,
-    title: "Our Adventure Book",
+    privateEdition: !!edition, publicEdition,
+    title: publicEdition ? "Arcade" : "Our Adventure Book",
     kind: "entry",
     content: `
     ${header()}
     <main class="entry-main" id="main" tabindex="-1">
       ${lights}
-      <section class="gift-scene" aria-labelledby="entry-title">
+      <section class="gift-scene" aria-labelledby="entry-title"${publicEdition ? " data-public-arcade" : ""}>
         <div class="room" aria-hidden="true">
           <div class="window-flurry">${Array.from({ length: 10 }, (_, index) => `<i style="--snow:${index}"></i>`).join("")}</div>
         </div>
         <div class="diorama" data-diorama-stage aria-hidden="true"></div>
         <div class="gift-copy">
           <p class="eyebrow">A Christmas save file</p>
-          <h1 id="entry-title">Our<br> Adventure <em>Book</em></h1>
+          <h1 id="entry-title">${publicEdition ? "Christmas ’93<br> <em>Arcade</em>" : "Our<br> Adventure <em>Book</em>"}</h1>
           <p class="dedication">${text(dedication)}</p>
-          <p class="intro-copy">A little piece of my life in six chapters. There’s a letter tucked into the last page.</p>
+          <p class="intro-copy">${publicEdition ? "Step back into a ’90s living room. There’s a gift under the tree, a glowing CRT and a sample scrapbook you can open anytime." : "A little piece of my life in six chapters. There’s a letter tucked into the last page."}</p>
           <div class="entry-actions">
             <button class="button primary" data-unwrap type="button" hidden>Unwrap the gift <span aria-hidden="true">→</span></button>
             <a class="button secondary" href="./book/${chapterURL(bookChapters[0])}">Open the book</a>
@@ -116,7 +120,7 @@ export function renderEntry(edition) {
           <div class="burst">
             ${Array.from({ length: 18 }, (_, index) => `<i style="--i:${index}"></i>`).join("")}
           </div>
-          <div class="gift-cover miniature"><span>Our Adventure<br>Book</span>${star}</div>
+          <div class="gift-cover miniature"><span>${publicEdition ? "Christmas ’93<br>Scrapbook" : "Our Adventure<br>Book"}</span>${star}</div>
           <div class="present">
             <div class="present-base"></div>
             <div class="present-lid"></div>
@@ -126,7 +130,7 @@ export function renderEntry(edition) {
         </div>
       </section>
       ${gameShelf}
-      ${edition ? "" : '<p class="preview-foot">Synthetic development preview</p>'}
+      ${edition || publicEdition ? "" : '<p class="preview-foot">Synthetic development preview</p>'}
     </main>`,
   });
 }
@@ -190,12 +194,13 @@ function chapterPage(chapter, index, privateEdition) {
   </article>`;
 }
 
-export function renderBook(edition) {
+export function renderBook(edition, { publicEdition = false } = {}) {
+  if (edition && publicEdition) throw new Error("A private edition cannot be published");
   const bookChapters = edition?.chapters ?? chapters;
-  const dedication = edition?.dedication ?? "For my favorite adventure.";
+  const dedication = edition?.dedication ?? (publicEdition ? "A public sample scrapbook." : "For my favorite adventure.");
   return frame({
-    privateEdition: !!edition,
-    title: "Our Adventure Book",
+    privateEdition: !!edition, publicEdition,
+    title: publicEdition ? "Christmas Scrapbook" : "Our Adventure Book",
     kind: "book",
     content: `
     ${header({ book: true })}
@@ -204,7 +209,7 @@ export function renderBook(edition) {
       <header class="book-header">
         <div>
           <p class="eyebrow">Christmas ’93</p>
-          <h1>Our Adventure Book</h1>
+          <h1>${publicEdition ? "Christmas Scrapbook" : "Our Adventure Book"}</h1>
           <p class="dedication">${text(dedication)}</p>
         </div>
         <div class="book-tools">
@@ -228,11 +233,11 @@ export function renderBook(edition) {
         <a class="letter-link" href="${chapterURL(bookChapters.at(-1))}" data-letter-link>Read the letter ${outArrow}</a>
         <a class="button primary" data-next hidden>Next page →</a>
       </nav>
-      <p class="preview-foot">${edition ? "Bookmarks and selections stay in this browser." : summary}</p>
+      <p class="preview-foot">${publicEdition ? "Sample stories and illustrations. Bookmarks and selections stay in this browser." : edition ? "Bookmarks and selections stay in this browser." : summary}</p>
       <p role="status" class="sr-only" data-book-status></p>
     </main>
     <dialog class="collection" aria-labelledby="collection-title">
-      <div class="collection-header"><div><p class="eyebrow">Our Adventure Book</p><h2 id="collection-title">Keepsakes</h2></div>
+      <div class="collection-header"><div><p class="eyebrow">${publicEdition ? "Christmas Scrapbook" : "Our Adventure Book"}</p><h2 id="collection-title">Keepsakes</h2></div>
       <button class="button quiet" type="button" data-close-collection>Close</button></div>
       <p data-empty-collection>Any keepsakes you save will be here.</p>
       <ul class="collection-list">${bookChapters.map((chapter) => `<li data-found="${chapter.id}" hidden>${star}<div><strong>${text(chapter.keepsake.name)}</strong><p>${text(chapter.keepsake.note)}</p></div></li>`).join("")}</ul>

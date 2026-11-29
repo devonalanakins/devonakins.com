@@ -64,3 +64,17 @@ test("the static entry keeps Christmas Day, personal game references and an unre
     assert.ok(entry.includes(reference), reference);
   }
 });
+
+test("public renderer publishes an arcade sample and rejects private content", () => {
+  const publicMode = { publicEdition: true };
+  const entry = renderEntry(undefined, publicMode);
+  const sample = renderBook(undefined, publicMode);
+  assert.ok(entry.includes('id="entry-title">Christmas ’93<br> <em>Arcade</em>'));
+  assert.ok(entry.includes('rel="canonical" href="https://devonakins.com/christmas/"'));
+  assert.doesNotMatch(entry, /noindex|For my favorite adventure/);
+  assert.match(sample, /Sample letter/);
+  assert.match(sample, /noindex/);
+  for (const renderer of [renderEntry, renderBook]) {
+    assert.throws(() => renderer({ dedication: "Private placeholder" }, publicMode), /cannot be published/);
+  }
+});

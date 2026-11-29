@@ -9,7 +9,7 @@ npm run build:christmas-preview
 python3 -m http.server 8767 --bind 127.0.0.1 --directory .artifacts/christmas-93/site
 ```
 
-Open <http://127.0.0.1:8767/>. The book is at `/book/`. The direct sample letter is at `/book/#under-the-mistletoe`. This build uses the site's Node-generated HTML, TypeScript and Vite stack with a separate output directory. It contains only synthetic material. The public website and manual Cloudflare deployment have no entry point to the preview. The noindex directive signals indexing preferences and provides no access control.
+Open <http://127.0.0.1:8767/>. The book is at `/book/`. The direct sample letter is at `/book/#under-the-mistletoe`. This build uses the site's Node-generated HTML, TypeScript and Vite stack with a separate output directory. It contains only synthetic material. The standalone preview is separate from the public Laboratory pages and deployment. The noindex directive signals indexing preferences and provides no access control.
 
 ## Design foundation
 
@@ -28,6 +28,12 @@ The entry now uses more periwinkle, mint, raspberry and amber in the room and th
 The game shelf names Devon's Hammer Editor and Half-Life modding, Skyrim, World of Warcraft, D&D and Donkey Kong influences. The CRT platform vignette, controller, d20 and framed wireframe are original miniature props.
 
 Three.js is a deferred entry-page chunk with a bundled license. The scene renders at up to roughly 33 frames per second and 750,000 physical pixels. The renderer pauses while offscreen, hidden or manually paused, and releases its GPU resources on exit. The reader can disable 3D. Reduced-motion readers bypass the sequence and keep the static book and direct letter links.
+
+## Publish the public arcade
+
+The Laboratory build packages the public Arcade at `/christmas/` and the sample scrapbook at `/christmas/book/`. The Laboratory home links to the Arcade and the sitemap lists its entry. The sample book is marked noindex. The public build always uses authored sample content, and its renderer rejects a private edition passed to the public mode.
+
+Run the repository’s manual Laboratory deployment for the exact tested `main` SHA. Preserve the existing Threads and GitHub OIDC settings. The release preflight checks the public archive, navigation and asset isolation. After deployment it confirms the production SHA, anonymous Arcade and sample-book responses, first-party scripts, and private-route absence. The Family Room uses a separate Worker and release gate.
 
 ## Prepare a private edition offline
 

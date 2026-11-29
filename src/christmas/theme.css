@@ -978,3 +978,8 @@ p, h1, h2, h3, figure { margin: 0; }
   .game-shelf { padding: 15px; }
   .save-files { grid-template-columns: minmax(0,1fr); gap: 7px; }
 }
+
+[data-public-arcade] .gift-copy h1 { font-size: clamp(3rem, 6.65vw, 5.65rem); }
+@media (max-width:760px) {
+  [data-public-arcade] .gift-copy h1 { font-size: clamp(2.65rem, 10.3vw, 4.5rem); max-width: 12ch; }
+}

@@ -136,7 +136,7 @@ export function mountDiorama(
     scene.add(glow);
 
     const room = buildRoom(scene);
-    const gift = buildGift(scene);
+    const gift = buildGift(scene, host.hasAttribute("data-public-arcade"));
     const resize = () => {
       width = container.clientWidth;
       height = container.clientHeight;

@@ -99,7 +99,7 @@ if (existsSync("public/podcast-media")) {
 } else if (laboratoryCandidate && creatorMediaFiles.length) {
   throw new Error("Approved podcast assets directory is missing");
 }
-await writeFile("index.html", laboratoryCandidate ? renderResearchFacilityHome({portraitAvailable:laboratoryPortraitAvailable}) : oneScreenCandidate ? renderOneScreenHome({datedCapture:datedGptCapture,motionAssetAvailable}) : professionalCandidate ? renderProfessionalPage("home",publicGptContext) : fullV5Candidate ? renderV5PublicPage("home") : v5Candidate ? renderV5PublicHomepage() : home);
+await writeFile("index.html", laboratoryCandidate ? renderResearchFacilityHome({portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}) : oneScreenCandidate ? renderOneScreenHome({datedCapture:datedGptCapture,motionAssetAvailable}) : professionalCandidate ? renderProfessionalPage("home",publicGptContext) : fullV5Candidate ? renderV5PublicPage("home") : v5Candidate ? renderV5PublicHomepage() : home);
 const all = [...new Set([
   ...pages.map(({ path }) => path),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
@@ -117,7 +117,7 @@ for (const path of all) {
   const project=projects.find(p=>path==="/work/"+p.slug+"/");
   const laboratoryPath=LABORATORY_REDIRECTS[path]||path;
   const laboratoryView=Object.hasOwn(FIELDNOTES,path)?'writing':laboratoryViewForPath(laboratoryPath)||'portfolio';
-  const html=laboratoryCandidate && creatorPaths.includes(path) ? renderCreatorPage(path) : laboratoryCandidate?renderResearchFacilityHome({initialView:project?'portfolio':path==='/listening/'?'activity':path==='/404/'?'home':laboratoryView,canonicalPath:project?path:laboratoryPath,project,listening:path==='/listening/',notFound:path==='/404/',portraitAvailable:laboratoryPortraitAvailable}):professionalCandidate && professionalPaths.has(path) ? renderProfessionalPage(professionalPaths.get(path),publicGptContext) :
+  const html=laboratoryCandidate && creatorPaths.includes(path) ? renderCreatorPage(path) : laboratoryCandidate?renderResearchFacilityHome({initialView:project?'portfolio':path==='/listening/'?'activity':path==='/404/'?'home':laboratoryView,canonicalPath:project?path:laboratoryPath,project,listening:path==='/listening/',notFound:path==='/404/',portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}):professionalCandidate && professionalPaths.has(path) ? renderProfessionalPage(professionalPaths.get(path),publicGptContext) :
     fullV5Candidate && routeKey ? renderV5PublicPage(routeKey) :
     fullV5Candidate && topic ? renderV5PublicPage("knowledge",{topic:topic.slug,publicPath:path}) :
     professionalCandidate && project ? renderProfessionalProjectPage(project.slug) :
@@ -130,7 +130,7 @@ for (const path of all) {
 await writeFile(
   "public/sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    all
+    [...all, ...(laboratoryCandidate ? ["/christmas/"] : [])]
       .filter((path) => path !== "/404/" && (!laboratoryCandidate||!Object.hasOwn(LABORATORY_REDIRECTS,path)))
       .map((path) => '<url><loc>https://devonakins.com' + path + "</loc></url>")
       .join("") +

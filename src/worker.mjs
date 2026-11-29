@@ -401,6 +401,7 @@ export function createHandler(assets, release, options = {}) {
       }
       const status = asset ? 200 : 404;
       const isHtml = selected.type.startsWith("text/html");
+      const christmasAsset = path.startsWith("/christmas/");
       const headers = new Headers({
         ...securityHeaders,
         "Content-Type": selected.type,
@@ -417,7 +418,7 @@ export function createHandler(assets, release, options = {}) {
       // The browser-direct GitHub resilience path is permitted only on
       // explicitly public professional HTML. Owner/private V2/legacy pages
       // retain the original self-only connect-src policy.
-      if ((options.professionalCandidate === true || options.laboratoryCandidate===true) && status === 200 && isHtml &&
+      if (!christmasAsset && (options.professionalCandidate === true || options.laboratoryCandidate===true) && status === 200 && isHtml &&
           (options.laboratoryCandidate===true || path === "/" ||
            /^\/(?:activity|experience|work|writing|about|contact|gpt|listening)(?:\/|$)/.test(path))) {
         headers.set("Content-Security-Policy",

@@ -137,7 +137,7 @@ function renderFieldnote(note){
     '<div class="lab-reading-body">'+note.body.map(([heading,paragraph])=>'<section><h2>'+escapeHtml(heading)+'</h2><p>'+escapeHtml(paragraph)+'</p></section>').join('')+
     '<nav aria-label="Fieldnote references"><ul>'+note.links.map(([url,label])=>'<li><a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul></nav></div></article>';
 }
-export function renderResearchFacilityHome({initialView='home',canonicalPath='/',project=null,listening=false,notFound=false,portraitAvailable=false}={}){
+export function renderResearchFacilityHome({initialView='home',canonicalPath='/',project=null,listening=false,notFound=false,portraitAvailable=false,christmasArcade=false}={}){
   if(project&&!approvedPublicProjects.includes(project))throw new Error('Project publication is not approved');
   if(typeof portraitAvailable!=='boolean')throw new TypeError('Portrait publication gate must be a boolean');
   if(!Object.hasOwn(LABORATORY_ROUTES,initialView))throw new Error('Unknown cinematic view');
@@ -155,7 +155,9 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
  '<h1 class="da-name">Devon<br>Alan Akins<span>.</span></h1>'+
  '<p class="lab-hero-deck">I build software. I tell stories. I ask questions.</p>'+
  '<p class="lab-portfolio-statement">I’m an independent software developer, writer and interviewer. This is where I share what I build, lessons from everyday life, and notes on mathematics and physics.</p>'+
- '<div class="lab-portfolio-actions">'+goto('work','Explore the work',true)+'<a class="lab-action" href="/watch/">Watch the studio <span aria-hidden="true">→</span></a></div></div></section>'+
+ '<div class="lab-portfolio-actions">'+goto('work','Explore the work',true)+'<a class="lab-action" href="/watch/">Watch the studio <span aria-hidden="true">→</span></a>'+
+ (christmasArcade?'<a class="lab-action" href="/christmas/">Christmas ’93 Arcade <span aria-hidden="true">→</span></a>':'')+
+ '</div></div></section>'+
  (portraitAvailable?portraitIntroduction():'')+
  '<section class="lab-focus" aria-label="Current work"><div class="lab-focus-heading"><span>WHAT I DO</span><p>Professional responsibility. Independent work. Original ideas.</p></div><div class="lab-focus-grid">'+
  '<a class="lab-focus-card lab-focus-card--engineering" href="/work/"><span class="lab-focus-number">01 / INDEPENDENT ENGINEERING</span><strong>Software with a purpose</strong><p>Web and Apple platform development, engineering integrity, language experiments and audio.</p><span class="lab-focus-bottom">PROJECTS &amp; SOURCE <b aria-hidden="true">→</b></span></a>'+

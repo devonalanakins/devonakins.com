@@ -147,6 +147,7 @@ jobs:
           if [ "$LABORATORY_SITE_CANDIDATE" = '1' ]; then
             LABORATORY_SITE_CANDIDATE=1 npm run build
             node scripts/verify-research-facility-candidate.mjs
+            node scripts/verify-public-christmas.mjs
           fi
       - uses: actions/setup-python@v5
         if: inputs.release_variant == 'laboratory'
@@ -160,6 +161,7 @@ jobs:
           timeout -k 60s 45m python3 -m playwright install --with-deps chromium webkit
           # Keep the exact-main packaged-Worker browser acceptance mandatory.
           timeout -k 60s 10m env LABORATORY_RUNTIME_BROWSER_CHECK=1 node scripts/verify-laboratory-runtime.mjs
+          python3 tests/christmas_preview_browser.py --engine chromium --public-build --out browser-qa/christmas
       - name: Preserve cinematic production release evidence
         if: always() && inputs.release_variant == 'laboratory'
         uses: actions/upload-artifact@v4
@@ -168,6 +170,7 @@ jobs:
           path: |
             browser-qa/laboratory/
             browser-qa/creator/
+            browser-qa/christmas/
           retention-days: 14
       - name: Verify approved GitHub repository links remain public
         env:

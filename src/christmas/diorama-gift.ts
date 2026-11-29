@@ -6,7 +6,7 @@ const mix = THREE.MathUtils.lerp;
 const ease = (start: number, end: number, t: number) => THREE.MathUtils.smootherstep(t, start, end);
 const tau = Math.PI * 2;
 
-function bookCover() {
+function bookCover(publicArcade: boolean) {
   return paintedTexture(768, 960, (ctx) => {
     const tint = ctx.createLinearGradient(0, 0, 768, 960);
     tint.addColorStop(0, "#a5535c");
@@ -36,11 +36,11 @@ function bookCover() {
     ctx.shadowBlur = 4;
     ctx.shadowColor = "#1f0b10";
     ctx.font = "36px Georgia";
-    ctx.fillText("OUR", 384, 337);
+    ctx.fillText(publicArcade ? "CHRISTMAS" : "OUR", 384, 337);
     ctx.font = "99px Georgia";
-    ctx.fillText("Adventure", 384, 465);
+    ctx.fillText(publicArcade ? "Scrapbook" : "Adventure", 384, 465);
     ctx.font = "italic 106px Georgia";
-    ctx.fillText("Book", 384, 583);
+    ctx.fillText(publicArcade ? "’93" : "Book", 384, 583);
     ctx.font = "34px Georgia";
     ctx.fillText("CHRISTMAS ’93", 384, 771);
     ctx.beginPath();
@@ -56,7 +56,7 @@ function bookCover() {
   });
 }
 
-function buildBook(root: THREE.Group) {
+function buildBook(root: THREE.Group, publicArcade: boolean) {
   const book = new THREE.Group();
   root.add(book);
   const leather = surface(0x743040, .69);
@@ -74,7 +74,7 @@ function buildBook(root: THREE.Group) {
   const cover = new THREE.Group();
   cover.position.set(-.94, .222, 0);
   book.add(cover);
-  const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, map: bookCover(), roughness: .76 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, map: bookCover(publicArcade), roughness: .76 });
   // BoxGeometry orders +X, -X, +Y, -Y, +Z, -Z.
   const top = new THREE.Mesh(new THREE.BoxGeometry(1.94, .067, 2.30),
     [leather, leather, skin, leather, leather, leather]);
@@ -84,7 +84,7 @@ function buildBook(root: THREE.Group) {
   return { book, cover };
 }
 
-export function buildGift(scene: THREE.Scene) {
+export function buildGift(scene: THREE.Scene, publicArcade: boolean) {
   const root = new THREE.Group();
   root.position.set(.26, 0, 2.03);
   root.rotation.y = -.11;
@@ -147,7 +147,7 @@ export function buildGift(scene: THREE.Scene) {
   }
   block(bow, ribbon, [.137, .103, .15], 0, .050);
 
-  const { book, cover } = buildBook(root);
+  const { book, cover } = buildBook(root, publicArcade);
   const dustGeometry = new THREE.BufferGeometry();
   const dust = new Float32Array(82 * 3);
   const paths = Array.from({ length: 82 }, () => ({

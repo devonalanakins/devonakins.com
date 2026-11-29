@@ -6,18 +6,23 @@ import { privateShellAssets } from "../src/christmas/private-book.mjs";
 import { renderBook, renderEntry } from "../src/christmas/pages.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
-const root = resolve(repository, ".local/christmas-93");
 const privateShell = process.argv.includes("--private-shell");
-const outDir = resolve(repository, privateShell ? ".local/christmas-93-shell" : ".artifacts/christmas-93/site");
+const publicEdition = process.argv.includes("--public");
+if (publicEdition && (privateShell || process.env.LABORATORY_SITE_CANDIDATE !== "1")) {
+  throw new Error("The public arcade belongs to the Laboratory release only");
+}
+const root = resolve(repository, publicEdition ? ".local/christmas-93-public" : ".local/christmas-93");
+const outDir = resolve(repository, publicEdition ? "dist/christmas" :
+  privateShell ? ".local/christmas-93-shell" : ".artifacts/christmas-93/site");
 
 await mkdir(resolve(root, "book"), { recursive: true });
 await Promise.all([
-  writeFile(resolve(root, "index.html"), renderEntry()),
-  writeFile(resolve(root, "book/index.html"), renderBook()),
+  writeFile(resolve(root, "index.html"), renderEntry(undefined, { publicEdition })),
+  writeFile(resolve(root, "book/index.html"), renderBook(undefined, { publicEdition })),
 ]);
 
-// This review build writes to its own output tree and never touches dist/,
-// public/ or the deployable Worker artifact.
+// Review artifacts use their own directory. The Laboratory packaging step is
+// the only caller of the explicit public build.
 await build({
   configFile: false,
   root,

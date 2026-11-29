@@ -7,7 +7,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from christmas_preview_browser import SITE
+from christmas_preview_browser import ROOT, SITE
 
 OUT = Path(".artifacts/christmas-93/screenshots")
 GPU = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
@@ -70,11 +70,13 @@ def check_diorama(browser, origin, width, height):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--executable")
+    parser.add_argument("--public-build", action="store_true")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(ReviewHandler, directory=SITE)) as server:
+    directory = ROOT / "dist" if args.public_build else SITE
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(ReviewHandler, directory=directory)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
-        origin = f"http://127.0.0.1:{server.server_port}/"
+        origin = f"http://127.0.0.1:{server.server_port}/" + ("christmas/" if args.public_build else "")
         try:
             with sync_playwright() as playwright:
                 launch = {"executable_path": args.executable} if args.executable else {}

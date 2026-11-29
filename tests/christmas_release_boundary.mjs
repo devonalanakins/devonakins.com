@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import releasedAssets from "../.release/assets.mjs";
 import worker from "../.release/worker.mjs";
+import { verifyPublicChristmas } from "../scripts/verify-public-christmas.mjs";
 
 const preview = new URL("../.artifacts/christmas-93/site/", import.meta.url);
 const previewAssets = await readdir(new URL("assets/", preview));
@@ -26,4 +27,13 @@ for (const path of [
   assert.equal(response.status, 404, path);
   assert.equal(response.headers.get("Cache-Control"), "no-store");
 }
-console.log("Release fence: the packaged Worker and sitemap exclude both preview pages and all preview assets.");
+const release = JSON.parse(await readFile(new URL("../.release/release.json", import.meta.url), "utf8"));
+const get = (path, init) => worker.fetch(new Request("https://devonakins.com" + path, init), {}, {});
+if (release.variant === "laboratory") {
+  await verifyPublicChristmas(get);
+} else {
+  for (const path of ["/christmas/", "/christmas/book/"]) {
+    assert.equal((await get(path)).status, 404, path);
+  }
+}
+console.log("Release fence: private and development paths are absent, and only Laboratory can serve the public arcade.");

@@ -155,11 +155,15 @@ def interactions(browser, origin, out, engine):
     page.close()
 
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    # This capture deliberately tests the CSS fallback. The WebGL suite covers
+    # the 3D reveal without competing for the same software-renderer timing.
+    page.add_init_script("window.WebGL2RenderingContext = undefined")
     page.goto(origin + "/")
-    page.get_by_role("button", name="Unwrap the gift").click()
-    # Pause only after the physical cover has emerged from the wrapping.
-    page.wait_for_function("parseFloat(getComputedStyle(document.querySelector('.gift-cover')).opacity) > 0.95")
-    page.get_by_role("button", name="Pause effects").click()
+    page.evaluate("""() => {
+      document.querySelector('[data-unwrap]').click();
+      setTimeout(() => document.querySelector('[data-motion]').click(), 4200);
+    }""")
+    expect(page.get_by_role("button", name="Pause effects")).to_have_attribute("aria-pressed", "true", timeout=9000)
     assert page.locator(".gift-cover").evaluate("(node) => parseFloat(getComputedStyle(node).opacity) > .95")
     page.screenshot(path=out / f"{engine}-1440-reveal.png")
     page.close()
@@ -236,12 +240,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=["chromium", "webkit"], required=True)
     parser.add_argument("--executable")
+    parser.add_argument("--public-build", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / ".artifacts/christmas-93/screenshots")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(PreviewHandler, directory=SITE)) as server:
+    directory = ROOT / "dist" if args.public_build else SITE
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(PreviewHandler, directory=directory)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
-        origin = f"http://127.0.0.1:{server.server_port}"
+        origin = f"http://127.0.0.1:{server.server_port}" + ("/christmas" if args.public_build else "")
         try:
             with sync_playwright() as playwright:
                 engine = getattr(playwright, args.engine)
