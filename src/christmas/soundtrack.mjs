@@ -1,0 +1,30 @@
+const appleMusic = [
+  ["I’ll Be There for You · The Rembrandts", "/us/song/373221221"],
+  ["Sleeping With Sirens", "/us/artist/sleeping-with-sirens/360773035"],
+  ["Bring Me The Horizon", "/us/artist/bring-me-the-horizon/121043936"],
+  ["Pierce The Veil", "/us/artist/pierce-the-veil/258668501"],
+];
+
+export function bookTracks(edition) {
+  return edition.playlist ?? (edition.music ? [edition.music] : []);
+}
+
+const escapeText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+export function renderPrivateSoundtrack(edition) {
+  const tracks = bookTracks(edition);
+  return `<section class="book-music" aria-labelledby="music-title">
+    <h2 id="music-title">Soundtrack</h2>
+    ${tracks.length ? `<audio aria-labelledby="music-title" controls preload="none" data-soundtrack${tracks.length === 1 ? " loop" : ""} src="../media/${tracks[0].key}"></audio>` : ""}
+    ${tracks.length === 1 ? `<p>${escapeText(tracks[0].title)}</p>` : ""}
+    ${tracks.length > 1 ? `
+      <label data-track-selection hidden>Track
+        <select>${tracks.map(({ key, title }) => `<option value="../media/${key}">${escapeText(title)}</option>`).join("")}</select>
+      </label>
+      <noscript><ul>${tracks.map(({ key, title }) => `<li><a href="../media/${key}">${escapeText(title)}</a></li>`).join("")}</ul></noscript>` : ""}
+    ${edition.spotifyPlaylistId ? `<a href="https://open.spotify.com/playlist/${edition.spotifyPlaylistId}" target="_blank" rel="noopener noreferrer">Open our playlist in Spotify</a>` : ""}
+    <details><summary>Listen on Apple Music</summary>
+      <ul>${appleMusic.map(([label, path]) => `<li><a href="https://music.apple.com${path}" target="_blank" rel="noopener noreferrer">${label}</a></li>`).join("")}</ul>
+    </details>
+  </section>`;
+}

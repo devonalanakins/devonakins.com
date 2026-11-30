@@ -11,6 +11,7 @@ import {renderNonaOperatingBrief} from './nona-operating-brief.mjs';
 import {approvedPublicProjects} from '../publication-manifest.mjs';
 import {renderHomeSocialHub, renderSocialChannels} from './social-presence.mjs';
 import {renderSiteHeader} from './site-navigation.mjs';
+import {floridaPostcard, winterBar, winterHead} from '../seasonal/florida-winter.mjs';
 
 const escapeHtml=value=>String(value ?? '').replace(/[&<>"']/g,
   c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,6 +159,7 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
  '<div class="lab-portfolio-actions">'+goto('work','Explore the work',true)+'<a class="lab-action" href="/watch/">Watch the studio <span aria-hidden="true">→</span></a>'+
  (christmasArcade?'<a class="lab-action" href="/christmas/">Christmas ’93 Arcade <span aria-hidden="true">→</span></a>':'')+
  '</div></div></section>'+
+ (christmasArcade?floridaPostcard():'')+
  (portraitAvailable?portraitIntroduction():'')+
  '<section class="lab-focus" aria-label="Current work"><div class="lab-focus-heading"><span>WHAT I DO</span><p>Professional responsibility. Independent work. Original ideas.</p></div><div class="lab-focus-grid">'+
  '<a class="lab-focus-card lab-focus-card--engineering" href="/work/"><span class="lab-focus-number">01 / INDEPENDENT ENGINEERING</span><strong>Software with a purpose</strong><p>Web and Apple platform development, engineering integrity, language experiments and audio.</p><span class="lab-focus-bottom">PROJECTS &amp; SOURCE <b aria-hidden="true">→</b></span></a>'+
@@ -276,12 +278,14 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
     '<script type="module" src="/src/professional/client.ts"></script>'+
     '<script type="module" src="/src/professional/one-screen.ts"></script>'+
     '<script type="module" src="/src/professional/research-facility.ts"></script>'+
+    (christmasArcade?winterHead()+'<link rel="stylesheet" href="/src/seasonal/florida-postcard.css">':'')+
     '<noscript><style>.site-settings,[data-feed-status],[data-github-compact],[data-spotify-state],[data-spotify-title],.lab-activity-filters,.lab-project-browser>label,[data-lab-project-search],.lab-project-filters,.lab-controls .lab-control{display:none!important}</style></noscript>'+
     '</head><body class="p-body one-body lab-body" data-lab-initial="'+initialView+'"'+(nativePage?' data-lab-native="true"':'')+'>'+
     '<a class="one-skip lab-skip" href="#one-stage">Skip to content</a>'+
     '<div class="lab-background" aria-hidden="true"><div class="lab-background-grid"></div>'+
     '<div class="lab-background-glow"></div></div>'+
     renderSiteHeader(canonicalPath,{panels,controls:'<button type="button" class="site-settings" data-lab-menu-open aria-controls="lab-menu" aria-expanded="false">Settings</button>'})+
+    (christmasArcade?winterBar():'')+
     '<dialog id="lab-menu" aria-labelledby="lab-menu-title"><div class="lab-menu-heading"><h2 id="lab-menu-title">Display settings</h2><button type="button" data-lab-menu-close>Close <span aria-hidden="true">×</span></button></div>'+appearanceControl+'<button type="button" class="lab-motion" data-lab-motion aria-pressed="true">MOTION ON</button></dialog>'+
     '<main id="one-stage" class="one-stage lab-stage" tabindex="-1">'+
     (notFound?view('home','<div class="lab-secondary"><div class="lab-section-intro"><p class="lab-overline">404 / WAYFINDING</p><h1>That page is <em>not here.</em></h1><p>Explore the work or return to the homepage.</p><a class="lab-action" href="/">Return home →</a></div></div>'):home)+research+systems+projects+portfolio+activity+notes+contact+'</main>'+

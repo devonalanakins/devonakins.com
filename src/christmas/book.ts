@@ -1,7 +1,24 @@
 import { readProgress, writeProgress } from "./progress";
 
 const book = document.querySelector<HTMLElement>(".book-main");
-if (book) enhanceBook(book);
+if (book) {
+  enhanceBook(book);
+  const selection = book.querySelector<HTMLElement>("[data-track-selection]");
+  const tracks = selection?.querySelector("select");
+  const player = book.querySelector<HTMLAudioElement>("[data-soundtrack]");
+  if (selection && tracks && player) {
+    const chooseTrack = (play: boolean) => {
+      player.src = tracks.value;
+      if (play) void player.play().catch(() => { /* Native controls can retry. */ });
+    };
+    selection.hidden = false;
+    tracks.addEventListener("change", () => chooseTrack(!player.paused));
+    player.addEventListener("ended", () => {
+      tracks.selectedIndex = (tracks.selectedIndex + 1) % tracks.options.length;
+      chooseTrack(true);
+    });
+  }
+}
 
 function enhanceBook(root: HTMLElement) {
   const chapters = [...root.querySelectorAll<HTMLElement>(".spread")];

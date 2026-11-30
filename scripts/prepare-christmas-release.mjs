@@ -1,3 +1,4 @@
+import { bookTracks } from "../src/christmas/soundtrack.mjs";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -74,8 +75,7 @@ async function prepare(name, manifestPath, mediaDir) {
       await normalizedPhoto(bytes, references);
       await writeFile(resolve(media, key), bytes, { mode: 0o600 });
     }
-    if (book.music) {
-      const { key } = book.music;
+    for (const { key } of bookTracks(book)) {
       const bytes = await readAsset(resolve(mediaDir, key), musicBytes);
       if (sha(bytes) !== key.slice(0, 64) || bytes[0] !== 0xff || (bytes[1] & 0xe0) !== 0xe0 ||
           bytes.subarray(-128, -125).toString() === "TAG" ||
@@ -89,9 +89,10 @@ async function prepare(name, manifestPath, mediaDir) {
       await writeFile(resolve(assets, filename), bytes, { mode: 0o600 });
     }
     // Serialize only validated fields so stray notes and metadata are discarded.
-    const { dedication, music, chapters } = book;
+    const { dedication, music, playlist, spotifyPlaylistId, chapters } = book;
     const canonical = {
-      version: 1, dedication, ...(music ? { music } : {}),
+      version: 1, dedication, ...(music ? { music } : {}), ...(playlist ? { playlist } : {}),
+      ...(spotifyPlaylistId ? { spotifyPlaylistId } : {}),
       chapters: chapters.map(({ id, subtitle, lead, paragraphs, note, timeline, caption, photos, keepsake }) =>
         ({ id, subtitle, lead, paragraphs, ...(note ? { note } : {}), ...(timeline ? { timeline } : {}),
           caption, ...(photos.length ? { photos } : {}), keepsake })),

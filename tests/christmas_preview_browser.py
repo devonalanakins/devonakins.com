@@ -236,6 +236,55 @@ def fallbacks(browser, origin):
     page.close()
 
 
+def florida_snow(browser, origin, out, engine):
+    site = origin.removesuffix("/christmas")
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    page.goto(site + "/")
+    snow = page.locator("[data-florida-snow]")
+    toggle = page.get_by_role("button", name="Snowfall")
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    assert snow.get_attribute("aria-hidden") == "true"
+    assert snow.evaluate("(node) => getComputedStyle(node).pointerEvents") == "none"
+    assert snow.locator("i").first.evaluate("(node) => getComputedStyle(node).animationName") == "florida-flurry"
+    postcard = page.get_by_role("region", name="Snow under the palm trees.")
+    expect(postcard).to_be_visible()
+    card = postcard.bounding_box()
+    assert card and card["width"] > 1000 and card["height"] < 600, card
+    assert postcard.evaluate(r"""async (card) => {
+        const url = getComputedStyle(card).backgroundImage.match(/url\("(.+?)"\)/)?.[1];
+        return !!url && (await fetch(url)).ok;
+    }""")
+    postcard.screenshot(path=out / f"{engine}-florida-postcard-desktop.png")
+    toggle.click()
+    expect(snow).not_to_be_visible()
+    for route in ["/work/", "/watch/", "/live/", "/christmas/", "/christmas/book/"]:
+        page.goto(site + route)
+        expect(toggle).to_have_attribute("aria-pressed", "false")
+        expect(snow).not_to_be_visible()
+    page.goto(site + "/watch/")
+    toggle.focus()
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    expect(snow.locator("i")).to_have_count(28)
+    page.emulate_media(reduced_motion="reduce")
+    expect(snow).not_to_be_visible()
+    expect(toggle).to_be_disabled()
+    page.emulate_media(reduced_motion="no-preference")
+    expect(toggle).to_be_enabled()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    context.close()
+
+    phone = browser.new_page(viewport={"width": 320, "height": 740}, has_touch=True)
+    phone.goto(site + "/")
+    expect(phone.locator("[data-florida-snow] i:visible")).to_have_count(16)
+    no_overflow(phone)
+    phone.get_by_role("region", name="Snow under the palm trees.").screenshot(
+        path=out / f"{engine}-florida-postcard-mobile.png"
+    )
+    phone.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=["chromium", "webkit"], required=True)
@@ -258,6 +307,8 @@ def main():
                     interactions(browser, origin, args.out, args.engine)
                     christmas_clock(browser, origin)
                     fallbacks(browser, origin)
+                    if args.public_build:
+                        florida_snow(browser, origin, args.out, args.engine)
                     print(f"{args.engine} {browser.version}: layouts at 320/390/768/1440 px, axe, interaction, motion, storage and no-JS checks passed")
                 finally:
                     browser.close()

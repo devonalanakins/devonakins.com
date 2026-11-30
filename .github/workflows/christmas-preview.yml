@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'src/christmas/**'
+      - 'src/seasonal/**'
+      - 'src/professional/creator-pages.mjs'
       - 'scripts/build-christmas-preview.mjs'
       - 'tests/christmas*'
       - 'scripts/build-worker.mjs'

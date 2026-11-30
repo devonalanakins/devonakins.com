@@ -983,3 +983,20 @@ p, h1, h2, h3, figure { margin: 0; }
 @media (max-width:760px) {
   [data-public-arcade] .gift-copy h1 { font-size: clamp(2.65rem, 10.3vw, 4.5rem); max-width: 12ch; }
 }
+
+.book-music h2 { margin: 0; font: inherit; font-weight: 700; }
+.book-music details a { color: var(--gold, #ead1a0); }
+.book-music summary { padding-block: 10px; cursor: pointer; }
+.book-music ul { padding-inline-start: 1.35em; }
+.book-music li + li { margin-block-start: .5rem; }
+.book-music select {
+  display: block;
+  max-width: 100%;
+  min-height: 44px;
+  margin-block-start: 4px;
+  color: #fff0ce;
+  background: #18293d;
+  border: 1px solid #d7ad6b;
+  border-radius: 4px;
+  padding-inline: 8px;
+}

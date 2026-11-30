@@ -1,3 +1,4 @@
+import { winterBar, winterHead } from '../seasonal/florida-winter.mjs';
 import {renderMobileLive} from "./mobile-live.mjs";
 import {PODCAST_TITLE, PODCAST_DESCRIPTION, PODCAST_SHARE_IMAGE, podcastPublication, publicWebUrl} from "./podcast-publication.mjs";
 import {WATCH_KINDS, watchPublication} from "./watch-publication.mjs";
@@ -95,9 +96,10 @@ function shell({path, title, description, rss, image}, main) {
     '<link rel="stylesheet" href="/src/professional/site-navigation.css">' +
     (isLive ? '<link rel="stylesheet" href="/src/professional/mobile-live.css"><script type="module" src="/src/professional/mobile-live-client.ts"></script>' : '') +
     (isPodcast ? '<script type="module" src="/src/professional/podcast-chapters.mjs"></script>' : '') +
+    winterHead() +
     '<noscript><style>.pc-appearance{display:none}</style></noscript></head>' +
     '<body class="creator-body"><a class="pc-skip" href="#pc-main">Skip to content</a>' +
-    renderSiteHeader(path) + '<main id="pc-main" tabindex="-1">' + main + '</main>' +
+    renderSiteHeader(path) + winterBar() + '<main id="pc-main" tabindex="-1">' + main + '</main>' +
     '<footer class="pc-footer pc-wrap"><div><a href="/" aria-label="da. Devon Alan Akins home">da.</a><p>Devon Alan Akins</p></div>' +
     '<nav aria-label="Footer navigation"><a href="/watch/">Watch</a><a href="/live/">Live</a><a href="/fieldnotes/">Writing</a><a href="/courses/">Learn</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>' +
     themeControl() + '</footer></body></html>';

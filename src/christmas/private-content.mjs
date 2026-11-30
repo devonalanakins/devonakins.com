@@ -54,7 +54,18 @@ function music(value) {
 export function readPrivateBook(value) {
   const book = object(value);
   if (book.version !== 1) throw new Error("Unknown content schema version");
+  const spotifyPlaylistId = book.spotifyPlaylistId;
+  if (spotifyPlaylistId !== undefined && (typeof spotifyPlaylistId !== "string" || !/^[a-zA-Z0-9]{22}$/.test(spotifyPlaylistId))) {
+    throw new Error("Use a Spotify playlist ID from a playlist the owner chose to share");
+  }
+  if (book.music !== undefined && book.playlist !== undefined) throw new Error("Specify music or a playlist");
+  const playlist = book.playlist === undefined ? null : list(book.playlist, music, 1, 12);
+  if (playlist && new Set(playlist.map(track => track.key)).size !== playlist.length) {
+    throw new Error("Playlist tracks must be unique");
+  }
   return {
+    playlist,
+    spotifyPlaylistId,
     dedication: text(book.dedication, 160),
     music: book.music === undefined ? null : music(book.music),
     chapters: list(book.chapters, (value, index) => {
