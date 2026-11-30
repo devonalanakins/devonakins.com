@@ -55,6 +55,7 @@ const photos = [
     "One very good wink."
   ]
 ];
+export function approvedPhotoMetadata(){return photos.map(([key,size,etag])=>({key,size,etag}));}
 const byKey = new Map(photos.map(p => [p[0], p]));
 const prefix = "/christmas/photos/";
 const slots = new Map([

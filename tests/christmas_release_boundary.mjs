@@ -31,6 +31,25 @@ const release = JSON.parse(await readFile(new URL("../.release/release.json", im
 const get = (path, init) => worker.fetch(new Request("https://devonakins.com" + path, init), {}, {});
 if (release.variant === "laboratory") {
   await verifyPublicChristmas(get);
+  const { approvedPhotoMetadata } = await import("../src/christmas/public-photos.mjs");
+  const media = new Map(approvedPhotoMetadata().map(({key,size,etag})=>[key,{size,etag}]));
+  const bucket = {
+    head: async key => media.get(key),
+    get: async key => media.has(key) ? {...media.get(key), body:new Response("synthetic test only").body} : null,
+  };
+  const withMedia = (path,init) => worker.fetch(new Request("https://devonakins.com"+path,init),{CHRISTMAS_APPROVED_MEDIA:bucket},{});
+  const book = await withMedia("/christmas/book/");
+  assert.equal(book.status,200);
+  assert.equal((await book.text()).match(/src="\/christmas\/photos\//g)?.length,6);
+  assert.equal(book.headers.get("Cache-Control"),"no-store");
+  assert.equal(book.headers.get("ETag"),null);
+  for (const {key,size} of approvedPhotoMetadata()) {
+    const image=await withMedia("/christmas/photos/"+key,{method:"HEAD"});
+    assert.equal(image.status,200);
+    assert.equal(image.headers.get("Content-Length"),String(size));
+    assert.equal(image.headers.get("Content-Type"),"image/webp");
+  }
+  assert.equal((await withMedia("/christmas/photos/unapproved.webp")).status,404);
 } else {
   for (const path of ["/christmas/", "/christmas/book/"]) {
     assert.equal((await get(path)).status, 404, path);
