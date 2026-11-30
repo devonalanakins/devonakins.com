@@ -98,6 +98,14 @@ test("renders approved plain text and media, keeps R2 manifests and unrelated ob
   assert.match(response.headers.get("Content-Security-Policy"), /default-src 'none'/);
   const html = await response.text();
   assert.match(html, /Synthetic family edition/);
+  assert.match(html, /If You Can’t Hang/);
+  assert.match(html, /data-apple-player-toggle/);
+  assert.match(html, /id="family-snow-enabled" checked/);
+  assert.doesNotMatch(html, /<iframe/);
+  assert.match(response.headers.get("Content-Security-Policy"), /frame-src https:\/\/embed\.music\.apple\.com/);
+  const entry = await request("", env, ctx);
+  assert.doesNotMatch(entry.headers.get("Content-Security-Policy"), /frame-src/);
+  assert.match(await entry.text(), /data-unwrap-music/);
   assert.match(html, /Private fixture line/);
   assert.match(html, /&lt;script&gt; is plain text/);
   assert.match(html, /A &lt;test&gt; photo &quot;frame&quot;/);

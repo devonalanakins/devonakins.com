@@ -425,6 +425,10 @@ export function createHandler(assets, release, options = {}) {
           securityHeaders["Content-Security-Policy"].replace(
             "connect-src 'self';","connect-src 'self' https://api.github.com;"));
       }
+      if (status === 200 && isHtml && options.laboratoryCandidate === true && path === "/christmas/book/") {
+        headers.set("Content-Security-Policy", headers.get("Content-Security-Policy") + "; frame-src https://embed.music.apple.com");
+        headers.set("Referrer-Policy", "no-referrer");
+      }
       // Only the approved public live route may frame the Cloudflare Stream
       // player, and only at the validated customer-specific origin.
       if (status === 200 && isHtml && path === "/live/" && options.laboratoryCandidate === true) {

@@ -1,13 +1,14 @@
 import { winterBar, winterHead } from "../seasonal/florida-winter.mjs";
 import { chapters, wishes } from "./content.mjs";
 import { illustration } from "./art.mjs";
-import { renderPrivateSoundtrack } from "./soundtrack.mjs";
+import { renderGiftTrack, renderPrivateSoundtrack } from "./soundtrack.mjs";
 
 const chapterURL = (chapter) => "#" + chapter.id;
 const text = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const star = '<span class="stamp" aria-hidden="true">✧</span>';
 const outArrow = '<svg class="out-arrow" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 11l8-8M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 const lights = '<div class="lights" aria-hidden="true"></div>';
+const privateSnow = `<div class="family-snow-setting"><label for="family-snow-enabled">Animated snowfall</label><input type="checkbox" id="family-snow-enabled" checked></div><div class="family-snow" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--x:${(i*37+11)%100}%;--delay:-${i*1.9}s;--duration:${12+i%7*2}s;--flake:${2+i%4}px"></i>`).join("")}</div>`;
 const summary = "Synthetic development preview. Selections and bookmarks stay in this browser.";
 
 function frame({ title, kind, content, privateEdition, publicEdition }) {
@@ -33,7 +34,7 @@ function frame({ title, kind, content, privateEdition, publicEdition }) {
 </head>
 <body class="${kind}">
   <a class="skip" href="#main">Skip to content</a>
-  ${publicEdition ? winterBar({ arcade: true }) : ""}
+  ${publicEdition ? winterBar({ arcade: true }) : privateSnow}
   ${content}
 </body>
 </html>`;
@@ -109,6 +110,7 @@ export function renderEntry(edition, { publicEdition = false } = {}) {
           <div class="entry-actions">
             <button class="button primary" data-unwrap type="button" hidden>Unwrap the gift <span aria-hidden="true">→</span></button>
             <a class="button secondary" href="./book/${chapterURL(bookChapters[0])}">Open the book</a>
+            <button class="button quiet" data-unwrap-music type="button" hidden>Unwrap with music</button>
           </div>
           <a class="letter-link" data-resume hidden>Resume bookmarked page</a>
           <a class="letter-link" href="./book/${chapterURL(bookChapters.at(-1))}">Go straight to the letter ${outArrow}</a>
@@ -117,6 +119,7 @@ export function renderEntry(edition, { publicEdition = false } = {}) {
             <button class="button quiet" data-motion type="button" aria-pressed="false">Pause effects</button>
             <button class="button quiet" data-render-mode type="button" aria-pressed="false" hidden>3D scene</button>
           </div>
+          <p class="gift-track-note">Gift soundtrack: If You Can’t Hang · Sleeping With Sirens. Choose music to load the Apple Music player after the reveal.</p>
           <p class="sr-only" role="status" data-opening-status></p>
         </div>
         ${countdown}
@@ -221,6 +224,7 @@ export function renderBook(edition, { publicEdition = false } = {}) {
           <button class="button quiet" data-open-collection type="button" aria-haspopup="dialog" hidden>Keepsakes <span data-count>0</span></button>
         </div>
       </header>
+      ${renderGiftTrack()}
       ${edition ? renderPrivateSoundtrack(edition) : ""}
       <nav class="contents" aria-label="Chapters">
         <ol>${bookChapters.map((chapter, index) => `<li><a href="${chapterURL(chapter)}" data-chapter-link aria-label="0${index + 1} ${text(chapter.title)}">0${index + 1} <span>${text(chapter.title)}</span></a></li>`).join("")}</ol>

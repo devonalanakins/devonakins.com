@@ -1,5 +1,19 @@
+export const GIFT_TRACK_URL = "https://music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
+export const GIFT_TRACK_EMBED = "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
+
+export function renderGiftTrack(){
+  return `<section class="book-music gift-track" aria-labelledby="gift-track-title">
+    <div><p class="eyebrow">The gift soundtrack</p><h2 id="gift-track-title">If You Can’t Hang</h2><p>Sleeping With Sirens · Let’s Cheers To This</p></div>
+    <button type="button" class="button quiet" data-apple-player-toggle aria-expanded="false" aria-controls="gift-apple-player" hidden>Load Apple Music player</button>
+    <div class="gift-apple-player" id="gift-apple-player" hidden></div>
+    <p class="gift-track-note">Press Play in Apple Music if playback does not start. Full tracks may require sign-in and a subscription.</p>
+    <a href="${GIFT_TRACK_URL}" target="_blank" rel="noopener noreferrer">Open song in Apple Music</a>
+  </section>`;
+}
+
 const appleMusic = [
   ["I’ll Be There for You · The Rembrandts", "/us/song/373221221"],
+  ["If You Can’t Hang · Sleeping With Sirens", "/us/album/if-you-cant-hang/1675488719?i=1675488723"],
   ["Sleeping With Sirens", "/us/artist/sleeping-with-sirens/360773035"],
   ["Bring Me The Horizon", "/us/artist/bring-me-the-horizon/121043936"],
   ["Pierce The Veil", "/us/artist/pierce-the-veil/258668501"],

@@ -4,6 +4,7 @@ import { readProgress } from "./progress";
 
 function enhanceEntry(scene: HTMLElement) {
   const unwrap = scene.querySelector<HTMLButtonElement>("[data-unwrap]");
+  const withMusic = scene.querySelector<HTMLButtonElement>("[data-unwrap-music]");
   const controls = scene.querySelector<HTMLElement>(".effect-controls");
   const sound = scene.querySelector<HTMLButtonElement>("[data-sound]");
   const motion = scene.querySelector<HTMLButtonElement>("[data-motion]");
@@ -23,6 +24,7 @@ function enhanceEntry(scene: HTMLElement) {
   let soundEnabled = false;
   let paused = false;
   let opening = false;
+  let requestedMusic = false;
   let timer: number | undefined;
   let elapsed = 0;
   let began = 0;
@@ -75,7 +77,7 @@ function enhanceEntry(scene: HTMLElement) {
   }
 
   async function playFanfare(offset = 0) {
-    if (!Audio || !soundEnabled || audio) return;
+    if (!Audio || !soundEnabled || audio || requestedMusic) return;
     let player: AudioContext | undefined;
     try {
       player = new Audio();
@@ -120,6 +122,8 @@ function enhanceEntry(scene: HTMLElement) {
     clearTimer();
     stopSound();
     opening = false;
+    requestedMusic = false;
+    withMusic?.removeAttribute("aria-disabled");
     elapsed = 0;
     delete scene.dataset.opening;
     unwrap!.removeAttribute("aria-disabled");
@@ -132,6 +136,12 @@ function enhanceEntry(scene: HTMLElement) {
   function openBook() {
     clearTimer();
     stopSound();
+    // Store one explicit request in the current tab only. No third-party frame
+    // is requested by an ordinary visit or by a fabricated URL parameter.
+    try {
+      if (requestedMusic) sessionStorage.setItem("christmas93:gift-music", "apple");
+      else sessionStorage.removeItem("christmas93:gift-music");
+    } catch { /* Book offers the player button even without storage. */ }
     window.location.assign(book!.href);
   }
 
@@ -141,20 +151,24 @@ function enhanceEntry(scene: HTMLElement) {
   }
 
   scene.style.setProperty("--opening-duration", duration + "ms");
-  unwrap.addEventListener("click", () => {
+  function beginOpening(music: boolean) {
     if (opening) return;
+    requestedMusic = music;
     if (reduceMotion.matches || paused) {
       openBook();
       return;
     }
     opening = true;
     scene.dataset.opening = "";
-    unwrap.setAttribute("aria-disabled", "true");
+    unwrap!.setAttribute("aria-disabled", "true");
+    withMusic?.setAttribute("aria-disabled", "true");
     status.textContent = "The gift is opening. You can open the book now from the link.";
     runTimer();
     viewer?.refresh();
-    void playFanfare();
-  });
+    if (!requestedMusic) void playFanfare();
+  }
+  unwrap.addEventListener("click", () => beginOpening(false));
+  withMusic?.addEventListener("click", () => beginOpening(true));
   motion.addEventListener("click", () => {
     paused = !paused;
     motion.setAttribute("aria-pressed", String(paused));
@@ -206,6 +220,7 @@ function enhanceEntry(scene: HTMLElement) {
   window.setTimeout(showDiorama, 160);
   sound.hidden = !Audio;
   unwrap.hidden = false;
+  if (withMusic) withMusic.hidden = false;
   controls.hidden = false;
   scene.dataset.effects = "";
 }
