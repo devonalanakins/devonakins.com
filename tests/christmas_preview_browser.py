@@ -74,6 +74,9 @@ def screenshots_and_layout(browser, origin, out, engine):
 
 def interactions(browser, origin, out, engine):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    # The dedicated diorama suite exercises the actual GPU. Keep the pause and
+    # history assertions here independent of software-WebGL render speed.
+    page.add_init_script("window.WebGL2RenderingContext = undefined")
     page.goto(origin + "/")
     unwrap = page.get_by_role("button", name="Unwrap the gift")
     sound = page.get_by_role("button", name="Sound", exact=True)

@@ -26,6 +26,9 @@ export function mountDiorama(
   const drift = new THREE.Vector2();
   const host = container.closest<HTMLElement>(".gift-scene") ?? container;
   const textures = new Set<THREE.Texture>();
+  const publicArcade = host.hasAttribute("data-public-arcade");
+  const lowerPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+  const frameInterval = publicArcade && !lowerPower ? 15 : 29;
 
   function dispose() {
     if (disposed) return;
@@ -88,7 +91,7 @@ export function mountDiorama(
     raf = 0;
     if (disposed || document.hidden || !inView) return;
     const { progress, paused } = getPlayback();
-    if (!paused && lastFrame && now - lastFrame < 30) {
+    if (!paused && lastFrame && now - lastFrame < frameInterval) {
       refresh();
       return;
     }
@@ -135,14 +138,14 @@ export function mountDiorama(
     glow.position.set(.24, 1.05, 2.05);
     scene.add(glow);
 
-    const publicArcade = host.hasAttribute("data-public-arcade");
     const room = buildRoom(scene, publicArcade);
     const gift = buildGift(scene, publicArcade);
     const resize = () => {
       width = container.clientWidth;
       height = container.clientHeight;
       if (width && height) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(750000 / (width * height)));
+        const pixelBudget = publicArcade && lowerPower ? 480000 : 750000;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(pixelBudget / (width * height)));
         renderer!.setPixelRatio(dpr);
         renderer!.setSize(width, height, false);
         camera.aspect = width / height;
