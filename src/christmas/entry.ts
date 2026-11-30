@@ -139,8 +139,10 @@ function enhanceEntry(scene: HTMLElement) {
 
   function prepareReader() {
     const url = new URL(book!.href);
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), 4500);
     return Promise.all([
-      fetch(url.pathname, { credentials: "same-origin", signal: AbortSignal.timeout(4500) }).then(async response => {
+      fetch(url.pathname, { credentials: "same-origin", signal: request.signal }).then(async response => {
         if (!response.ok) throw new Error("The book is unavailable");
         return new DOMParser().parseFromString(await response.text(), "text/html");
       }),
@@ -166,7 +168,7 @@ function enhanceEntry(scene: HTMLElement) {
           if (location.pathname !== url.pathname) location.reload();
         });
       };
-    }).catch(() => undefined);
+    }).catch(() => undefined).finally(() => window.clearTimeout(timeout));
   }
 
   async function openBook() {
@@ -202,16 +204,16 @@ function enhanceEntry(scene: HTMLElement) {
   scene.style.setProperty("--opening-duration", duration + "ms");
   function beginOpening(music: boolean) {
     if (opening) return;
+    opening = true;
+    unwrap!.setAttribute("aria-disabled", "true");
+    withMusic?.setAttribute("aria-disabled", "true");
     requestedMusic = music;
     if (import.meta.env.PUBLIC_CHRISTMAS && publicArcade) reader = prepareReader();
     if (reduceMotion.matches || paused) {
       openBook();
       return;
     }
-    opening = true;
     scene.dataset.opening = "";
-    unwrap!.setAttribute("aria-disabled", "true");
-    withMusic?.setAttribute("aria-disabled", "true");
     status!.textContent = "The gift is opening. You can open the book now from the link.";
     runTimer();
     viewer?.refresh();
