@@ -1000,3 +1000,19 @@ p, h1, h2, h3, figure { margin: 0; }
   border-radius: 4px;
   padding-inline: 8px;
 }
+
+/* The private gift and scrapbook have their own snow layer; no external assets. */
+.family-snow-setting { display:flex; align-items:center; justify-content:center; gap:10px; padding:6px 16px; font-size:.8rem; color:var(--soft); }
+.family-snow-setting label { padding-block:10px; cursor:pointer; }
+.family-snow-setting input { inline-size:20px; block-size:20px; accent-color:var(--antique-gold); }
+.family-snow { position:fixed; inset:0; z-index:4; overflow:hidden; pointer-events:none; }
+.family-snow i { position:absolute; inset-block-start:-12px; left:var(--x); width:var(--flake); height:var(--flake); border-radius:50%; background:#fff9e7; opacity:.66; animation:family-snowfall var(--duration) linear var(--delay) infinite; }
+@keyframes family-snowfall { from { transform:translate3d(0,-12px,0); } to { transform:translate3d(32px,calc(100vh + 24px),0); } }
+body:has(#family-snow-enabled:not(:checked)) .family-snow { display:none; }
+.gift-track { flex-wrap:wrap; align-items:center; gap:12px; }
+.gift-track-note { color:var(--soft); font-size:.8rem; line-height:1.5; }
+.gift-apple-player { flex:1 0 100%; width:100%; min-width:0; }
+.gift-apple-player iframe { display:block; width:100%; height:175px; border:0; border-radius:12px; background:transparent; }
+@media(max-width:650px) { .family-snow i:nth-child(n+17) { display:none; } }
+@media(prefers-reduced-motion:reduce) { .family-snow,.family-snow-setting { display:none !important; } }
+@media print { .family-snow,.family-snow-setting,.gift-track { display:none !important; } }

@@ -150,7 +150,10 @@ export async function servePrivateBook(request, url, env, ctx) {
     if (!book) return failure(request, 503, "Book temporarily unavailable");
     if (page) {
       const html = path ? renderBook(book) : renderEntry(book);
-      return reply(request.method === "HEAD" ? null : html, 200, { "Content-Type": "text/html; charset=utf-8" });
+      return reply(request.method === "HEAD" ? null : html, 200, {
+        "Content-Type": "text/html; charset=utf-8",
+        ...(path === "book/" ? {"Content-Security-Policy": privateHeaders["Content-Security-Policy"] + "; frame-src https://embed.music.apple.com"} : {}),
+      });
     }
     if (bookTracks(book).some(track => track.key === media)) return await serveObject(request, bucket, prefix + path, {
       type: "audio/mpeg", maxSize: musicBytes, rangeEnabled: true,

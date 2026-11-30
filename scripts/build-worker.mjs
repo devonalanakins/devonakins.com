@@ -90,6 +90,8 @@ for (const module of [
 }
 // Server-only pure public graph renderers support no-JS date replay on an
 // explicitly compiled full-site candidate. They cannot create a V5 route in V4.
+await mkdir(".release/christmas",{recursive:true});
+await writeFile(".release/christmas/public-photos.mjs",await readFile("src/christmas/public-photos.mjs"));
 await mkdir(".release/v5",{recursive:true});
 for(const file of await readdir("src/v5")) {
   if(file.endsWith(".mjs")) await writeFile(".release/v5/"+file,await readFile("src/v5/"+file));

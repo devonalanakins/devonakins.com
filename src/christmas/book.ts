@@ -3,6 +3,7 @@ import { readProgress, writeProgress } from "./progress";
 const book = document.querySelector<HTMLElement>(".book-main");
 if (book) {
   enhanceBook(book);
+  enhanceGiftMusic(book);
   const selection = book.querySelector<HTMLElement>("[data-track-selection]");
   const tracks = selection?.querySelector("select");
   const player = book.querySelector<HTMLAudioElement>("[data-soundtrack]");
@@ -171,4 +172,31 @@ function enhanceBook(root: HTMLElement) {
   bookmark.hidden = false;
   const initial = indexFor(location.hash);
   show(Math.max(0, initial));
+}
+
+function enhanceGiftMusic(root: HTMLElement) {
+  const button = root.querySelector<HTMLButtonElement>("[data-apple-player-toggle]");
+  const host = root.querySelector<HTMLElement>("#gift-apple-player");
+  if (!button || !host) return;
+  button.hidden = false;
+  const setPlayer = (open: boolean) => {
+    if (open) {
+      const frame = document.createElement("iframe");
+      frame.src = "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
+      frame.title = "If You Can't Hang by Sleeping With Sirens — Apple Music";
+      frame.allow = "autoplay; encrypted-media";
+      frame.referrerPolicy = "no-referrer";
+      frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation");
+      host.replaceChildren(frame);
+    } else host.replaceChildren();
+    host.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
+  };
+  button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
+  try {
+    const requested = sessionStorage.getItem("christmas93:gift-music") === "apple";
+    sessionStorage.removeItem("christmas93:gift-music");
+    if (requested) setPlayer(true);
+  } catch { /* The explicit control and external link still work. */ }
 }

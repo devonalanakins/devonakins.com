@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
-export async function verifyPublicChristmas(get) {
+export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={}) {
   const base = "/christmas/";
   const home = await get("/");
   assert.equal(home.status, 200);
@@ -31,7 +31,29 @@ export async function verifyPublicChristmas(get) {
   assert.match(bookText, /<h1>Christmas Scrapbook<\/h1>/);
   assert.match(bookText, /Sample letter/);
   assert.match(bookText, /noindex, nofollow, noarchive/);
-  assert.match(bookText, /Sample stories and illustrations/);
+  assert.match(entryText, /data-unwrap-music/);
+  assert.match(bookText, /data-apple-player-toggle/);
+  assert.ok(bookText.includes("https://music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723"));
+  assert.match(book.headers.get("Content-Security-Policy") ?? "", /frame-src https:\/\/embed\.music\.apple\.com/);
+  assert.doesNotMatch(entry.headers.get("Content-Security-Policy") ?? "", /embed\.music\.apple\.com/);
+  if (requireApprovedPhotos) {
+    assert.match(bookText, /Approved photographs and sample stories/);
+    const photos = [...bookText.matchAll(/src="(\/christmas\/photos\/[a-z-]+\.webp)"/g)].map(m=>m[1]);
+    assert.equal(photos.length, 6);
+    assert.equal(new Set(photos).size, 6);
+    for (const path of photos) {
+      const image = await get(path);
+      assert.equal(image.status, 200, path);
+      assert.equal(image.headers.get("content-type"), "image/webp");
+      assert.equal(image.headers.get("cache-control"), "no-store");
+      const bytes = Buffer.from(await image.arrayBuffer());
+      assert.ok(bytes.length > 1000 && bytes.toString("ascii",0,4)==="RIFF" && bytes.toString("ascii",8,12)==="WEBP", path);
+    }
+  } else {
+    assert.match(bookText, /Sample stories and illustrations/);
+    assert.doesNotMatch(bookText, /src="\/christmas\/photos\//);
+  }
+  assert.equal((await get("/christmas/photos/unapproved.webp")).status,404);
   for (const html of [entryText, bookText]) {
     assert.match(html, /data-florida-snow-toggle/);
     assert.doesNotMatch(html, /\/family\/adventure|\.\.\/media\/|<audio\b|<iframe\b|The Rembrandts/);

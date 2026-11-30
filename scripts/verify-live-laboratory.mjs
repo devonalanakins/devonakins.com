@@ -119,5 +119,5 @@ for(const path of ['/owner/gpt/','/owner/listening/','/owner/presence/','/owner/
  assert.doesNotMatch(r.headers.get('content-security-policy')||'',/api\.github\.com/);
 }
 const www=await fetch('https://www.devonakins.com/',{redirect:'manual',signal:AbortSignal.timeout(15000)});assert.equal(www.status,308);assert.equal(new URL(www.headers.get('location')).hostname,'devonakins.com');
-await verifyPublicChristmas(get);
+await verifyPublicChristmas(get, {requireApprovedPhotos:true});
 console.log('LIVE verified cinematic portfolio at '+expected+': exact Worker, all public routes/cases and the approved portrait asset, retired analytics, sourced playback/history, owner protections, security headers and www redirect.');
