@@ -63,7 +63,7 @@ def screenshots_and_layout(browser, origin, out, engine):
             link.click()
             expect(page.locator("article.spread:visible")).to_have_count(1)
             no_overflow(page)
-        expect(page.get_by_text("Sample letter")).to_be_visible()
+        expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
         if width in (390, 1440):
             page.evaluate("window.scrollTo(0, 0)")
             axe(page)
@@ -78,9 +78,18 @@ def interactions(browser, origin, out, engine):
     unwrap = page.get_by_role("button", name="Unwrap the gift")
     sound = page.get_by_role("button", name="Sound", exact=True)
     pause = page.get_by_role("button", name="Pause effects")
-    expect(sound).to_have_attribute("aria-pressed", "false")
-    sound.click()
-    expect(sound).to_have_attribute("aria-pressed", "true")
+    public = origin.endswith("/christmas")
+    if public:
+        page.route("https://embed.music.apple.com/**", lambda route: route.fulfill(
+            content_type="text/html", body="<html lang='en'><title>Provider fixture</title><body>Provider fixture</body></html>"
+        ))
+        expect(sound).to_have_count(0)
+        expect(page.get_by_role("button", name="Unwrap with music")).to_have_count(0)
+        expect(page.locator("iframe")).to_have_count(0)
+    else:
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
     unwrap.click()
     expect(unwrap).to_have_attribute("aria-disabled", "true")
     pause.click()
@@ -88,14 +97,26 @@ def interactions(browser, origin, out, engine):
     assert page.locator(".ribbon").evaluate("(node) => getComputedStyle(node).animationPlayState") == "paused"
     page.wait_for_timeout(2400)
     expect(unwrap).to_be_visible()
-    sound.click()
-    expect(sound).to_have_attribute("aria-pressed", "false")
+    if not public:
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "false")
     pause.click()
     page.wait_for_url("**/book/" + FIRST)
     title = page.get_by_role("heading", name="The Woman Behind the Adventure")
     expect(title).to_be_visible()
+    if public:
+        track = page.locator("[data-gift-track]")
+        frame = track.locator("iframe")
+        expect(track).to_have_attribute("open", "")
+        expect(frame).to_have_count(1)
+        expect(frame).to_have_attribute("src", "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723")
+        expect(page.locator(".cosmic-inscription blockquote")).to_contain_text("You are the most beautiful girl in the world and I love you through m87 and back")
     page.get_by_role("link", name="Next page").click()
     expect(page.get_by_role("heading", name="How Our Story Began")).to_be_focused()
+    if public:
+        expect(frame).to_have_count(1)
+        track.locator("summary").click()
+        expect(frame).to_have_count(0)
     page.go_back()
     expect(title).to_be_visible()
 
@@ -144,7 +165,7 @@ def interactions(browser, origin, out, engine):
     page.get_by_role("link", name="Close book").click()
     page.get_by_role("link", name="Go straight to the letter").click()
     assert page.url.endswith(LAST)
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
 
     page.get_by_role("link", name="Close book").click()
     unwrap.click()
@@ -197,6 +218,7 @@ def christmas_clock(browser, origin):
 
 def fallbacks(browser, origin):
     page = browser.new_page(reduced_motion="reduce")
+    page.route("https://embed.music.apple.com/**", lambda route: route.abort())
     page.goto(origin + "/")
     page.get_by_role("button", name="Unwrap the gift").click()
     page.wait_for_url("**/book/" + FIRST, timeout=1800)
@@ -220,7 +242,7 @@ def fallbacks(browser, origin):
     page.get_by_role("button", name="Bookmark page").click()
     expect(page.get_by_role("status")).to_contain_text("until you leave")
     page.get_by_role("link", name="Read the letter").click()
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
     page.close()
 
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 740})
@@ -228,7 +250,7 @@ def fallbacks(browser, origin):
     expect(page.get_by_role("button", name="Unwrap the gift")).not_to_be_visible()
     expect(page.locator("[data-countdown] time")).to_have_text("December 25")
     page.get_by_role("link", name="Go straight to the letter").click()
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
     expect(page.locator("article.spread:visible")).to_have_count(6)
     page.get_by_role("navigation", name="Chapters").get_by_role("link", name="The Woman Behind the Adventure").click()
     expect(page.get_by_text("Discover a keepsake", exact=True).first).to_be_visible()

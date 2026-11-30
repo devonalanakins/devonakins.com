@@ -8,8 +8,9 @@ test("only the six approved gallery entries replace their public chapter slots",
  const original=renderBook(undefined,{publicEdition:true});
  const result=await decoratePublicBook(original,bucket);
  assert.equal((result.match(/src="\/christmas\/photos\//g)||[]).length,6);
- assert.match(result,/Approved photographs and sample stories/);
- assert.match(result,/Sample letter/);
+ assert.match(result,/Approved photographs and Christmas dedication/);
+ assert.match(result,/Christmas dedication/);
+ assert.equal((result.match(/class="approved-memory-gallery"/g)||[]).length,3);
  assert.match(result,/Adventure map/);
  assert.equal(await decoratePublicBook(original,{head:async()=>null}),original);
  assert.equal(await decoratePublicBook(renderBook(),bucket),renderBook());

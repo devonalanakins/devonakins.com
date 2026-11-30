@@ -177,10 +177,10 @@ function enhanceBook(root: HTMLElement) {
 function enhanceGiftMusic(root: HTMLElement) {
   const button = root.querySelector<HTMLButtonElement>("[data-apple-player-toggle]");
   const host = root.querySelector<HTMLElement>("#gift-apple-player");
-  if (!button || !host) return;
-  button.hidden = false;
+  const disclosure = root.querySelector<HTMLDetailsElement>("[data-gift-track]");
+  if (!host || (!button && !disclosure)) return;
   const setPlayer = (open: boolean) => {
-    if (open) {
+    if (open && !host.firstChild) {
       const frame = document.createElement("iframe");
       frame.src = "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
       frame.title = "If You Can't Hang by Sleeping With Sirens — Apple Music";
@@ -188,15 +188,24 @@ function enhanceGiftMusic(root: HTMLElement) {
       frame.referrerPolicy = "no-referrer";
       frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation");
       host.replaceChildren(frame);
-    } else host.replaceChildren();
+    } else if (!open) host.replaceChildren();
     host.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
+    if (button) {
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
+    }
   };
-  button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
+  if (button) {
+    button.hidden = false;
+    button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
+  }
+  disclosure?.addEventListener("toggle", () => setPlayer(disclosure.open));
   try {
     const requested = sessionStorage.getItem("christmas93:gift-music") === "apple";
     sessionStorage.removeItem("christmas93:gift-music");
-    if (requested) setPlayer(true);
+    if (requested) {
+      if (disclosure) disclosure.open = true;
+      setPlayer(true);
+    }
   } catch { /* The explicit control and external link still work. */ }
 }

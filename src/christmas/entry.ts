@@ -13,7 +13,9 @@ function enhanceEntry(scene: HTMLElement) {
   const status = scene.querySelector<HTMLElement>("[data-opening-status]");
   const book = scene.querySelector<HTMLAnchorElement>(".entry-actions a");
   const resume = scene.querySelector<HTMLAnchorElement>("[data-resume]");
-  if (!unwrap || !controls || !sound || !motion || !mode || !stage || !status || !book || !resume) return;
+  const publicArcade = scene.hasAttribute("data-public-arcade");
+  if (!unwrap || !controls || !motion || !mode || !stage || !status || !book || !resume) return;
+  if (!publicArcade && !sound) return;
 
   const duration = 5500;
   const readingHold = 720;
@@ -167,7 +169,7 @@ function enhanceEntry(scene: HTMLElement) {
     viewer?.refresh();
     if (!requestedMusic) void playFanfare();
   }
-  unwrap.addEventListener("click", () => beginOpening(false));
+  unwrap.addEventListener("click", () => beginOpening(publicArcade));
   withMusic?.addEventListener("click", () => beginOpening(true));
   motion.addEventListener("click", () => {
     paused = !paused;
@@ -191,7 +193,7 @@ function enhanceEntry(scene: HTMLElement) {
     if (prefers3D) void showDiorama();
     else hideDiorama();
   });
-  sound.addEventListener("click", () => {
+  sound?.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     sound.setAttribute("aria-pressed", String(soundEnabled));
     if (!soundEnabled) stopSound();
@@ -218,7 +220,7 @@ function enhanceEntry(scene: HTMLElement) {
   reset();
   showModeControl();
   window.setTimeout(showDiorama, 160);
-  sound.hidden = !Audio;
+  if (sound) sound.hidden = !Audio;
   unwrap.hidden = false;
   if (withMusic) withMusic.hidden = false;
   controls.hidden = false;

@@ -1,7 +1,17 @@
 export const GIFT_TRACK_URL = "https://music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
 export const GIFT_TRACK_EMBED = "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
 
-export function renderGiftTrack(){
+export function renderGiftTrack({ publicEdition = false } = {}){
+  if (publicEdition) {
+    return `<details class="gift-track-compact" data-gift-track>
+      <summary>Soundtrack · If You Can’t Hang</summary>
+      <div class="gift-track-body">
+        <p class="gift-track-note">Sleeping With Sirens · Play in Apple Music if prompted.</p>
+        <div class="gift-apple-player" id="gift-apple-player"></div>
+        <a href="${GIFT_TRACK_URL}" target="_blank" rel="noopener noreferrer">Open song in Apple Music</a>
+      </div>
+    </details>`;
+  }
   return `<section class="book-music gift-track" aria-labelledby="gift-track-title">
     <div><p class="eyebrow">The gift soundtrack</p><h2 id="gift-track-title">If You Can’t Hang</h2><p>Sleeping With Sirens · Let’s Cheers To This</p></div>
     <button type="button" class="button quiet" data-apple-player-toggle aria-expanded="false" aria-controls="gift-apple-player" hidden>Load Apple Music player</button>
