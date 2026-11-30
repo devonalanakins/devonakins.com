@@ -295,7 +295,8 @@ def florida_snow(browser, origin, out, engine):
     postcard = page.get_by_role("region", name="Snow under the palm trees.")
     expect(postcard).to_be_visible()
     card = postcard.bounding_box()
-    assert card and card["width"] > 1000 and card["height"] < 600, card
+    # Font metrics differ between the pinned Chromium and WebKit runners.
+    assert card and card["width"] > 1000 and card["width"] / card["height"] > 1.8, card
     assert postcard.evaluate(r"""async (card) => {
         const url = getComputedStyle(card).backgroundImage.match(/url\("(.+?)"\)/)?.[1];
         return !!url && (await fetch(url)).ok;

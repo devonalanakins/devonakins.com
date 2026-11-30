@@ -30,7 +30,7 @@ function frame({ title, kind, content, privateEdition, publicEdition }) {
   <meta name="referrer" content="no-referrer">
   <title>${text(title)} · Christmas ’93</title>
   <link rel="stylesheet" href="${style}">
-  ${publicEdition ? `<link rel="stylesheet" href="${source}/adventure.css">` : ""}
+  ${publicEdition ? `<link rel="stylesheet" href="${source}/adventure.css">` : !privateEdition && kind === "entry" ? `<link rel="stylesheet" href="${source}/fallback-room.css">` : ""}
   <script type="module" src="${module}"></script>
   ${publicEdition ? winterHead(kind === "entry" ? "../../src/seasonal" : "../../../src/seasonal") : ""}
 </head>
