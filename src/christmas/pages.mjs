@@ -1,5 +1,7 @@
+import { winterBar, winterHead } from "../seasonal/florida-winter.mjs";
 import { chapters, wishes } from "./content.mjs";
 import { illustration } from "./art.mjs";
+import { renderPrivateSoundtrack } from "./soundtrack.mjs";
 
 const chapterURL = (chapter) => "#" + chapter.id;
 const text = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
@@ -27,9 +29,11 @@ function frame({ title, kind, content, privateEdition, publicEdition }) {
   <title>${text(title)} · Christmas ’93</title>
   <link rel="stylesheet" href="${style}">
   <script type="module" src="${module}"></script>
+  ${publicEdition ? winterHead(kind === "entry" ? "../../src/seasonal" : "../../../src/seasonal") : ""}
 </head>
 <body class="${kind}">
   <a class="skip" href="#main">Skip to content</a>
+  ${publicEdition ? winterBar({ arcade: true }) : ""}
   ${content}
 </body>
 </html>`;
@@ -83,7 +87,7 @@ const gameShelf = `<section class="game-shelf" aria-labelledby="game-shelf-title
 export function renderEntry(edition, { publicEdition = false } = {}) {
   if (edition && publicEdition) throw new Error("A private edition cannot be published");
   const bookChapters = edition?.chapters ?? chapters;
-  const dedication = edition?.dedication ?? (publicEdition ? "A little holiday arcade, built by hand." : "For my favorite adventure.");
+  const dedication = edition?.dedication ?? (publicEdition ? "A little Florida holiday arcade, built by hand." : "For my favorite adventure.");
   return frame({
     privateEdition: !!edition, publicEdition,
     title: publicEdition ? "Arcade" : "Our Adventure Book",
@@ -101,7 +105,7 @@ export function renderEntry(edition, { publicEdition = false } = {}) {
           <p class="eyebrow">A Christmas save file</p>
           <h1 id="entry-title">${publicEdition ? "Christmas ’93<br> <em>Arcade</em>" : "Our<br> Adventure <em>Book</em>"}</h1>
           <p class="dedication">${text(dedication)}</p>
-          <p class="intro-copy">${publicEdition ? "Step back into a ’90s living room. There’s a gift under the tree, a glowing CRT and a sample scrapbook you can open anytime." : "A little piece of my life in six chapters. There’s a letter tucked into the last page."}</p>
+          <p class="intro-copy">${publicEdition ? "Step into a ’90s Florida living room. The palms are catching a little park snow. Inside there’s a gift under the tree, a glowing CRT and a scrapbook you can open anytime." : "A little piece of my life in six chapters. There’s a letter tucked into the last page."}</p>
           <div class="entry-actions">
             <button class="button primary" data-unwrap type="button" hidden>Unwrap the gift <span aria-hidden="true">→</span></button>
             <a class="button secondary" href="./book/${chapterURL(bookChapters[0])}">Open the book</a>
@@ -217,10 +221,7 @@ export function renderBook(edition, { publicEdition = false } = {}) {
           <button class="button quiet" data-open-collection type="button" aria-haspopup="dialog" hidden>Keepsakes <span data-count>0</span></button>
         </div>
       </header>
-      ${edition?.music ? `<div class="book-music">
-        <p id="music-title">Original music · ${text(edition.music.title)}</p>
-        <audio aria-labelledby="music-title" controls preload="none" src="../media/${text(edition.music.key)}"></audio>
-      </div>` : ""}
+      ${edition ? renderPrivateSoundtrack(edition) : ""}
       <nav class="contents" aria-label="Chapters">
         <ol>${bookChapters.map((chapter, index) => `<li><a href="${chapterURL(chapter)}" data-chapter-link aria-label="0${index + 1} ${text(chapter.title)}">0${index + 1} <span>${text(chapter.title)}</span></a></li>`).join("")}</ol>
       </nav>

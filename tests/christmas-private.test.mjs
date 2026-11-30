@@ -162,3 +162,31 @@ test("schema rejects unsafe media keys, changed chapter identities and missing a
   invalid.chapters.reverse();
   assert.throws(() => readPrivateBook(invalid), /Chapter IDs/);
 });
+
+test("private playlist accepts only listed audio and keeps Spotify opt-in", async () => {
+  const secondAudio = "c".repeat(64) + ".mp3";
+  const missingAudio = "d".repeat(64) + ".mp3";
+  const playlist = [{ key: audioKey, title: "Synthetic opening" }, { key: secondAudio, title: "Synthetic closer" }];
+  const draft = { ...fixtureManifest({ music: false }), playlist, spotifyPlaylistId: "a".repeat(22) };
+  assert.throws(() => readPrivateBook({ ...draft, playlist: [playlist[0], playlist[0]] }), /unique/);
+  assert.throws(() => readPrivateBook({ ...draft, music: playlist[0] }), /Specify music or a playlist/);
+  assert.throws(() => readPrivateBook({ ...draft, spotifyPlaylistId: "not-a-playlist-url" }), /Spotify playlist ID/);
+
+  const bucket = sample();
+  bucket.files.set(objectPrefix + "book.json", Buffer.from(JSON.stringify(draft)));
+  bucket.files.set(objectPrefix + "media/" + secondAudio, Buffer.from("second track"));
+  bucket.files.set(objectPrefix + "media/" + missingAudio, Buffer.from("unlisted track"));
+  const env = fixtureEnv(bucket);
+  const ctx = authorizedContext();
+  const response = await request("book/", env, ctx);
+  privateResponse(response, 200);
+  const html = await response.text();
+  assert.match(html, /Synthetic opening.*Synthetic closer/);
+  assert.match(html, /Open our playlist in Spotify/);
+  assert.doesNotMatch(html, /<iframe|autoplay|data-soundtrack loop/);
+  privateResponse(await request("media/" + secondAudio, env), 404);
+  privateResponse(await request("media/" + missingAudio, env, ctx), 404);
+  const second = await request("media/" + secondAudio, env, ctx, { headers: { Range: "bytes=0-5" } });
+  privateResponse(second, 206);
+  assert.equal(await second.text(), "second");
+});

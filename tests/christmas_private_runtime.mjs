@@ -16,18 +16,21 @@ const run = promisify(execFile);
 const modulePath = resolve(process.env.CHRISTMAS_MINIFLARE_ROOT ?? "/tmp/christmas-tools/node_modules", "miniflare/dist/src/index.js");
 const { Miniflare, convertV4MiniflareOptions } = await import(pathToFileURL(modulePath));
 const shellPath = ".local/christmas-93-shell/assets";
-const sources = ["private-worker", "private-book", "private-content", "pages", "content", "art"];
+const sources = [
+  ...["private-worker", "private-book", "private-content", "pages", "content", "art", "soundtrack"].map(name => "christmas/" + name),
+  "seasonal/florida-winter",
+];
 const modules = await Promise.all(sources.map(async (name) => ({
   type: "ESModule",
   path: name + ".mjs",
-  contents: await readFile("src/christmas/" + name + ".mjs", "utf8"),
+  contents: await readFile("src/" + name + ".mjs", "utf8"),
 })));
 const { ADVENTURE_BOOK_BUCKET: _, ...bindings } = fixtureEnv(undefined);
 
 // This wrapper supplies artificial identity only to this local synthetic test.
 // Production code accepts only the Cloudflare runtime identity on its context.
 const harness = `
-import book from "./private-worker.mjs";
+import book from "./christmas/private-worker.mjs";
 export default {
   fetch(request, env) {
     const url = new URL(request.url);

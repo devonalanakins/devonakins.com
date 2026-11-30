@@ -53,11 +53,89 @@ function timber() {
   return new THREE.MeshStandardMaterial({ color: 0xbf9a73, map, roughness: .76 });
 }
 
-function windowScene(room: THREE.Group, frame: THREE.Material) {
+function floridaWindow(ctx: CanvasRenderingContext2D) {
+  const dusk = ctx.createLinearGradient(0, 0, 0, 420);
+  dusk.addColorStop(0, "#202254");
+  dusk.addColorStop(.67, "#98446d");
+  dusk.addColorStop(.72, "#364677");
+  dusk.addColorStop(1, "#101e3b");
+  ctx.fillStyle = dusk;
+  ctx.fillRect(0, 0, 512, 420);
+
+  // A fictional park skyline and movie-studio globe across the lagoon.
+  ctx.fillStyle = "#25314e";
+  ctx.strokeStyle = "#fbbd83";
+  ctx.lineWidth = 2;
+  for (const [x, y, width] of [[196, 241, 26], [243, 199, 35], [286, 227, 25]]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 306);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + width / 2, y - width * 1.25);
+    ctx.lineTo(x + width, y);
+    ctx.lineTo(x + width, 306);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd6a2";
+    ctx.fillRect(x + width / 2 - 2, y + 12, 4, 22);
+    ctx.fillStyle = "#25314e";
+  }
+  const globeX = 387;
+  const globeY = 244;
+  ctx.strokeStyle = "#a1ecf8";
+  ctx.fillStyle = "#233a69";
+  ctx.beginPath();
+  ctx.arc(globeX, globeY, 34, 0, tau);
+  ctx.fill();
+  ctx.stroke();
+  for (const radius of [12, 26]) {
+    ctx.beginPath();
+    ctx.ellipse(globeX, globeY, radius, 34, .24, 0, tau);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.ellipse(globeX, globeY, 33, 14, .24, 0, tau);
+  ctx.stroke();
+  ctx.fillStyle = "#b4d7ea";
+  ctx.fillRect(globeX - 4, 276, 8, 24);
+
+  const random = randomFrom(182);
+  for (let i = 0; i < 62; i++) {
+    const x = random() * 512;
+    const y = 298 + random() * 86;
+    ctx.fillStyle = i % 2 ? "#ffc48666" : "#9de4fc59";
+    ctx.fillRect(x, y, 2 + random() * 24, 1 + random() * 2);
+  }
+  for (const [x, top, lean] of [[83, 135, -17], [468, 151, 13]]) {
+    ctx.strokeStyle = "#15293a";
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(x + lean * 2, 385);
+    ctx.quadraticCurveTo(x + lean, 215, x, top);
+    ctx.stroke();
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 8; i++) {
+      const dx = (i < 4 ? -1 : 1) * (38 + (i % 4) * 9);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.quadraticCurveTo(x + dx * .55, top - 54 + (i % 4) * 15, x + dx, top - 12 + (i % 4) * 19);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = ["#fb8f86", "#ffc778", "#89efdb", "#c1a9ff"][i % 4];
+      ctx.beginPath();
+      ctx.arc(x + i * lean * .12 + (i % 2 ? 4 : -4), top + 15 + i * 15, 2.6, 0, tau);
+      ctx.fill();
+    }
+  }
+}
+
+function windowScene(room: THREE.Group, frame: THREE.Material, publicArcade: boolean) {
   const scene = new THREE.Group();
   scene.position.set(-1.46, 3.05, -3.28);
   room.add(scene);
-  const winter = paintedTexture(512, 420, (ctx) => {
+  const winter = paintedTexture(512, 420, publicArcade ? floridaWindow : (ctx) => {
     const sky = ctx.createLinearGradient(0, 0, 0, 420);
     sky.addColorStop(0, "#101d37");
     sky.addColorStop(.66, "#375978");
@@ -320,7 +398,7 @@ function arcadeCorner(room: THREE.Group, wood: THREE.Material) {
   room.add(glow);
 }
 
-export function buildRoom(scene: THREE.Scene) {
+export function buildRoom(scene: THREE.Scene, publicArcade: boolean) {
   const random = randomFrom(16);
   const room = new THREE.Group();
   scene.add(room);
@@ -341,7 +419,7 @@ export function buildRoom(scene: THREE.Scene) {
   block(room, edge, [10.6, .13, .16], 0, 1.33, -3.355);
   block(room, wood, [10.75, .14, .26], 0, 5.06, -3.37);
   block(room, wood, [.26, .14, 3.84], -5.26, 5.06, -1.62);
-  const snow = windowScene(room, wood);
+  const snow = windowScene(room, wood, publicArcade);
 
   // Bookcase and lamp have silhouettes legible from the opening camera.
   const shelf = new THREE.Group();

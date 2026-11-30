@@ -1,3 +1,4 @@
+import { bookTracks } from "./soundtrack.mjs";
 import { renderBook, renderEntry } from "./pages.mjs";
 import {
   manifestBytes, musicBytes, musicKey, photoBytes, photoKey, readPrivateBook, releaseName,
@@ -151,7 +152,7 @@ export async function servePrivateBook(request, url, env, ctx) {
       const html = path ? renderBook(book) : renderEntry(book);
       return reply(request.method === "HEAD" ? null : html, 200, { "Content-Type": "text/html; charset=utf-8" });
     }
-    if (book.music?.key === media) return await serveObject(request, bucket, prefix + path, {
+    if (bookTracks(book).some(track => track.key === media)) return await serveObject(request, bucket, prefix + path, {
       type: "audio/mpeg", maxSize: musicBytes, rangeEnabled: true,
     });
     if (!book.chapters.some((chapter) => chapter.photos.some((photo) => photo.key === media))) return notFound();

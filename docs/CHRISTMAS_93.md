@@ -35,6 +35,8 @@ The Laboratory build packages the public Arcade at `/christmas/` and the sample 
 
 Run the repository’s manual Laboratory deployment for the exact tested `main` SHA. Preserve the existing Threads and GitHub OIDC settings. The release preflight checks the public archive, navigation and asset isolation. After deployment it confirms the production SHA, anonymous Arcade and sample-book responses, first-party scripts, and private-route absence. The Family Room uses a separate Worker and release gate.
 
+The public Laboratory shell, creator pages and Arcade share a Central Florida winter layer. The home postcard is an original fictional park scene. The Arcade window uses a painted Florida lagoon with palm lights, storybook spires and a studio globe. The Snowfall toggle follows the visitor across public pages on this origin. System reduced motion disables it, hidden tabs suspend it, and the layer is cosmetic and pointer-transparent. The seasonal shell is scoped to Laboratory and the public Arcade build.
+
 ## Prepare a private edition offline
 
 The same book renderer accepts an edited release manifest with stable chapter IDs, plain-text paragraphs and letter, optional timeline and photograph records, and an optional original MP3. Authored content lives in a dedicated private R2 release prefix. The Worker renders it after authorization. It never packages the manifest into public Git, CI, Vite, the public Worker or the public sitemap.
@@ -49,7 +51,11 @@ node scripts/prepare-christmas-release.mjs release edition-01 \
 
 Edit the private template before preparing the release. The photo command auto-orients, resizes and re-encodes into WebP without metadata. It prints a content-addressed key and dimensions. Add these three fields plus meaningful `alt` and `caption` to the intended chapter's `photos` array. Add memories as plain text and put the reviewed letter in the top-level `letter` array. The template uses the fixed six chapter IDs.
 
-To include owner-approved music, prepare a metadata-free MP3, calculate its SHA-256 digest, and save it as `<digest>.mp3` in the local media directory. Add a top-level `music` object with `key` and a human-readable `title`. Playback is opt-in. The release command checks every referenced object and strips fields outside the manifest schema. It writes the approved manifest, shell assets, and referenced media to `.local/christmas-93-content/releases/<release-id>/`, with a new release ID for each revision. Keep these files in authorized private storage. The prepare command performs no upload.
+For in-book music, prepare audio that you have permission to host as metadata-free MP3, calculate its SHA-256, and save it as `<digest>.mp3` in the local media directory. Keep an existing single `music` object with `key` and `title`, or use `playlist` for an ordered list of 1–12 distinct objects in the same format. The book waits for Play, then loops the single track or advances through and repeats the list. Each file is separately authorize-checked, range-enabled, and subject to the media size limit.
+
+A `spotifyPlaylistId` may point to a playlist that its owner specifically chose to share. It adds a link in the private book without loading an embedded player or requesting account access. The owner's Spotify profile URL provides no access to their Liked Songs. The private book also links to the official Apple Music listings for the Friends theme and selected bands.
+
+The release command checks every referenced object and strips fields outside the manifest schema. It writes the approved manifest, shell assets, and referenced media to `.local/christmas-93-content/releases/<release-id>/`, with a new release ID for each revision. Keep these files in authorized private storage. The prepare command performs no upload.
 
 ### Private release gate
 

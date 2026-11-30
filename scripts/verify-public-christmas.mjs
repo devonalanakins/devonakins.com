@@ -5,7 +5,14 @@ export async function verifyPublicChristmas(get) {
   const base = "/christmas/";
   const home = await get("/");
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /href="\/christmas\/">Christmas ’93 Arcade/);
+  const homeText = await home.text();
+  assert.match(homeText, /href="\/christmas\/">Christmas ’93 Arcade/);
+  assert.match(homeText, /Snow under<br>the palm trees/);
+  for (const route of ["/", "/work/", "/watch/", "/live/"]) {
+    const html = route === "/" ? homeText : await (await get(route)).text();
+    assert.match(html, /data-florida-snow-toggle/, route);
+    assert.doesNotMatch(html, /open\.spotify\.com\/playlist\/.*Open our playlist in Spotify/);
+  }
 
   const entry = await get(base);
   assert.equal(entry.status, 200);
@@ -26,7 +33,8 @@ export async function verifyPublicChristmas(get) {
   assert.match(bookText, /noindex, nofollow, noarchive/);
   assert.match(bookText, /Sample stories and illustrations/);
   for (const html of [entryText, bookText]) {
-    assert.doesNotMatch(html, /\/family\/adventure|\.\.\/media\/|<audio\b|<iframe\b/);
+    assert.match(html, /data-florida-snow-toggle/);
+    assert.doesNotMatch(html, /\/family\/adventure|\.\.\/media\/|<audio\b|<iframe\b|The Rembrandts/);
   }
 
   for (const [route, html] of [[base, entryText], [base + "book/", bookText]]) {
