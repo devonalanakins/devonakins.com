@@ -162,7 +162,7 @@ function enhanceEntry(scene: HTMLElement) {
     scene.dataset.opening = "";
     unwrap!.setAttribute("aria-disabled", "true");
     withMusic?.setAttribute("aria-disabled", "true");
-    status.textContent = "The gift is opening. You can open the book now from the link.";
+    status!.textContent = "The gift is opening. You can open the book now from the link.";
     runTimer();
     viewer?.refresh();
     if (!requestedMusic) void playFanfare();

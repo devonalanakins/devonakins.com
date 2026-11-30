@@ -193,7 +193,7 @@ function enhanceGiftMusic(root: HTMLElement) {
     button.setAttribute("aria-expanded", String(open));
     button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
   };
-  button.addEventListener("click", () => setPlayer(host.hidden));
+  button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
   try {
     const requested = sessionStorage.getItem("christmas93:gift-music") === "apple";
     sessionStorage.removeItem("christmas93:gift-music");
