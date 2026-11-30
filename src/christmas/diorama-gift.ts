@@ -9,9 +9,9 @@ const tau = Math.PI * 2;
 function bookCover(publicArcade: boolean) {
   return paintedTexture(768, 960, (ctx) => {
     const tint = ctx.createLinearGradient(0, 0, 768, 960);
-    tint.addColorStop(0, "#a5535c");
-    tint.addColorStop(.47, "#713441");
-    tint.addColorStop(1, "#431b26");
+    tint.addColorStop(0, publicArcade ? "#364d72" : "#a5535c");
+    tint.addColorStop(.47, publicArcade ? "#1e314e" : "#713441");
+    tint.addColorStop(1, publicArcade ? "#0f1a30" : "#431b26");
     ctx.fillStyle = tint;
     ctx.fillRect(0, 0, 768, 960);
     const random = randomFrom(42);
@@ -36,11 +36,25 @@ function bookCover(publicArcade: boolean) {
     ctx.shadowBlur = 4;
     ctx.shadowColor = "#1f0b10";
     ctx.font = "36px Georgia";
-    ctx.fillText(publicArcade ? "CHRISTMAS" : "OUR", 384, 337);
+    ctx.fillText("OUR", 384, 337);
     ctx.font = "99px Georgia";
-    ctx.fillText(publicArcade ? "Scrapbook" : "Adventure", 384, 465);
+    ctx.fillText("Adventure", 384, 465);
     ctx.font = "italic 106px Georgia";
-    ctx.fillText(publicArcade ? "’93" : "Book", 384, 583);
+    ctx.fillText("Book", 384, 583);
+    if (publicArcade) {
+      ctx.save();
+      ctx.translate(384, 207);
+      ctx.rotate(-.31);
+      ctx.strokeStyle = "#d2a26b";
+      for (const size of [29, 52, 83]) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size, size * .42, 0, 0, tau);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.font = "18px Georgia";
+      ctx.fillText("M87", 384, 273);
+    }
     ctx.font = "34px Georgia";
     ctx.fillText("CHRISTMAS ’93", 384, 771);
     ctx.beginPath();
@@ -59,7 +73,7 @@ function bookCover(publicArcade: boolean) {
 function buildBook(root: THREE.Group, publicArcade: boolean) {
   const book = new THREE.Group();
   root.add(book);
-  const leather = surface(0x743040, .69);
+  const leather = surface(publicArcade ? 0x20304f : 0x743040, .69);
   const edge = surface(0xe2c69d, .83);
   const lining = surface(0xbc916b, .83);
   const gold = surface(0xbc8e56, .53, .45);

@@ -1,6 +1,6 @@
 // Public gift edition: newly authored gift copy and owner-supplied inscription.
 // No private letter, names of children, dates, or additional personal media.
-import { chapters, wishes } from "./content.mjs";
+import { chapters } from "./content.mjs";
 export const inscription = "You are the most beautiful girl in the world and I love you through m87 and back";
 const treatments = [
   {
@@ -10,7 +10,7 @@ const treatments = [
     note: "The distance to another galaxy is nothing compared with how much you mean to me.",
     caption: "A little starlight",
     keepsake: { name: "The gold star", note: "For the most beautiful girl in the world." },
-    motifs: [["orbit","M87","Through a whole galaxy and back"],["star","Christmas magic","The little moments that shine"]],
+    motifs: [],
   },
   {
     subtitle: "Two adventurers · one map",
@@ -49,18 +49,14 @@ const treatments = [
     motifs: [["book","Book club","The Hunger Games"],["game","Co-op night","Games, puzzles and laughter"],["ticket","Park day","Disney or Universal"]],
   },
   {
-    subtitle: "Through M87 and back",
+    title: "Through M87 and Back",
+    subtitle: "The Christmas dedication",
     lead: "Merry Christmas, my favorite adventure.",
     paragraphs: ["Here is a little book of music, memories, magic and things to look forward to. The next pages are for us to live."],
     caption: "A sprig of mistletoe",
     keepsake: { name: "The mistletoe sprig", note: "One more Christmas, one more reason to celebrate." },
     letter: ["Merry Christmas.","Here is to the music, the games, the little adventures and the ordinary days that make life beautiful.","To more laughter, more time together, and more moments worth putting in this book.","Through M87 and back."],
-    motifs: [["orbit","M87","Beyond the stars"],["heart","Our adventure","Still being written"]],
+    motifs: [],
   }
 ];
 export const publicChapters = chapters.map((chapter,index)=>({...chapter,...treatments[index]}));
-export const publicWishes = wishes.map(wish=>({...wish,label:({
- family:"Take a family adventure", game:"Play a game together", book:"Start a Hunger Games book night",
- place:"Explore Disney or Universal", tradition:"Make a Christmas tradition", home:"Make home a cozy save point",
- experience:"Keep a day just for each other"
-})[wish.id] ?? wish.label}));

@@ -430,10 +430,10 @@ export function createHandler(assets, release, options = {}) {
           securityHeaders["Content-Security-Policy"].replace(
             "connect-src 'self';","connect-src 'self' https://api.github.com;"));
       }
-      if (status === 200 && isHtml && options.laboratoryCandidate === true && path === "/christmas/book/") {
+      if (status === 200 && isHtml && options.laboratoryCandidate === true && (path === "/christmas/" || path === "/christmas/book/")) {
         headers.set("Content-Security-Policy", headers.get("Content-Security-Policy") + "; frame-src https://embed.music.apple.com");
         headers.set("Referrer-Policy", "no-referrer");
-        if (env?.CHRISTMAS_APPROVED_MEDIA) {
+        if (path === "/christmas/book/" && env?.CHRISTMAS_APPROVED_MEDIA) {
           const zipped = Uint8Array.from(atob(asset.gzip), c => c.charCodeAt(0));
           const template = await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
           const decorated = await decoratePublicBook(template, env.CHRISTMAS_APPROVED_MEDIA);

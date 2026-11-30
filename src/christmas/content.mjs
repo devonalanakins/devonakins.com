@@ -88,3 +88,13 @@ export const wishes = [
   { id: "home", label: "Make something for home" },
   { id: "experience", label: "Leave a day open for each other" },
 ];
+
+export const publicWishes = [...wishes.map(wish=>({...wish,label:({
+ family:"Take a family adventure", game:"Play a game together", book:"Start a Hunger Games book night",
+ place:"Explore Disney or Universal", tradition:"Make a Christmas tradition", home:"Make home a cozy save point",
+ experience:"Keep a day just for each other"
+})[wish.id] ?? wish.label})),
+  { id: "cooking", label: "Cook something together" },
+  { id: "television", label: "Pick a cozy TV night" },
+  { id: "travel", label: "Dream up a future trip" },
+];

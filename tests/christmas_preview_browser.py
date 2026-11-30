@@ -36,7 +36,7 @@ def axe(page):
 
 
 def screenshots_and_layout(browser, origin, out, engine):
-    for width, height in [(320, 740), (390, 844), (768, 900), (1440, 1000)]:
+    for width, height in [(320, 740), (390, 844), (768, 900), (844, 390), (1440, 1000)]:
         options = {"viewport": {"width": width, "height": height}}
         if width <= 390:
             options["has_touch"] = True
@@ -90,6 +90,9 @@ def interactions(browser, origin, out, engine):
         expect(sound).to_have_attribute("aria-pressed", "false")
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
+    if public:
+        page.get_by_text("Scene effects", exact=True).click()
+        page.evaluate("window.revealDocument = document")
     unwrap.click()
     expect(unwrap).to_have_attribute("aria-disabled", "true")
     pause.click()
@@ -105,6 +108,7 @@ def interactions(browser, origin, out, engine):
     title = page.get_by_role("heading", name="The Woman Behind the Adventure")
     expect(title).to_be_visible()
     if public:
+        assert page.evaluate("window.revealDocument === document")
         track = page.locator("[data-gift-track]")
         frame = track.locator("iframe")
         expect(track).to_have_attribute("open", "")
@@ -119,6 +123,18 @@ def interactions(browser, origin, out, engine):
         expect(frame).to_have_count(0)
     page.go_back()
     expect(title).to_be_visible()
+    if public:
+        title.evaluate("""el => {
+          for (const [type, x] of [['pointerdown', 300], ['pointerup', 140]]) {
+            el.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, pointerType: 'touch', isPrimary: true,
+              pointerId: 25, clientX: x, clientY: 250
+            }));
+          }
+        }""")
+        expect(page.get_by_role("heading", name="How Our Story Began")).to_be_focused()
+        page.keyboard.press("ArrowLeft")
+        expect(title).to_be_focused()
 
     page.locator("article.spread:visible summary").click()
     keep = page.get_by_role("button", name="Keep the gold star")
@@ -151,8 +167,8 @@ def interactions(browser, origin, out, engine):
     expect(idea).to_have_attribute("aria-pressed", "true")
     expect(bookmark).to_have_attribute("aria-pressed", "true")
     expect(collection_button).to_be_visible()
-    page.get_by_role("link", name="Read the letter").click()
-    expect(page.get_by_role("heading", name="Under the Mistletoe")).to_be_focused()
+    page.get_by_role("link", name="M87 dedication" if public else "Read the letter").click()
+    expect(page.get_by_role("heading", name="Through M87 and Back" if public else "Under the Mistletoe")).to_be_focused()
     page.get_by_role("link", name="Close book").click()
     expect(unwrap).to_be_visible()
     page.get_by_role("link", name="Resume bookmarked page").click()
@@ -180,6 +196,8 @@ def interactions(browser, origin, out, engine):
     # the 3D reveal without competing for the same software-renderer timing.
     page.add_init_script("window.WebGL2RenderingContext = undefined")
     page.goto(origin + "/")
+    if public:
+        page.get_by_text("Scene effects", exact=True).click()
     page.evaluate("""() => {
       document.querySelector('[data-unwrap]').click();
       setTimeout(() => document.querySelector('[data-motion]').click(), 4200);
@@ -207,12 +225,14 @@ def christmas_clock(browser, origin):
     page.clock.run_for(1005)
     expect(page.locator("[data-countdown] time")).to_have_attribute("datetime", "2027-12-25")
     expect(timer).to_be_visible()
-    shelf = page.get_by_role("region", name="My game shelf")
-    editor = shelf.get_by_text("Hammer Editor", exact=True)
-    editor.click()
-    expect(shelf.get_by_text("Building in Hammer", exact=False)).to_be_visible()
+    public = origin.endswith("/christmas")
+    if not public:
+        shelf = page.get_by_role("region", name="My game shelf")
+        editor = shelf.get_by_text("Hammer Editor", exact=True)
+        editor.click()
+        expect(shelf.get_by_text("Building in Hammer", exact=False)).to_be_visible()
     page.get_by_role("link", name="Go straight to the letter").click()
-    expect(page.get_by_role("heading", name="Under the Mistletoe")).to_be_visible()
+    expect(page.get_by_role("heading", name="Through M87 and Back" if public else "Under the Mistletoe")).to_be_visible()
     page.close()
 
 
@@ -241,7 +261,7 @@ def fallbacks(browser, origin):
     expect(page.get_by_role("button", name="Keepsakes")).not_to_be_visible()
     page.get_by_role("button", name="Bookmark page").click()
     expect(page.get_by_role("status")).to_contain_text("until you leave")
-    page.get_by_role("link", name="Read the letter").click()
+    page.get_by_role("link", name="M87 dedication" if origin.endswith("/christmas") else "Read the letter").click()
     expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
     page.close()
 
@@ -331,7 +351,7 @@ def main():
                     fallbacks(browser, origin)
                     if args.public_build:
                         florida_snow(browser, origin, args.out, args.engine)
-                    print(f"{args.engine} {browser.version}: layouts at 320/390/768/1440 px, axe, interaction, motion, storage and no-JS checks passed")
+                    print(f"{args.engine} {browser.version}: layouts at 320/390/768/844/1440 px, axe, interaction, motion, storage and no-JS checks passed")
                 finally:
                     browser.close()
         finally:
