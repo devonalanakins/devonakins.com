@@ -1,5 +1,5 @@
 // Isolated, intentionally public, non-indexed design review. Never import private data.
-import {routes,css,theme,renderPage} from './portfolio.mjs';
+import {routes,personalizedCss as css,personalizedTheme as theme,renderPersonalized as renderPage} from './personalized.mjs';
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()'};
 export function handlePublicReview(request,portrait,expectedHost){
   const url=new URL(request.url);
