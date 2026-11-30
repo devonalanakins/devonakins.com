@@ -1,8 +1,8 @@
-import { chapters, wishes } from "./content.mjs";
+import { chapters, publicWishes } from "./content.mjs";
 
 const storageKey = "devonakins.christmas-93.preview.v1";
 const chapterIds = new Set(chapters.map(({ id }) => id));
-const wishIds = new Set(wishes.map(({ id }) => id));
+const wishIds = new Set(publicWishes.map(({ id }) => id));
 
 type Progress = { bookmark: string; keepsakes: string[]; wishes: string[] };
 

@@ -28,6 +28,8 @@ def check_diorama(browser, origin, width, height):
     pause = page.get_by_role("button", name="Pause effects")
     mode = page.get_by_role("button", name="3D scene")
     expect(scene).to_have_attribute("data-diorama", "ready", timeout=15000)
+    if origin.endswith("/christmas/"):
+        page.get_by_text("Scene effects", exact=True).click()
     expect(mode).to_have_attribute("aria-pressed", "true")
     assert stage.evaluate("(canvas) => !!canvas.getContext('webgl2') && canvas.width * canvas.height <= 755000")
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
@@ -63,6 +65,14 @@ def check_diorama(browser, origin, width, height):
     page.get_by_role("link", name="Previous").click()
     expect(leaf).to_have_attribute("data-direction", "back")
     expect(page.get_by_role("heading", name="The Woman Behind the Adventure")).to_be_focused()
+    if origin.endswith("/christmas/"):
+        page.get_by_role("link", name="M87 dedication").click()
+        galaxy = page.locator('[data-scene="galaxy"]')
+        expect(galaxy.locator("canvas")).to_be_visible()
+        assert galaxy.locator("canvas").evaluate("(canvas) => !!canvas.getContext('webgl2')")
+        galaxy.get_by_role("button", name="Rotate the galaxy").click()
+        page.wait_for_timeout(830)
+        page.screenshot(path=OUT / f"diorama-{width}-m87.png", full_page=True)
     assert not errors, errors
     page.close()
 

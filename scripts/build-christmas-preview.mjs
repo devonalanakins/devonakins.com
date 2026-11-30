@@ -28,6 +28,7 @@ await build({
   root,
   base: "./",
   publicDir: false,
+  define: { "import.meta.env.PUBLIC_CHRISTMAS": JSON.stringify(publicEdition) },
   build: {
     outDir,
     emptyOutDir: true,

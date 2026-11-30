@@ -168,7 +168,7 @@ p, h1, h2, h3, figure { margin: 0; }
   position: absolute;
   z-index: -2;
   inset: 0 0 0 24%;
-  background: #3f3022 url("./winter-room.webp") 63% 52% / cover no-repeat;
+  background: #3f3022 63% 52% / cover no-repeat;
 }
 .room::after {
   content: "";
@@ -1016,3 +1016,37 @@ body:has(#family-snow-enabled:not(:checked)) .family-snow { display:none; }
 @media(max-width:650px) { .family-snow i:nth-child(n+17) { display:none; } }
 @media(prefers-reduced-motion:reduce) { .family-snow,.family-snow-setting { display:none !important; } }
 @media print { .family-snow,.family-snow-setting,.gift-track { display:none !important; } }
+
+/* Public adventure book — navy starlight, brass, warm paper, real photographs. */
+.book-main[data-personal-adventure] { --parchment:#f3e7ce; --paper-light:#fff5e4; }
+[data-personal-adventure] .bookbinding { background:repeating-linear-gradient(120deg,#d1b48a13 0 1px,transparent 1px 5px),linear-gradient(115deg,#263e60,#152337 49%,#314562);border-color:#bfa070;box-shadow:inset 0 0 0 4px #192a45,inset 0 0 0 5px #9c805e,0 15px 45px #071510a8; }
+.cosmic-inscription { position:relative; isolation:isolate; overflow:hidden; display:grid;grid-template-columns:minmax(85px,170px) minmax(0,1fr);align-items:center;gap:clamp(8px,2.5vw,26px);padding:clamp(14px,2.7vw,28px);margin:0 0 16px;border:1px solid #b6a079;border-radius:8px;background:radial-gradient(ellipse at 16% 48%,#41364a 0,transparent 52%),linear-gradient(125deg,#132038,#243553 60%,#142137);color:#fff0d2;box-shadow:inset 0 0 0 4px #b6a07912; }
+.cosmic-inscription .galaxy-mark { display:block;width:100%;height:auto; }
+.cosmic-kicker { font:600 .72rem/1.4 var(--interface);text-transform:uppercase;letter-spacing:.12em;color:#edcf99;margin:0 0 8px; }
+.cosmic-inscription blockquote {margin:0; }
+.cosmic-inscription blockquote p {font:400 clamp(1.25rem,3.5vw,2.25rem)/1.19 var(--heading);margin:0;letter-spacing:-.025em;}
+.cosmic-inscription cite {display:block;margin-top:8px;color:#edcf99;font:italic .85rem/1.4 var(--reading);}
+.adventure-motifs {display:grid;gap:8px;margin:16px 0 0;}
+.adventure-motif {display:flex;align-items:center;gap:10px;border:1px solid #b69a714f;background:#fff8e8a6;padding:9px 10px;border-radius:5px;}
+.adventure-motif svg {width:32px;height:32px;flex:none;color:#713746;}
+.adventure-motif strong,.adventure-motif span {display:block;}
+.adventure-motif strong {font:700 .86rem/1.4 var(--interface);color:#493529;}
+.adventure-motif span {font:400 .8rem/1.4 var(--interface);color:#604737;}
+.approved-memory-gallery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:5px 0 14px;}
+.approved-memory-gallery .photo {margin:7px 0 14px;width:100%;transform:rotate(-1deg);padding:6px 6px 8px;}
+.approved-memory-gallery .photo:nth-child(2n) {transform:rotate(1deg);margin-top:18px;}
+.approved-memory-gallery .photo::before,.approved-memory-gallery .photo::after {width:32px;height:12px;top:-6px;}
+.approved-memory-gallery .photo-inset {padding:2px;}
+.approved-memory-gallery img {max-height:320px;min-height:0;height:auto;object-fit:contain;}
+.approved-memory-gallery figcaption {font-size:.85rem;line-height:1.35;}
+.gift-track-compact {margin:14px 0 6px;color:var(--soft);font-size:.85rem;}
+.gift-track-compact > summary {cursor:pointer;width:fit-content;max-width:100%;min-height:44px;display:list-item;padding-block:12px;color:#ead1a0;}
+.gift-track-body {display:grid;gap:8px;padding:8px 0;}
+.gift-track-body a {color:#ead1a0;width:fit-content;max-width:100%;}
+@media(max-width:540px) {
+ .cosmic-inscription {grid-template-columns:72px minmax(0,1fr);gap:9px;}
+ .cosmic-kicker {font-size:.62rem;letter-spacing:.06em;}
+ .approved-memory-gallery {gap:8px;}
+ .approved-memory-gallery .photo {padding:4px;}
+}
+@media print { .gift-track-compact {display:none!important;} }

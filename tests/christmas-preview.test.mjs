@@ -65,14 +65,24 @@ test("the static entry keeps Christmas Day, personal game references and an unre
   }
 });
 
-test("public renderer publishes an arcade sample and rejects private content", () => {
+test("the public gift includes the inscription and published closing and rejects private content", () => {
   const publicMode = { publicEdition: true };
   const entry = renderEntry(undefined, publicMode);
   const sample = renderBook(undefined, publicMode);
-  assert.ok(entry.includes('id="entry-title">Christmas ’93<br> <em>Arcade</em>'));
+  assert.ok(entry.includes('id="entry-title">Our Adventure<br> <em>Book</em>'));
   assert.ok(entry.includes('rel="canonical" href="https://devonakins.com/christmas/"'));
   assert.doesNotMatch(entry, /noindex|For my favorite adventure/);
-  assert.match(sample, /Sample letter/);
+  assert.match(sample, /Christmas dedication/);
+  assert.match(sample, /There are still so many adventures left\./);
+  assert.doesNotMatch(sample, /Dear you,|Being a more dependable partner/);
+  assert.equal(sample.match(/You are the most beautiful girl in the world and I love you through m87 and back/g)?.length, 2);
+  assert.equal(sample.match(/class="paper-theater"/g)?.length, 6);
+  assert.match(sample, /The Hunger Games/);
+  assert.match(sample, /Bring Me The Horizon/);
+  assert.match(sample, /data-personal-adventure/);
+  assert.doesNotMatch(entry, /data-unwrap-music|data-sound\b/);
+  assert.match(sample, /data-gift-track/);
+  assert.doesNotMatch(sample, /data-apple-player-toggle|<iframe|<audio|autoplay/);
   assert.match(sample, /noindex/);
   for (const renderer of [renderEntry, renderBook]) {
     assert.throws(() => renderer({ dedication: "Private placeholder" }, publicMode), /cannot be published/);

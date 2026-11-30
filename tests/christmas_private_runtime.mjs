@@ -17,7 +17,7 @@ const modulePath = resolve(process.env.CHRISTMAS_MINIFLARE_ROOT ?? "/tmp/christm
 const { Miniflare, convertV4MiniflareOptions } = await import(pathToFileURL(modulePath));
 const shellPath = ".local/christmas-93-shell/assets";
 const sources = [
-  ...["private-worker", "private-book", "private-content", "pages", "content", "art", "soundtrack"].map(name => "christmas/" + name),
+  ...["private-worker", "private-book", "private-content", "pages", "content", "public-content", "art", "soundtrack"].map(name => "christmas/" + name),
   "seasonal/florida-winter",
 ];
 const modules = await Promise.all(sources.map(async (name) => ({

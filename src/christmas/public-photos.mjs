@@ -78,7 +78,7 @@ export async function serveApprovedPhoto(request,path,bucket) {
  } catch {return missing();}
 }
 function gallery(rows){
- return rows.map(([key,, ,width,height,alt,caption])=>`<figure class="photo"><div class="photo-inset"><img src="${prefix+key}" alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async"></div><figcaption>${caption}</figcaption></figure>`).join("");
+ return '<div class="approved-memory-gallery">'+rows.map(([key,, ,width,height,alt,caption])=>`<figure class="photo"><div class="photo-inset"><a class="memory-print" href="${prefix+key}" aria-label="Enlarge photograph: ${caption}"><img src="${prefix+key}" alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async"></a></div><figcaption>${caption}</figcaption></figure>`).join("")+'</div>';
 }
 export async function decoratePublicBook(html,bucket) {
  if(!bucket || typeof bucket.head!=="function")return html;
@@ -95,5 +95,5 @@ export async function decoratePublicBook(html,bucket) {
    return gallery(rows);
  });
  if(replaced!==slots.size)return html;
- return output.replace("Sample stories and illustrations. Bookmarks","Approved photographs and sample stories. Bookmarks");
+ return output.replace("Illustrated Christmas gift. Bookmarks","Approved photographs and Christmas dedication. Bookmarks");
 }

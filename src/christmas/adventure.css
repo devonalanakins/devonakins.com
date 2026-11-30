@@ -1,0 +1,298 @@
+/* The public gift uses its own art direction. The review and Family Room keep their shared shell. */
+[data-christmas-gift] {
+  --night: #0d1426;
+  --brass: #dcb781;
+  --ivory: #ffefd3;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 49% 1%, #203153, transparent 60%),
+    radial-gradient(ellipse at 85% 60%, #212035, transparent 63%), var(--night);
+  color: var(--ivory);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+[data-christmas-gift] .mast { border-color: #d6b88437; }
+[data-christmas-gift] .monogram { background-color: #1b3042; color: var(--brass); }
+[data-christmas-gift] .lights { display: none; }
+[data-christmas-gift] .entry-main { padding-bottom: 24px; }
+
+.entry [data-public-arcade] {
+  --pine: #121827;
+  min-height: clamp(540px, 78svh, 760px);
+  border-color: #b89e734b;
+  border-radius: 10px;
+  background: #101725;
+}
+.entry [data-public-arcade] .room {
+  visibility: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #171929 url("./florida-evening.webp") 62% 51% / cover no-repeat;
+}
+.entry [data-public-arcade] .room::after {
+  background: linear-gradient(90deg, #101624 3%, #101624ae 29%, transparent 69%),
+    linear-gradient(0deg, #101624ae, transparent 33%, transparent 83%, #1016248c);
+}
+[data-public-arcade] .gift-copy { max-width: 570px; }
+[data-public-arcade] .gift-copy .eyebrow { color: #f0cf98; letter-spacing: .16em; }
+[data-public-arcade] .gift-copy h1 { font-size: clamp(3.9rem, 7.8vw, 8rem); line-height: .88; }
+[data-public-arcade] .gift-copy h1 em { color: #edc896; }
+[data-public-arcade] .gift-copy .dedication { color: #f3dbc6; }
+[data-public-arcade] .entry-actions { align-items: center; }
+[data-public-arcade] .entry-actions .secondary { background: #101726a6; border-color: #ad9468; }
+[data-public-arcade] .scene-options {
+  width: fit-content;
+  color: #efdab8;
+  font-size: .79rem;
+}
+[data-public-arcade] .scene-options summary { min-height: 44px; padding-block: 13px; cursor: pointer; }
+[data-public-arcade] .effect-controls { margin-block: 0 10px; }
+[data-public-arcade] .gift-art { opacity: 0; }
+[data-public-arcade][data-opening]:not([data-diorama="ready"]) .gift-art { opacity: 1; }
+.entry [data-public-arcade] .diorama {
+  opacity: 0;
+  transition: opacity 620ms ease;
+  background: radial-gradient(ellipse at 68% 59%, #5d3c36 4%, #252641 56%, #101624 87%);
+}
+.entry [data-public-arcade][data-opening][data-diorama="ready"] .diorama { opacity: 1; }
+.entry [data-public-arcade] .diorama::after {
+  background: linear-gradient(90deg, #101624 0, #1016244f 15%, transparent 37%),
+    linear-gradient(0deg, #10162478, transparent 23%, transparent 85%, #1016249e);
+}
+[data-public-arcade] .christmas-countdown {
+  width: min(290px, 38%);
+  top: auto;
+  bottom: 26px;
+  padding: 10px 14px;
+  border: 1px solid #d4b17f66;
+  border-radius: 3px;
+  color: var(--ivory);
+  background: #121c2be8;
+  box-shadow: inset 0 0 0 3px #d4b17f14, 0 8px 20px #070a1460;
+}
+[data-public-arcade] .countdown-heading { margin: 0 0 6px; }
+[data-public-arcade] .countdown-heading h2 { color: #ebc591; font-size: .66rem; }
+[data-public-arcade] .countdown-heading time { color: #e2d2ba; }
+[data-public-arcade] .countdown-cell { border: 0; background: transparent; color: var(--ivory); }
+[data-public-arcade] .countdown-cell + .countdown-cell { border-left: 1px solid #cdae7840; border-radius: 0; }
+[data-public-arcade] .countdown-cell b { font: 400 clamp(1.2rem, 2.6vw, 1.95rem)/1 Georgia, serif; }
+[data-public-arcade] .countdown-cell span { color: #ecdfca; }
+
+[data-personal-adventure] { width: min(1160px, 100% - 48px); padding-bottom: 32px; }
+[data-personal-adventure] .book-header { margin: 16px 0 14px; align-items: end; }
+[data-personal-adventure] .book-header h1 { font: 400 clamp(2.3rem, 5.3vw, 4.55rem)/.98 Georgia, serif; }
+[data-personal-adventure] .book-header .eyebrow { color: var(--brass); }
+[data-personal-adventure] .book-tools .button,
+[data-personal-adventure] .page-turns .secondary { background: #142337; border-color: #c1a1747a; }
+[data-personal-adventure] .book-tools .button[aria-pressed="true"] { background: #edcf9d; color: #302113; }
+[data-personal-adventure] .contents { padding-inline: 11px; margin-bottom: 0; }
+[data-personal-adventure] .contents ol { gap: 4px; }
+[data-personal-adventure] .contents a {
+  min-height: 48px;
+  padding: 6px 8px;
+  color: #f0d6a9;
+  border: 1px solid #aa8f6575;
+  border-radius: 7px 7px 0 0;
+  background: #1c2940;
+  box-shadow: inset 0 2px 0 #e8b97e12;
+}
+[data-personal-adventure] .contents a:hover { background: #2e405b; }
+[data-personal-adventure] .contents a[aria-current] { background: #e3c68d; color: #272133; }
+[data-personal-adventure] .bookbinding {
+  touch-action: pan-y pinch-zoom;
+  padding: 11px 12px 18px;
+  border-color: #c7a66ea3;
+  border-radius: 7px;
+  background: repeating-linear-gradient(118deg, #f7d3a313 0 1px, transparent 1px 4px),
+    linear-gradient(100deg, #182a47, #1b2942 45%, #0e172b 50%, #1a2d4a 57%, #253957);
+  box-shadow: inset 0 0 0 3px #111a30, inset 0 0 0 4px #bf965d9c,
+    0 6px 0 #0b101c, 0 22px 52px #04070ba6;
+}
+[data-personal-adventure] .page {
+  padding: clamp(24px, 3.35vw, 46px) clamp(20px, 3.45vw, 48px) 42px;
+  box-shadow: 0 2px #d2b98b, 0 4px #ecd6a9, 0 6px #b7a076, 0 8px #e3c899, 0 10px #977955;
+}
+[data-personal-adventure] .page h2 { font-size: clamp(2.25rem, 4.05vw, 4rem); line-height: .98; }
+[data-personal-adventure] .page-label { letter-spacing: .09em; }
+[data-personal-adventure] .recto { display: flex; flex-direction: column; gap: 15px; }
+[data-personal-adventure] .recto .keepsake-note { margin-top: auto; }
+[data-personal-adventure] .folio { font-family: Georgia, serif; }
+[data-personal-adventure] .adventure-motifs { gap: 0; margin-top: 19px; }
+[data-personal-adventure] .adventure-motifs:empty { display: none; }
+[data-personal-adventure] .adventure-motif {
+  border: 0;
+  border-top: 1px solid #a2856170;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 2px;
+}
+[data-personal-adventure] .cosmic-inscription,
+[data-personal-adventure] .final-inscription {
+  margin: 20px 0 0;
+  padding: 16px;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 66% 104%, #633c4a, transparent 73%), #19273f;
+  color: var(--ivory);
+}
+[data-personal-adventure] .cosmic-inscription { grid-template-columns: minmax(46px, .32fr) 1fr; }
+[data-personal-adventure] .cosmic-inscription p,
+[data-personal-adventure] .final-inscription p { margin-top: 0; }
+[data-personal-adventure] .cosmic-inscription blockquote p,
+[data-personal-adventure] .final-inscription blockquote p { font: italic 400 clamp(1.1rem, 2.3vw, 1.8rem)/1.33 Georgia, serif; }
+[data-personal-adventure] .final-inscription blockquote { margin: 0; }
+[data-personal-adventure] .final-inscription cite { display: block; padding-top: 10px; color: #f0d0a0; }
+[data-personal-adventure] .page-turns { margin-top: 20px; }
+[data-personal-adventure] .letter-paper { box-shadow: 0 6px 14px #64513346; }
+[data-personal-adventure] .photo { margin-block: 0; }
+
+.paper-theater {
+  --theater-sky: #293e59;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #b18f5e;
+  border-radius: 4px;
+  background: #18243c;
+  box-shadow: 0 5px 10px #54452546, inset 0 0 0 3px #f4c88a26;
+  color: var(--ivory);
+}
+.paper-theater[data-scene="gate"] { --theater-sky: #56394e; }
+.paper-theater[data-scene="home"] { --theater-sky: #713d44; }
+.paper-theater[data-scene="record"] { --theater-sky: #694137; }
+.paper-theater[data-scene="islands"] { --theater-sky: #275368; }
+.paper-theater[data-scene="galaxy"] { --theater-sky: #302443; }
+.paper-theater[data-scene="galaxy"] .paper-scene { height: clamp(185px, 26vw, 293px); }
+.paper-scene {
+  position: relative;
+  height: clamp(150px, 20vw, 230px);
+  background: radial-gradient(ellipse at 50% 70%, var(--theater-sky), transparent 76%);
+}
+.paper-scene::before,
+.paper-scene::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.paper-scene::before {
+  inset: 0;
+  opacity: .4;
+  background-image:
+    radial-gradient(circle at 18% 23%, #efd59c 1px, transparent 2px),
+    radial-gradient(circle at 80% 29%, #efd59c 1px, transparent 2px),
+    radial-gradient(circle at 31% 49%, #efd59c 1px, transparent 2px),
+    radial-gradient(circle at 72% 44%, #efd59c 1px, transparent 2px),
+    radial-gradient(circle at 62% 17%, #efd59c 1px, transparent 2px);
+}
+.paper-scene::after {
+  inset: 26% 22% 20%;
+  border-radius: 50%;
+  transform: rotate(-17deg);
+  background:
+    radial-gradient(ellipse, #14172a 5%, #353044 10%, #e4a7649e 13%, transparent 17%),
+    repeating-radial-gradient(ellipse, transparent 0 7%, #ecb98455 7.5% 8%, transparent 9% 11%);
+}
+.paper-theater[data-rendered] .paper-scene::after { opacity: 0; }
+.paper-theater:not([data-rendered]):not([data-scene="galaxy"]):not([data-scene="constellation"]) { display: none; }
+.paper-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paper-theater figcaption { padding: 0 12px 12px; font: italic .98rem/1.35 Georgia, serif; color: var(--ivory); }
+.theater-turn {
+  display: block;
+  min-height: 44px;
+  margin: 0 12px 9px;
+  padding: 0 11px;
+  border: 1px solid #dcb47ea1;
+  border-radius: 3px;
+  background: #131f34;
+  color: #ffe5b8;
+  font-size: .77rem;
+  cursor: pointer;
+}
+.theater-turn:not([hidden]) { width: fit-content; }
+
+[data-personal-adventure] .approved-memory-gallery { margin: 5px 0 0; gap: 15px; }
+[data-personal-adventure] .memory-print { display: block; }
+[data-personal-adventure] .memory-print img {
+  display: block;
+  width: 100%;
+  max-height: clamp(180px, 25vw, 320px);
+  min-height: 0;
+  object-fit: contain;
+}
+.photo-viewer {
+  padding: 14px;
+  max-width: min(92vw, 850px);
+  max-height: 92svh;
+  border: 1px solid #c19967;
+  border-radius: 6px;
+  background: #142137;
+  color: var(--ivory);
+}
+.photo-viewer::backdrop { background: #080b16ed; }
+.photo-viewer figure { margin: 11px 0 0; text-align: center; }
+.photo-viewer img { display: block; margin: auto; max-width: 100%; max-height: 72svh; object-fit: contain; }
+.photo-viewer figcaption { margin-top: 8px; color: #f2d1a0; font: italic 1rem Georgia, serif; }
+
+.adventure-map {
+  padding: 14px;
+  border: 1px solid #b79968;
+  background: radial-gradient(ellipse at 20% 14%, #55714940, transparent 38%),
+    radial-gradient(ellipse at 84% 80%, #397a8954, transparent 41%),
+    repeating-linear-gradient(37deg, #9d7c4721 0 1px, transparent 1px 19px), #ecd7a8;
+}
+.adventure-map h3 { font: 400 1.25rem Georgia, serif; margin-bottom: 9px; }
+.adventure-map ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adventure-map li { min-width: 0; }
+.adventure-map .button { width: 100%; justify-content: flex-start; }
+.adventure-map .button::before { content: "◇"; margin-inline-end: 5px; }
+.adventure-map .button[aria-pressed="true"]::before { content: "◆"; }
+[data-personal-adventure] .gift-track-compact { margin: 14px 0 0; }
+[data-personal-adventure] .gift-track-body { max-width: 500px; }
+
+@media (max-width: 760px) {
+  .entry [data-public-arcade] {
+    min-height: min(680px, 88svh);
+    grid-template-rows: auto minmax(205px, 1fr) auto;
+    padding: 22px 18px 17px;
+  }
+  .entry [data-public-arcade] .room { background-position: 76% center; }
+  .entry [data-public-arcade] .room::after {
+    background: linear-gradient(180deg, #101624 0%, #101624e8 22%, #10162470 43%, transparent 68%, #1016249c 96%);
+  }
+  [data-public-arcade] .gift-copy { display: block; padding: 0; }
+  [data-public-arcade] .gift-copy h1 { font-size: clamp(3.15rem, 13vw, 5.3rem); max-width: none; }
+  [data-public-arcade] .gift-copy .eyebrow { font-size: .64rem; }
+  [data-public-arcade] .entry-actions { margin-top: 13px; }
+  .entry [data-public-arcade] .diorama,
+  .entry [data-public-arcade] .gift-art { grid-row: 2; }
+  .entry [data-public-arcade] .diorama::after {
+    background: linear-gradient(180deg, #101624 0, #10162421 24%, transparent 76%, #101624 100%);
+  }
+  [data-public-arcade] .christmas-countdown { grid-row: 3; inset: auto; width: min(100%, 285px); margin: 0; }
+  [data-personal-adventure] { width: min(100% - 22px, 650px); }
+  [data-personal-adventure] .book-header { margin-block: 12px; align-items: start; }
+  [data-personal-adventure] .book-header h1 { font-size: clamp(2.25rem, 8.6vw, 4.4rem); }
+  [data-personal-adventure] .contents { padding-inline: 5px; }
+  [data-personal-adventure] .contents a { padding: 8px 2px; }
+  [data-personal-adventure] .bookbinding { padding: 7px 7px 12px; }
+  [data-personal-adventure] .spread .page { padding: 25px 18px 36px; }
+  [data-personal-adventure] .spread .verso { box-shadow: none; padding-bottom: 15px; }
+  [data-personal-adventure] .verso::before { border-bottom: 0; bottom: 0; }
+  [data-personal-adventure] .recto::before { border-top: 0; top: 0; }
+  [data-personal-adventure] .page-turns { gap: 4px; }
+  [data-personal-adventure] .page-turns a { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry [data-public-arcade] .diorama { transition: none; }
+}
+
+.game-cabinet { border-top: 1px solid #a2856170; padding: 0 5px; }
+.game-cabinet summary { min-height: 44px; padding-block: 9px; cursor: pointer; }
+.game-cabinet p { padding-bottom: 9px; font-size: .94rem; }
+
+[data-personal-adventure][data-closing] .bookbinding {
+  transform-origin: left center;
+  animation: close-volume 370ms ease-in both;
+}
+@keyframes close-volume {
+  55% { opacity: .88; transform: perspective(1300px) rotateY(10deg) scale(.98); }
+  to { opacity: 0; transform: perspective(1300px) rotateY(22deg) scale(.96); }
+}

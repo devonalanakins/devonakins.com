@@ -30,6 +30,7 @@ for (const path of [
 const release = JSON.parse(await readFile(new URL("../.release/release.json", import.meta.url), "utf8"));
 const get = (path, init) => worker.fetch(new Request("https://devonakins.com" + path, init), {}, {});
 if (release.variant === "laboratory") {
+  assert.ok(!releasedPaths.some(path => path.startsWith("/christmas/assets/winter-room-")));
   await verifyPublicChristmas(get);
   const { approvedPhotoMetadata } = await import("../src/christmas/public-photos.mjs");
   const media = new Map(approvedPhotoMetadata().map(({key,size,etag})=>[key,{size,etag}]));

@@ -1,9 +1,22 @@
 import { readProgress, writeProgress } from "./progress";
 
-const book = document.querySelector<HTMLElement>(".book-main");
-if (book) {
+export function mountBook(book: HTMLElement, openSoundtrack = false) {
   enhanceBook(book);
-  enhanceGiftMusic(book);
+  enhanceGiftMusic(book, openSoundtrack);
+  if (import.meta.env.PUBLIC_CHRISTMAS) {
+    enhancePhotos(book);
+    window.addEventListener("pageshow", () => { delete book.dataset.closing; });
+    document.querySelector<HTMLAnchorElement>("[data-close-book]")?.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      event.preventDefault();
+      if (book.hasAttribute("data-closing")) return;
+      const destination = (event.currentTarget as HTMLAnchorElement).href;
+      book.querySelector<HTMLDetailsElement>("[data-gift-track]")?.removeAttribute("open");
+      book.dataset.closing = "";
+      window.setTimeout(() => window.location.assign(destination), 375);
+    });
+  }
   const selection = book.querySelector<HTMLElement>("[data-track-selection]");
   const tracks = selection?.querySelector("select");
   const player = book.querySelector<HTMLAudioElement>("[data-soundtrack]");
@@ -20,6 +33,9 @@ if (book) {
     });
   }
 }
+
+const book = document.querySelector<HTMLElement>(".book-main");
+if (book) mountBook(book);
 
 function enhanceBook(root: HTMLElement) {
   const chapters = [...root.querySelectorAll<HTMLElement>(".spread")];
@@ -57,6 +73,13 @@ function enhanceBook(root: HTMLElement) {
     turnTimer = window.setTimeout(() => { turn.hidden = true; }, 670);
   }
   let progress = readProgress();
+  let showTheater: ((chapter: HTMLElement, direction: number) => void) | undefined;
+  if (import.meta.env.PUBLIC_CHRISTMAS && root.hasAttribute("data-personal-adventure") && !reduced.matches) {
+    void import("./paper-theater").then(({ mountPaperTheater }) => {
+      showTheater = mountPaperTheater(root) ?? undefined;
+      showTheater?.(chapters[active], 0);
+    }).catch(() => { /* The chapter's artwork and text remain available. */ });
+  }
 
   const indexFor = (hash: string) => chapters.findIndex((chapter) => "#" + chapter.id === hash);
   const linkFor = (index: number) => "#" + chapters[index].id;
@@ -87,7 +110,8 @@ function enhanceBook(root: HTMLElement) {
   }
 
   function show(index: number, focus = false) {
-    if (focus && index !== active) showPageCurl(index < active);
+    const direction = Math.sign(index - active);
+    if (focus && direction) showPageCurl(direction < 0);
     active = index;
     for (const [position, chapter] of chapters.entries()) {
       const selected = position === index;
@@ -98,24 +122,53 @@ function enhanceBook(root: HTMLElement) {
     updateTurn(previous!, index - 1);
     updateTurn(next!, index + 1);
     updateBookmark();
+    showTheater?.(chapters[index], focus ? direction : 0);
     if (focus) chapters[index].querySelector("h2")?.focus();
+  }
+
+  function go(index: number) {
+    if (index < 0 || index >= chapters.length) return;
+    const hash = linkFor(index);
+    if (location.hash !== hash) {
+      try {
+        history.pushState(null, "", hash);
+      } catch {
+        location.hash = hash;
+      }
+    }
+    show(index, true);
   }
 
   for (const link of [...navLinks, next, previous, letter]) {
     link.addEventListener("click", (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const hash = link.hash;
-      const index = indexFor(hash);
+      const index = indexFor(link.hash);
       if (index < 0) return;
       event.preventDefault();
-      if (location.hash !== hash) {
-        try {
-          history.pushState(null, "", hash);
-        } catch {
-          location.hash = hash;
-        }
-      }
-      show(index, true);
+      go(index);
+    });
+  }
+  if (import.meta.env.PUBLIC_CHRISTMAS) {
+    const interactive = "a, button, input, select, textarea, summary, [contenteditable]";
+    let touchStart: { id: number; x: number; y: number } | undefined;
+    binding.addEventListener("pointerdown", event => {
+      touchStart = undefined;
+      if (event.pointerType !== "touch" || !event.isPrimary || (event.target as Element).closest(interactive)) return;
+      touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    binding.addEventListener("pointercancel", () => { touchStart = undefined; });
+    binding.addEventListener("pointerup", event => {
+      const start = touchStart;
+      touchStart = undefined;
+      if (!start || event.pointerId !== start.id) return;
+      const dx = event.clientX - start.x;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > 1.65 * Math.abs(event.clientY - start.y)) go(active - Math.sign(dx));
+    });
+    binding.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (event.target as Element).closest(interactive)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      go(active + (event.key === "ArrowRight" ? 1 : -1));
     });
   }
   window.addEventListener("hashchange", () => {
@@ -174,13 +227,40 @@ function enhanceBook(root: HTMLElement) {
   show(Math.max(0, initial));
 }
 
-function enhanceGiftMusic(root: HTMLElement) {
+function enhancePhotos(root: HTMLElement) {
+  const dialog = document.querySelector<HTMLDialogElement>(".photo-viewer");
+  const image = dialog?.querySelector("img");
+  const caption = dialog?.querySelector("figcaption");
+  const close = dialog?.querySelector<HTMLButtonElement>("[data-close-photo]");
+  if (!dialog || !image || !caption || !close || typeof dialog.showModal !== "function") return;
+  let trigger: HTMLAnchorElement | undefined;
+  root.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>(".memory-print");
+    const photo = link?.querySelector("img");
+    if (!link || !photo) return;
+    event.preventDefault();
+    trigger = link;
+    image.src = link.href;
+    image.alt = photo.alt;
+    caption.textContent = link.closest("figure")?.querySelector("figcaption")?.textContent ?? "";
+    dialog.showModal();
+    close.focus();
+  });
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    image.removeAttribute("src");
+    trigger?.focus();
+  });
+}
+
+function enhanceGiftMusic(root: HTMLElement, openSoundtrack: boolean) {
   const button = root.querySelector<HTMLButtonElement>("[data-apple-player-toggle]");
   const host = root.querySelector<HTMLElement>("#gift-apple-player");
-  if (!button || !host) return;
-  button.hidden = false;
+  const disclosure = root.querySelector<HTMLDetailsElement>("[data-gift-track]");
+  if (!host || (!button && !disclosure)) return;
   const setPlayer = (open: boolean) => {
-    if (open) {
+    if (open && !host.firstChild) {
       const frame = document.createElement("iframe");
       frame.src = "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723";
       frame.title = "If You Can't Hang by Sleeping With Sirens — Apple Music";
@@ -188,15 +268,32 @@ function enhanceGiftMusic(root: HTMLElement) {
       frame.referrerPolicy = "no-referrer";
       frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation");
       host.replaceChildren(frame);
-    } else host.replaceChildren();
+    } else if (!open) host.replaceChildren();
     host.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
+    if (button) {
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "Remove Apple Music player" : "Load Apple Music player";
+    }
   };
-  button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
+  if (button) {
+    button.hidden = false;
+    button.addEventListener("click", () => setPlayer(host.hasAttribute("hidden")));
+  }
+  disclosure?.addEventListener("toggle", () => setPlayer(disclosure.open));
+  window.addEventListener("pagehide", () => {
+    if (disclosure) disclosure.open = false;
+    setPlayer(false);
+  });
+  if (openSoundtrack && disclosure) {
+    disclosure.open = true;
+    setPlayer(true);
+  }
   try {
     const requested = sessionStorage.getItem("christmas93:gift-music") === "apple";
     sessionStorage.removeItem("christmas93:gift-music");
-    if (requested) setPlayer(true);
+    if (requested) {
+      if (disclosure) disclosure.open = true;
+      setPlayer(true);
+    }
   } catch { /* The explicit control and external link still work. */ }
 }

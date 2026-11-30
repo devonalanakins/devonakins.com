@@ -36,7 +36,7 @@ def axe(page):
 
 
 def screenshots_and_layout(browser, origin, out, engine):
-    for width, height in [(320, 740), (390, 844), (768, 900), (1440, 1000)]:
+    for width, height in [(320, 740), (390, 844), (768, 900), (844, 390), (1440, 1000)]:
         options = {"viewport": {"width": width, "height": height}}
         if width <= 390:
             options["has_touch"] = True
@@ -63,7 +63,7 @@ def screenshots_and_layout(browser, origin, out, engine):
             link.click()
             expect(page.locator("article.spread:visible")).to_have_count(1)
             no_overflow(page)
-        expect(page.get_by_text("Sample letter")).to_be_visible()
+        expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
         if width in (390, 1440):
             page.evaluate("window.scrollTo(0, 0)")
             axe(page)
@@ -74,13 +74,28 @@ def screenshots_and_layout(browser, origin, out, engine):
 
 def interactions(browser, origin, out, engine):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    # The dedicated diorama suite exercises the actual GPU. Keep the pause and
+    # history assertions here independent of software-WebGL render speed.
+    page.add_init_script("window.WebGL2RenderingContext = undefined")
     page.goto(origin + "/")
     unwrap = page.get_by_role("button", name="Unwrap the gift")
     sound = page.get_by_role("button", name="Sound", exact=True)
     pause = page.get_by_role("button", name="Pause effects")
-    expect(sound).to_have_attribute("aria-pressed", "false")
-    sound.click()
-    expect(sound).to_have_attribute("aria-pressed", "true")
+    public = origin.endswith("/christmas")
+    if public:
+        page.route("https://embed.music.apple.com/**", lambda route: route.fulfill(
+            content_type="text/html", body="<html lang='en'><title>Provider fixture</title><body>Provider fixture</body></html>"
+        ))
+        expect(sound).to_have_count(0)
+        expect(page.get_by_role("button", name="Unwrap with music")).to_have_count(0)
+        expect(page.locator("iframe")).to_have_count(0)
+    else:
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
+    if public:
+        page.get_by_text("Scene effects", exact=True).click()
+        page.evaluate("window.revealDocument = document")
     unwrap.click()
     expect(unwrap).to_have_attribute("aria-disabled", "true")
     pause.click()
@@ -88,16 +103,41 @@ def interactions(browser, origin, out, engine):
     assert page.locator(".ribbon").evaluate("(node) => getComputedStyle(node).animationPlayState") == "paused"
     page.wait_for_timeout(2400)
     expect(unwrap).to_be_visible()
-    sound.click()
-    expect(sound).to_have_attribute("aria-pressed", "false")
+    if not public:
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "false")
     pause.click()
     page.wait_for_url("**/book/" + FIRST)
     title = page.get_by_role("heading", name="The Woman Behind the Adventure")
     expect(title).to_be_visible()
+    if public:
+        assert page.evaluate("window.revealDocument === document")
+        track = page.locator("[data-gift-track]")
+        frame = track.locator("iframe")
+        expect(track).to_have_attribute("open", "")
+        expect(frame).to_have_count(1)
+        expect(frame).to_have_attribute("src", "https://embed.music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723")
+        expect(page.locator(".cosmic-inscription blockquote")).to_contain_text("You are the most beautiful girl in the world and I love you through m87 and back")
     page.get_by_role("link", name="Next page").click()
     expect(page.get_by_role("heading", name="How Our Story Began")).to_be_focused()
+    if public:
+        expect(frame).to_have_count(1)
+        track.locator("summary").click()
+        expect(frame).to_have_count(0)
     page.go_back()
     expect(title).to_be_visible()
+    if public:
+        title.evaluate("""el => {
+          for (const [type, x] of [['pointerdown', 300], ['pointerup', 140]]) {
+            el.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, pointerType: 'touch', isPrimary: true,
+              pointerId: 25, clientX: x, clientY: 250
+            }));
+          }
+        }""")
+        expect(page.get_by_role("heading", name="How Our Story Began")).to_be_focused()
+        page.keyboard.press("ArrowLeft")
+        expect(title).to_be_focused()
 
     page.locator("article.spread:visible summary").click()
     keep = page.get_by_role("button", name="Keep the gold star")
@@ -130,8 +170,8 @@ def interactions(browser, origin, out, engine):
     expect(idea).to_have_attribute("aria-pressed", "true")
     expect(bookmark).to_have_attribute("aria-pressed", "true")
     expect(collection_button).to_be_visible()
-    page.get_by_role("link", name="Read the letter").click()
-    expect(page.get_by_role("heading", name="Under the Mistletoe")).to_be_focused()
+    page.get_by_role("link", name="M87 dedication" if public else "Read the letter").click()
+    expect(page.get_by_role("heading", name="Through M87 and Back" if public else "Under the Mistletoe")).to_be_focused()
     page.get_by_role("link", name="Close book").click()
     expect(unwrap).to_be_visible()
     page.get_by_role("link", name="Resume bookmarked page").click()
@@ -144,7 +184,7 @@ def interactions(browser, origin, out, engine):
     page.get_by_role("link", name="Close book").click()
     page.get_by_role("link", name="Go straight to the letter").click()
     assert page.url.endswith(LAST)
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
 
     page.get_by_role("link", name="Close book").click()
     unwrap.click()
@@ -159,6 +199,8 @@ def interactions(browser, origin, out, engine):
     # the 3D reveal without competing for the same software-renderer timing.
     page.add_init_script("window.WebGL2RenderingContext = undefined")
     page.goto(origin + "/")
+    if public:
+        page.get_by_text("Scene effects", exact=True).click()
     page.evaluate("""() => {
       document.querySelector('[data-unwrap]').click();
       setTimeout(() => document.querySelector('[data-motion]').click(), 4200);
@@ -186,17 +228,20 @@ def christmas_clock(browser, origin):
     page.clock.run_for(1005)
     expect(page.locator("[data-countdown] time")).to_have_attribute("datetime", "2027-12-25")
     expect(timer).to_be_visible()
-    shelf = page.get_by_role("region", name="My game shelf")
-    editor = shelf.get_by_text("Hammer Editor", exact=True)
-    editor.click()
-    expect(shelf.get_by_text("Building in Hammer", exact=False)).to_be_visible()
+    public = origin.endswith("/christmas")
+    if not public:
+        shelf = page.get_by_role("region", name="My game shelf")
+        editor = shelf.get_by_text("Hammer Editor", exact=True)
+        editor.click()
+        expect(shelf.get_by_text("Building in Hammer", exact=False)).to_be_visible()
     page.get_by_role("link", name="Go straight to the letter").click()
-    expect(page.get_by_role("heading", name="Under the Mistletoe")).to_be_visible()
+    expect(page.get_by_role("heading", name="Through M87 and Back" if public else "Under the Mistletoe")).to_be_visible()
     page.close()
 
 
 def fallbacks(browser, origin):
     page = browser.new_page(reduced_motion="reduce")
+    page.route("https://embed.music.apple.com/**", lambda route: route.abort())
     page.goto(origin + "/")
     page.get_by_role("button", name="Unwrap the gift").click()
     page.wait_for_url("**/book/" + FIRST, timeout=1800)
@@ -219,8 +264,8 @@ def fallbacks(browser, origin):
     expect(page.get_by_role("button", name="Keepsakes")).not_to_be_visible()
     page.get_by_role("button", name="Bookmark page").click()
     expect(page.get_by_role("status")).to_contain_text("until you leave")
-    page.get_by_role("link", name="Read the letter").click()
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    page.get_by_role("link", name="M87 dedication" if origin.endswith("/christmas") else "Read the letter").click()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
     page.close()
 
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 740})
@@ -228,7 +273,7 @@ def fallbacks(browser, origin):
     expect(page.get_by_role("button", name="Unwrap the gift")).not_to_be_visible()
     expect(page.locator("[data-countdown] time")).to_have_text("December 25")
     page.get_by_role("link", name="Go straight to the letter").click()
-    expect(page.get_by_text("Sample letter")).to_be_visible()
+    expect(page.get_by_text("Christmas dedication" if origin.endswith("/christmas") else "Sample letter", exact=True)).to_be_visible()
     expect(page.locator("article.spread:visible")).to_have_count(6)
     page.get_by_role("navigation", name="Chapters").get_by_role("link", name="The Woman Behind the Adventure").click()
     expect(page.get_by_text("Discover a keepsake", exact=True).first).to_be_visible()
@@ -250,7 +295,8 @@ def florida_snow(browser, origin, out, engine):
     postcard = page.get_by_role("region", name="Snow under the palm trees.")
     expect(postcard).to_be_visible()
     card = postcard.bounding_box()
-    assert card and card["width"] > 1000 and card["height"] < 600, card
+    # Font metrics differ between the pinned Chromium and WebKit runners.
+    assert card and card["width"] > 1000 and card["width"] / card["height"] > 1.8, card
     assert postcard.evaluate(r"""async (card) => {
         const url = getComputedStyle(card).backgroundImage.match(/url\("(.+?)"\)/)?.[1];
         return !!url && (await fetch(url)).ok;
@@ -309,7 +355,7 @@ def main():
                     fallbacks(browser, origin)
                     if args.public_build:
                         florida_snow(browser, origin, args.out, args.engine)
-                    print(f"{args.engine} {browser.version}: layouts at 320/390/768/1440 px, axe, interaction, motion, storage and no-JS checks passed")
+                    print(f"{args.engine} {browser.version}: layouts at 320/390/768/844/1440 px, axe, interaction, motion, storage and no-JS checks passed")
                 finally:
                     browser.close()
         finally:

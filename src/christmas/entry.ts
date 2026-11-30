@@ -13,8 +13,11 @@ function enhanceEntry(scene: HTMLElement) {
   const status = scene.querySelector<HTMLElement>("[data-opening-status]");
   const book = scene.querySelector<HTMLAnchorElement>(".entry-actions a");
   const resume = scene.querySelector<HTMLAnchorElement>("[data-resume]");
-  if (!unwrap || !controls || !sound || !motion || !mode || !stage || !status || !book || !resume) return;
+  const publicArcade = scene.hasAttribute("data-public-arcade");
+  if (!unwrap || !controls || !motion || !mode || !stage || !status || !book || !resume) return;
+  if (!publicArcade && !sound) return;
 
+  let reader: Promise<(() => void) | undefined> | undefined;
   const duration = 5500;
   const readingHold = 720;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,7 +48,7 @@ function enhanceEntry(scene: HTMLElement) {
       if (generation !== viewerGeneration || !mountedPage || !prefers3D || reduceMotion.matches) return;
       viewer = mountDiorama(stage!, () => ({
         progress: opening ? Math.min(1, (elapsed + (paused ? 0 : performance.now() - began)) / duration) : 0,
-        paused: paused || reduceMotion.matches,
+        paused: paused || reduceMotion.matches || (publicArcade && !opening),
       }), () => hideDiorama());
       if (!viewer) return;
       scene.dataset.diorama = "ready";
@@ -123,6 +126,7 @@ function enhanceEntry(scene: HTMLElement) {
     stopSound();
     opening = false;
     requestedMusic = false;
+    reader = undefined;
     withMusic?.removeAttribute("aria-disabled");
     elapsed = 0;
     delete scene.dataset.opening;
@@ -133,16 +137,63 @@ function enhanceEntry(scene: HTMLElement) {
     if (bookmark) resume!.href = "./book/#" + bookmark;
   }
 
-  function openBook() {
+  function prepareReader() {
+    const url = new URL(book!.href);
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), 4500);
+    return Promise.all([
+      fetch(url.pathname, { credentials: "same-origin", signal: request.signal }).then(async response => {
+        if (!response.ok) throw new Error("The book is unavailable");
+        return new DOMParser().parseFromString(await response.text(), "text/html");
+      }),
+      import("./book"),
+    ]).then(([page, { mountBook }]) => {
+      const main = page.querySelector<HTMLElement>(".book-main[data-personal-adventure]");
+      const mast = page.querySelector(".mast");
+      const collection = page.querySelector(".collection");
+      const photos = page.querySelector(".photo-viewer");
+      if (!main || !mast || !collection || !photos) return;
+      return () => {
+        history.pushState(null, "", url);
+        document.title = page.title;
+        document.body.classList.replace("entry", "book");
+        hideDiorama();
+        reset();
+        document.querySelector(".mast")?.replaceWith(mast);
+        scene.closest("main")?.replaceWith(main, photos, collection);
+        mountBook(main, true);
+        window.scrollTo(0, 0);
+        main.querySelector("h1")?.focus({ preventScroll: true });
+        window.addEventListener("popstate", () => {
+          if (location.pathname !== url.pathname) location.reload();
+        });
+      };
+    }).catch(() => undefined).finally(() => window.clearTimeout(timeout));
+  }
+
+  async function openBook() {
+    const destination = book!.href;
+    const withSoundtrack = requestedMusic;
     clearTimer();
     stopSound();
+    if (import.meta.env.PUBLIC_CHRISTMAS && reader) {
+      const pending = reader;
+      const reveal = await pending;
+      if (!mountedPage || reader !== pending) return;
+      if (reveal) {
+        try {
+          reveal();
+          return;
+        } catch { /* A regular navigation remains available. */ }
+      }
+    }
     // Store one explicit request in the current tab only. No third-party frame
     // is requested by an ordinary visit or by a fabricated URL parameter.
     try {
-      if (requestedMusic) sessionStorage.setItem("christmas93:gift-music", "apple");
+      if (withSoundtrack) sessionStorage.setItem("christmas93:gift-music", "apple");
       else sessionStorage.removeItem("christmas93:gift-music");
     } catch { /* Book offers the player button even without storage. */ }
-    window.location.assign(book!.href);
+    window.location.assign(destination);
   }
 
   function runTimer() {
@@ -153,21 +204,22 @@ function enhanceEntry(scene: HTMLElement) {
   scene.style.setProperty("--opening-duration", duration + "ms");
   function beginOpening(music: boolean) {
     if (opening) return;
+    opening = true;
+    unwrap!.setAttribute("aria-disabled", "true");
+    withMusic?.setAttribute("aria-disabled", "true");
     requestedMusic = music;
+    if (import.meta.env.PUBLIC_CHRISTMAS && publicArcade) reader = prepareReader();
     if (reduceMotion.matches || paused) {
       openBook();
       return;
     }
-    opening = true;
     scene.dataset.opening = "";
-    unwrap!.setAttribute("aria-disabled", "true");
-    withMusic?.setAttribute("aria-disabled", "true");
     status!.textContent = "The gift is opening. You can open the book now from the link.";
     runTimer();
     viewer?.refresh();
     if (!requestedMusic) void playFanfare();
   }
-  unwrap.addEventListener("click", () => beginOpening(false));
+  unwrap.addEventListener("click", () => beginOpening(publicArcade));
   withMusic?.addEventListener("click", () => beginOpening(true));
   motion.addEventListener("click", () => {
     paused = !paused;
@@ -191,7 +243,7 @@ function enhanceEntry(scene: HTMLElement) {
     if (prefers3D) void showDiorama();
     else hideDiorama();
   });
-  sound.addEventListener("click", () => {
+  sound?.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     sound.setAttribute("aria-pressed", String(soundEnabled));
     if (!soundEnabled) stopSound();
@@ -211,6 +263,7 @@ function enhanceEntry(scene: HTMLElement) {
     reset();
   });
   window.addEventListener("pageshow", () => {
+    if (!scene.isConnected) return;
     mountedPage = true;
     reset();
     window.setTimeout(showDiorama, 160);
@@ -218,7 +271,7 @@ function enhanceEntry(scene: HTMLElement) {
   reset();
   showModeControl();
   window.setTimeout(showDiorama, 160);
-  sound.hidden = !Audio;
+  if (sound) sound.hidden = !Audio;
   unwrap.hidden = false;
   if (withMusic) withMusic.hidden = false;
   controls.hidden = false;

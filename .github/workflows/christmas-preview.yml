@@ -49,6 +49,7 @@ jobs:
           python3 tests/christmas_preview_browser.py --engine chromium
           python3 tests/christmas_preview_browser.py --engine webkit
           python3 tests/christmas_preview_browser.py --engine chromium --public-build --out .artifacts/christmas-93/screenshots/public
+          python3 tests/christmas_preview_browser.py --engine webkit --public-build --out .artifacts/christmas-93/screenshots/public
           python3 tests/christmas_diorama_browser.py --public-build
       - name: Verify the isolated family Worker with local workerd and R2
         run: |

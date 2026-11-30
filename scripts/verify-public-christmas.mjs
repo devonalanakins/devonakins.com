@@ -17,7 +17,7 @@ export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={
   const entry = await get(base);
   assert.equal(entry.status, 200);
   const entryText = await entry.text();
-  assert.match(entryText, /Christmas ’93<br> <em>Arcade<\/em>/);
+  assert.match(entryText, /Our Adventure<br> <em>Book<\/em>/);
   assert.match(entryText, /Christmas countdown/);
   assert.match(entryText, /data-public-arcade/);
   assert.match(entryText, /name="description"/);
@@ -28,16 +28,21 @@ export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={
   const book = await get(base + "book/");
   assert.equal(book.status, 200);
   const bookText = await book.text();
-  assert.match(bookText, /<h1>Christmas Scrapbook<\/h1>/);
-  assert.match(bookText, /Sample letter/);
+  assert.match(bookText, /<h1 tabindex="-1">Our Adventure Book<\/h1>/);
+  assert.match(bookText, /Christmas dedication/);
+  assert.ok(bookText.includes("You are the most beautiful girl in the world and I love you through m87 and back"));
+  assert.match(bookText, /data-personal-adventure/);
   assert.match(bookText, /noindex, nofollow, noarchive/);
-  assert.match(entryText, /data-unwrap-music/);
-  assert.match(bookText, /data-apple-player-toggle/);
+  assert.match(entryText, /data-unwrap type="button" hidden aria-describedby="gift-track-description"/);
+  assert.doesNotMatch(entryText, /data-unwrap-music|data-sound\b/);
+  assert.match(bookText, /data-gift-track/);
+  assert.doesNotMatch(bookText, /data-apple-player-toggle/);
   assert.ok(bookText.includes("https://music.apple.com/us/album/if-you-cant-hang/1675488719?i=1675488723"));
   assert.match(book.headers.get("Content-Security-Policy") ?? "", /frame-src https:\/\/embed\.music\.apple\.com/);
-  assert.doesNotMatch(entry.headers.get("Content-Security-Policy") ?? "", /embed\.music\.apple\.com/);
+  assert.match(entry.headers.get("Content-Security-Policy") ?? "", /frame-src https:\/\/embed\.music\.apple\.com/);
+  assert.doesNotMatch(home.headers.get("Content-Security-Policy") ?? "", /embed\.music\.apple\.com/);
   if (requireApprovedPhotos) {
-    assert.match(bookText, /Approved photographs and sample stories/);
+    assert.match(bookText, /Approved photographs and Christmas dedication/);
     const photos = [...bookText.matchAll(/src="(\/christmas\/photos\/[a-z-]+\.webp)"/g)].map(m=>m[1]);
     assert.equal(photos.length, 6);
     assert.equal(new Set(photos).size, 6);
@@ -50,7 +55,7 @@ export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={
       assert.ok(bytes.length > 1000 && bytes.toString("ascii",0,4)==="RIFF" && bytes.toString("ascii",8,12)==="WEBP", path);
     }
   } else {
-    assert.match(bookText, /Sample stories and illustrations/);
+    assert.match(bookText, /Illustrated Christmas gift/);
     assert.doesNotMatch(bookText, /src="\/christmas\/photos\//);
   }
   assert.equal((await get("/christmas/photos/unapproved.webp")).status,404);
