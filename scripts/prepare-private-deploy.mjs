@@ -46,6 +46,7 @@ export function privateDeploymentConfig(base, settings, database, {
   githubOidcConsentVerified = false,
   threadsPublishAction = "preserve",
   threadsPublicConsentVerified = false,
+  approvedChristmasMedia = false,
 } = {}) {
   if (!["preserve", "enable", "disable"].includes(githubOidcAction))
     throw Error("Unsupported GitHub OIDC release action");
@@ -88,6 +89,7 @@ export function privateDeploymentConfig(base, settings, database, {
       (b) =>
         !(
           b.type === "d1" ||
+          (b.type === "r2_bucket" && b.name === "CHRISTMAS_APPROVED_MEDIA" && b.bucket_name === "devonakins-christmas-approved-media") ||
           (b.type === "secret_text" &&
             ["LISTENING_TOKEN_KEY", "THREADS_USER_ACCESS_TOKEN", "THREADS_APP_SECRET"].includes(b.name)) ||
           (b.type === "plain_text" && plainNames.has(b.name))
@@ -126,7 +128,7 @@ export function privateDeploymentConfig(base, settings, database, {
   if (
     !base.includes('"name": "devonakins-personal"') ||
     !/\n}\s*$/.test(base) ||
-    /"(?:d1_databases|vars|keep_vars)"\s*:/.test(base)
+    /"(?:d1_databases|r2_buckets|vars|keep_vars)"\s*:/.test(base)
   )
     throw Error("Base deployment configuration changed; review required");
   let prefix = base.replace(/}\s*$/, "").trimEnd();
@@ -174,6 +176,9 @@ export function privateDeploymentConfig(base, settings, database, {
         migrations_dir: "migrations",
       },
     ],
+    ...(approvedChristmasMedia === true || bindings.some(b => b.type === "r2_bucket" && b.name === "CHRISTMAS_APPROVED_MEDIA") ? {
+      r2_buckets: [{binding:"CHRISTMAS_APPROVED_MEDIA",bucket_name:"devonakins-christmas-approved-media"}],
+    } : {}),
     keep_vars: true,
     vars,
   };
@@ -442,6 +447,7 @@ export async function preparePrivateDeployment({
     config = privateDeploymentConfig(base, settings, database, {
       githubOidcAction, githubOidcConsentVerified,
       threadsPublishAction,threadsPublicConsentVerified,
+      approvedChristmasMedia: env.RELEASE_VARIANT === "laboratory",
     });
   } catch {
     throw new PrivatePreflightFailure("PRIVATE_CONFIG_VALIDATE", "BINDING_OR_DB_MISMATCH");

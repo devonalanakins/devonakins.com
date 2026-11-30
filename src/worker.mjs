@@ -1,3 +1,4 @@
+import { approvedPhotoPath, serveApprovedPhoto, decoratePublicBook } from "./christmas/public-photos.mjs";
 import {LIVE_STATUS_PATH, readPublicLiveStatus, streamPlaybackOrigin} from "./professional/mobile-live.mjs";
 import {LABORATORY_REDIRECTS} from "./professional/laboratory-routes.mjs";
 import { renderPublishedField } from "./v5/field-response.mjs";
@@ -357,6 +358,10 @@ export function createHandler(assets, release, options = {}) {
           status: 400,
           headers: securityHeaders,
         });
+      // Exactly the approved Christmas assets; the R2 namespace is never listed or exposed.
+      if (options.laboratoryCandidate === true && approvedPhotoPath(path)) {
+        return secured(await serveApprovedPhoto(request, path, env?.CHRISTMAS_APPROVED_MEDIA), request.method === "HEAD");
+      }
       // Preserve the previous public project URLs when rebranding.
       const renamedProjects = new Map([
         ["aiei", "merit"],
@@ -428,6 +433,14 @@ export function createHandler(assets, release, options = {}) {
       if (status === 200 && isHtml && options.laboratoryCandidate === true && path === "/christmas/book/") {
         headers.set("Content-Security-Policy", headers.get("Content-Security-Policy") + "; frame-src https://embed.music.apple.com");
         headers.set("Referrer-Policy", "no-referrer");
+        if (env?.CHRISTMAS_APPROVED_MEDIA) {
+          const zipped = Uint8Array.from(atob(asset.gzip), c => c.charCodeAt(0));
+          const template = await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+          const decorated = await decoratePublicBook(template, env.CHRISTMAS_APPROVED_MEDIA);
+          headers.delete("ETag");
+          headers.set("Cache-Control", "no-store");
+          return new Response(request.method === "HEAD" ? null : decorated, { status: 200, headers });
+        }
       }
       // Only the approved public live route may frame the Cloudflare Stream
       // player, and only at the validated customer-specific origin.

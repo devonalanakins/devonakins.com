@@ -162,7 +162,7 @@ function photoFigure({ key, alt, width, height, caption }) {
   </figure>`;
 }
 
-function chapterPage(chapter, index, privateEdition) {
+function chapterPage(chapter, index, privateEdition, publicEdition) {
   const folio = index * 2 + 1;
   const photos = chapter.photos?.map(photoFigure).join("") ?? "";
   return `<article class="spread" id="${chapter.id}" aria-labelledby="${chapter.id}-heading">
@@ -183,7 +183,7 @@ function chapterPage(chapter, index, privateEdition) {
         </div>
         ${illustration("mistletoe")}
         <div class="letter-paper"><p class="eyebrow">${privateEdition ? "Christmas letter" : "Sample letter"}</p>${chapter.letter.map((line) => `<p>${text(line)}</p>`).join("")}</div>
-      </div>` : photos && chapter.art !== "map" ? photos : `<figure class="photo ${chapter.art}">
+      </div>` : photos && chapter.art !== "map" ? photos : `<figure class="photo ${chapter.art}"${publicEdition ? ` data-public-photo-slot="${chapter.id}"` : ""}>
         <div class="photo-inset">
           ${illustration(chapter.art)}
           <span class="photo-label">${chapter.art === "map" ? "Adventure map" : "Illustrated placeholder"}</span>
@@ -230,7 +230,7 @@ export function renderBook(edition, { publicEdition = false } = {}) {
         <ol>${bookChapters.map((chapter, index) => `<li><a href="${chapterURL(chapter)}" data-chapter-link aria-label="0${index + 1} ${text(chapter.title)}">0${index + 1} <span>${text(chapter.title)}</span></a></li>`).join("")}</ol>
       </nav>
       <div class="bookbinding">
-        ${bookChapters.map((chapter, index) => chapterPage(chapter, index, !!edition)).join("")}
+        ${bookChapters.map((chapter, index) => chapterPage(chapter, index, !!edition, publicEdition)).join("")}
         <div class="turn-effect" aria-hidden="true" hidden><i></i><i></i><i></i></div>
       </div>
       <nav class="page-turns" aria-label="Page controls">

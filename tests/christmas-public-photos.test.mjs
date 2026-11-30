@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {decoratePublicBook,serveApprovedPhoto,approvedPhotoPath} from "../src/christmas/public-photos.mjs";
+import {renderBook} from "../src/christmas/pages.mjs";
+const objects = new Map([["portrait-smile.webp",{"size":186786,"etag":"05130f0801c7c2cfb3c1d5df2b3d6d5c"}],["holiday-ears.webp",{"size":174604,"etag":"19524cc9e18299547f5f9d110dd762be"}],["castle-together.webp",{"size":89434,"etag":"3eb4dfda47a338652fd006b4ecb87e10"}],["outdoor-together.webp",{"size":79654,"etag":"1dcf62a215a1c8d041deb626f416e15d"}],["holiday-card.webp",{"size":335628,"etag":"0dc365c4ae71ad293d8659d49b9ebed3"}],["dog-wink.webp",{"size":40704,"etag":"278b932a6ae94b8e967b481d68cf5568"}]]);
+const bucket={head:async key=>objects.get(key),get:async key=>({...objects.get(key),body:new Response("synthetic fixture").body})};
+test("only the six approved gallery entries replace their public chapter slots",async()=>{
+ const original=renderBook(undefined,{publicEdition:true});
+ const result=await decoratePublicBook(original,bucket);
+ assert.equal((result.match(/src="\/christmas\/photos\//g)||[]).length,6);
+ assert.match(result,/Approved photographs and sample stories/);
+ assert.match(result,/Sample letter/);
+ assert.match(result,/Adventure map/);
+ assert.equal(await decoratePublicBook(original,{head:async()=>null}),original);
+ assert.equal(await decoratePublicBook(renderBook(),bucket),renderBook());
+});
+test("media route allows exact approved object identity only, never arbitrary bucket paths",async()=>{
+ const path="/christmas/photos/portrait-smile.webp";
+ const req=new Request("https://devonakins.com"+path);
+ assert.ok(approvedPhotoPath(path));
+ assert.equal((await serveApprovedPhoto(req,path,bucket)).status,200);
+ assert.equal((await serveApprovedPhoto(req,path,undefined)).status,404);
+ assert.equal((await serveApprovedPhoto(req,"/christmas/photos/private-letter.json",bucket)).status,404);
+ assert.equal((await serveApprovedPhoto(req,path,{get:async()=>({size:1,etag:"wrong"})})).status,404);
+ const head=await serveApprovedPhoto(new Request(req,{method:"HEAD"}),path,bucket);
+ assert.equal(head.status,200);
+ assert.equal(head.headers.get("Content-Type"),"image/webp");
+ assert.equal(head.headers.get("Cache-Control"),"no-store");
+ assert.equal(await head.text(),"");
+});
