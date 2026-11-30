@@ -65,7 +65,7 @@ test("the static entry keeps Christmas Day, personal game references and an unre
   }
 });
 
-test("public renderer publishes an arcade sample and rejects private content", () => {
+test("the public gift includes the inscription and published closing and rejects private content", () => {
   const publicMode = { publicEdition: true };
   const entry = renderEntry(undefined, publicMode);
   const sample = renderBook(undefined, publicMode);
@@ -73,6 +73,8 @@ test("public renderer publishes an arcade sample and rejects private content", (
   assert.ok(entry.includes('rel="canonical" href="https://devonakins.com/christmas/"'));
   assert.doesNotMatch(entry, /noindex|For my favorite adventure/);
   assert.match(sample, /Christmas dedication/);
+  assert.match(sample, /There are still so many adventures left\./);
+  assert.doesNotMatch(sample, /Dear you,|Being a more dependable partner/);
   assert.equal(sample.match(/You are the most beautiful girl in the world and I love you through m87 and back/g)?.length, 2);
   assert.equal(sample.match(/class="paper-theater"/g)?.length, 6);
   assert.match(sample, /The Hunger Games/);

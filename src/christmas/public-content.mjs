@@ -1,62 +1,65 @@
-// Public gift edition: newly authored gift copy and owner-supplied inscription.
-// No private letter, names of children, dates, or additional personal media.
+// The public edition pairs the owner's inscription with seasonal captions.
+// The personal letter is supplied separately through the private edition.
 import { chapters } from "./content.mjs";
+
 export const inscription = "You are the most beautiful girl in the world and I love you through m87 and back";
+
 const treatments = [
   {
-    subtitle: "My favorite person in the universe",
-    lead: "Every adventure starts with you.",
-    paragraphs: ["If I could fit an entire universe inside a Christmas book, I would start with that smile. A little park magic, a little starlight, and a whole lot of reasons to celebrate you."],
-    note: "The distance to another galaxy is nothing compared with how much you mean to me.",
+    subtitle: "A portrait in starlight",
+    lead: "A gold star for the first page.",
+    paragraphs: ["Two photographs, a little Christmas magic, and a sky big enough to hold a whole constellation."],
     caption: "A little starlight",
-    keepsake: { name: "The gold star", note: "For the most beautiful girl in the world." },
+    keepsake: { name: "The gold star", note: "A piece of the constellation on this page." },
     motifs: [],
   },
   {
-    subtitle: "Two adventurers · one map",
-    lead: "The best part of the adventure is who is walking beside me.",
-    paragraphs: ["Castle lights, Florida evenings, theme park rides and the excitement of finding somewhere new to explore. A place can be wonderful; the company makes it a memory."],
-    note: "Disney magic or Universal adventures, there is always another world to discover together.",
+    subtitle: "Two tickets · one map",
+    lead: "Follow the castle lights.",
+    paragraphs: ["Palm lights, park gates, and a Florida sky turning blue after sunset. The tickets in this spread are for the worlds that open up just beyond the gate."],
     timeline: undefined,
     caption: "An adventure postcard",
-    keepsake: { name: "The postcard", note: "A ticket for one more adventure together." },
-    motifs: [["castle","Disney","A little bit of magic"],["ticket","Universal","Another world to explore"],["orbit","Florida nights","Good company under the stars"]],
+    keepsake: { name: "The postcard", note: "A Florida evening to tuck into the book." },
+    motifs: [["castle", "Disney", "Castle lights"], ["ticket", "Universal", "Another world to explore"], ["orbit", "Florida nights", "Sunset under the palms"]],
   },
   {
     subtitle: "Home is the best save point",
-    lead: "The ordinary days belong in our adventure book, too.",
-    paragraphs: ["Friends on the television, music in the background, a cozy night at home and a dog finding the best place to curl up. The little things are worth remembering, not just the big trips."],
-    note: "A warm home, family time, laughter and a little Christmas magic.",
+    lead: "Ordinary days belong in an adventure book, too.",
+    paragraphs: ["A glowing television, the Christmas tree, and the comfiest spot on the sofa. Save a little space for laughter, family nights, and four-legged company."],
     caption: "A quiet holiday evening",
-    keepsake: { name: "The window ornament", note: "A light left on for the people we love." },
-    motifs: [["screen","Friends","A cozy rewatch"],["heart","Family time","The real adventure"],["paw","Four-legged company","Always part of the story"]],
+    keepsake: { name: "The window ornament", note: "A little window with the light left on." },
+    motifs: [["screen", "Friends", "A cozy rewatch"], ["heart", "Family time", "A night in"], ["paw", "Four-legged company", "A spot on the sofa"]],
   },
   {
     subtitle: "The soundtrack and the small things",
-    lead: "The most important thing I can give is my attention.",
-    paragraphs: ["I want to be present for the conversations, the quiet evenings and the songs we love. I want to make time for laughter, listen well, and keep making the ordinary days feel special.","A good soundtrack makes a memory feel like a movie. A good life is made by showing up for one another."],
-    note: "More listening. More time together. More reasons to smile.",
+    lead: "Make time to listen.",
+    paragraphs: ["Listening, kindness, and patience rarely make the big scene. They’re what make a good conversation possible. Take responsibility, say what matters, and give the ordinary evenings your attention."],
     caption: "A note to remember",
-    keepsake: { name: "The folded note", note: "A reminder that time together matters." },
-    motifs: [["record","Sleeping With Sirens","If You Can't Hang"],["record","Bring Me The Horizon","Turn up the soundtrack"],["record","Pierce The Veil","A little louder"]],
+    keepsake: { name: "The folded note", note: "A reminder to leave time for a good conversation." },
+    motifs: [["record", "Sleeping With Sirens", "If You Can't Hang"], ["record", "Bring Me The Horizon", "Turn up the soundtrack"], ["record", "Pierce The Veil", "A little louder"]],
   },
   {
     subtitle: "The next chapter is ours",
-    lead: "There are entire worlds left for us to explore.",
-    paragraphs: ["A new park, a shared book, a game night, a Christmas tradition or simply a day with no plans. Save the adventures that sound good to you; there is no deadline."],
+    lead: "Where should the next page go?",
+    paragraphs: ["A new park, a shared book, a game night, or a day with no plans at all. Bookmark anything you’d like to come back to."],
     caption: "Our adventure map",
-    keepsake: { name: "The little compass", note: "The best destination is wherever we choose together." },
-    motifs: [["book","Book club","The Hunger Games"],["game","Co-op night","Games, puzzles and laughter"],["ticket","Park day","Disney or Universal"]],
+    keepsake: { name: "The little compass", note: "A compass for whatever comes next." },
+    motifs: [["book", "Book club", "The Hunger Games"], ["game", "Co-op night", "Games, puzzles and laughter"], ["ticket", "Park day", "Disney or Universal"]],
   },
   {
     title: "Through M87 and Back",
     subtitle: "The Christmas dedication",
-    lead: "Merry Christmas, my favorite adventure.",
-    paragraphs: ["Here is a little book of music, memories, magic and things to look forward to. The next pages are for us to live."],
+    lead: "Merry Christmas.",
+    paragraphs: ["Past the palm lights and past the stars, there’s space for another page."],
     caption: "A sprig of mistletoe",
-    keepsake: { name: "The mistletoe sprig", note: "One more Christmas, one more reason to celebrate." },
-    letter: ["Merry Christmas.","Here is to the music, the games, the little adventures and the ordinary days that make life beautiful.","To more laughter, more time together, and more moments worth putting in this book.","Through M87 and back."],
+    keepsake: { name: "The mistletoe sprig", note: "A little Christmas greenery to press between the pages." },
+    letter: ["There are still so many adventures left."],
     motifs: [],
-  }
+  },
 ];
-export const publicChapters = chapters.map((chapter,index)=>({...chapter,...treatments[index]}));
+
+export const publicChapters = chapters.map((chapter, index) => ({
+  ...chapter,
+  note: undefined,
+  ...treatments[index],
+}));
