@@ -15,7 +15,7 @@ test("public record distinguishes credentials and development status",()=>{
  const html=renderResume();
  assert.match(html,/mathematics coursework 3\.9; overall 2\.8/);
  assert.match(html,/Former credential expired in 2022/);
- assert.match(html,/no completed bachelor's degree claimed/);
+ assert.match(html,/no completed bachelor&#39;s degree claimed/);
  assert.match(html,/Licensed professionals retain all clinical responsibility/);
  assert.match(html,/No investment-performance claim/);
  assert.match(html,/Save as PDF/);
