@@ -286,7 +286,27 @@ try:
                             assert response and response.ok,(engine,width,scheme,path)
                             assert sample.locator('main h1:visible').count()==1,(engine,width,scheme,path)
                             assert sample.locator('html').get_attribute('data-theme')==scheme
-                            assert sample.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(engine,width,scheme,path,'overflow')
+                            # Keep the fresh-load overflow gate; capture the actual
+                            # overflowing elements rather than masking a transient failure.
+                            if not sample.evaluate('document.documentElement.scrollWidth<=innerWidth+1'):
+                                geometry = sample.evaluate("""() => ({
+                                  viewport: innerWidth,
+                                  clientWidth: document.documentElement.clientWidth,
+                                  scrollWidth: document.documentElement.scrollWidth,
+                                  overflowing: [...document.querySelectorAll('body *')]
+                                    .filter(el => el.getClientRects().length && el.getBoundingClientRect().right > innerWidth + 1)
+                                    .slice(0, 30).map(el => {
+                                      const rect = el.getBoundingClientRect();
+                                      const style = getComputedStyle(el);
+                                      return {tag: el.tagName, id: el.id, className: el.getAttribute('class'),
+                                        left: rect.left, right: rect.right, width: rect.width,
+                                        whiteSpace: style.whiteSpace, overflowX: style.overflowX};
+                                    })
+                                })""")
+                                name = path.strip('/').replace('/', '-') or 'home'
+                                (OUT / f'{engine}-overflow-{name}-{width}-{scheme}.json').write_text(json.dumps(geometry, indent=2))
+                                sample.screenshot(path=str(OUT / f'{engine}-overflow-{name}-{width}-{scheme}.png'))
+                                raise AssertionError((engine, width, scheme, path, 'overflow', geometry))
                             assert sample.locator('.site-header a').count()==13
                             assert sample.locator('.lab-footer').is_visible()
                             for nav in ('.site-primary-nav','.site-secondary-nav'):
