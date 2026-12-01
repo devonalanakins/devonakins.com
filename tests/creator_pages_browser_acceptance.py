@@ -33,7 +33,7 @@ try:
                     ))
                     errors=[]
                     page.on("pageerror",lambda error:errors.append(str(error)))
-                    for path in ("/watch/","/podcast/","/courses/","/courses/man-of-the-house/start/","/setup/","/live/","/about/"):
+                    for path in ("/watch/","/podcast/","/courses/","/courses/man-of-the-house/start/","/setup/","/live/","/about/","/resume/"):
                         response=page.goto(BASE+path,wait_until="networkidle")
                         assert response and response.status==200,(engine,width,path,"unavailable")
                         assert page.locator("main#pc-main").is_visible()
@@ -100,6 +100,26 @@ try:
                             assert page.locator('a[href="/about/"][aria-current="page"]').count()==1
                             assert page.locator("audio,video,iframe,form").count()==0
                             assert "clinical judgments remain with licensed professionals" in page.locator("main").inner_text()
+                            assert page.locator('.pc-about-actions a[href="/resume/"]').count()==1
+                        elif path=="/resume/":
+                            assert page.locator("h1").inner_text()=="Devon Alan Akins"
+                            assert page.locator(".pc-resume-portrait").evaluate("(image) => image.complete && image.naturalWidth === 480")
+                            assert page.locator('.pc-resume a[href="mailto:hello@devonakins.com"]').count()==1
+                            assert page.locator('.pc-resume a[href^="tel:"]').count()==0
+                            if width==390:
+                                download=page.get_by_role("link",name="Download résumé (PDF)")
+                                download.focus()
+                                assert page.evaluate("document.activeElement.hasAttribute('download')")
+                                with page.expect_download() as started:
+                                    page.keyboard.press("Enter")
+                                pdf=started.value
+                                assert pdf.suggested_filename=="Devon_Akins_Resume.pdf"
+                                assert pdf.path().read_bytes().startswith(b"%PDF-")
+                                page.emulate_media(media="print")
+                                assert not page.locator(".site-header").is_visible()
+                                assert not download.is_visible()
+                                assert page.locator("#resume-education").is_visible()
+                                page.emulate_media(media="screen")
                         elif path=="/live/":
                             assert page.locator("[data-mobile-live]").count()==1
                             assert page.locator("[data-live-status]").count()==1
@@ -159,6 +179,7 @@ try:
                         assert page.locator("h1").inner_text().strip()=="Watch."
                         assert page.locator('link[rel="canonical"]').get_attribute("href")=="https://devonakins.com/watch/"
                         page.goto(BASE+"/work/", wait_until="networkidle")
+                        assert page.locator('.lab-work-hub a[href="/resume/"]').is_visible()
                         assert page.locator('.site-primary-nav a[href="/work/"][aria-current="page"]').count()==1
                         page.goto(BASE+"/fieldnotes/", wait_until="networkidle")
                         assert page.locator('.site-primary-nav a[href="/fieldnotes/"][aria-current="page"]').count()==1

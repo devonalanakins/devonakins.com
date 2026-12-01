@@ -1,11 +1,12 @@
 import {CREATOR_ROUTES,creatorPaths} from "../src/professional/creator-pages.mjs";
 import {watchPublication} from "../src/professional/watch-publication.mjs";
+import {RESUME_ROUTE, RESUME_PDF} from "../src/professional/resume-page.mjs";
 import {FIELDNOTES} from "../src/professional/fieldnotes.mjs";
 /** Read-only post-release acceptance; never changes a provider, token or owner preference. */
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {LABORATORY_ROUTES,LABORATORY_REDIRECTS} from '../src/professional/laboratory-routes.mjs';
-import {approvedPublicProjects} from '../src/publication-manifest.mjs';
+import {approvedLaboratoryProjects} from '../src/publication-manifest.mjs';
 import {verifyPublicChristmas} from "./verify-public-christmas.mjs";
 import {validPublicListening} from './validate-public-listening.mjs';
 const origin=(process.env.VERIFY_ORIGIN||'https://devonakins.com').replace(/\/+$/,'');
@@ -19,7 +20,7 @@ for(let i=0;i<10;i++){
  if(i<9)await new Promise(resolve=>setTimeout(resolve,4000));
 }
 assert.ok(serving,'Expected cinematic commit is not serving');
-const paths=[...Object.values(LABORATORY_ROUTES),'/listening/',...Object.keys(FIELDNOTES),...approvedPublicProjects.map(p=>'/work/'+p.slug+'/')];
+const paths=[...Object.values(LABORATORY_ROUTES),'/listening/',...Object.keys(FIELDNOTES),...approvedLaboratoryProjects.map(p=>'/work/'+p.slug+'/')];
 for(const path of paths){
  const r=await get(path);assert.equal(r.status,200,path);const html=await r.text();
  assert.match(html,/lab-body/);assert.match(html,new RegExp('rel="canonical" href="https://devonakins.com'+path+'"'));
@@ -45,6 +46,18 @@ for (const path of creatorPaths) {
  }else assert.doesNotMatch(html,/<iframe\b/,path);
  if (path === CREATOR_ROUTES.podcast) assert.match(html, /<title>Devon Alan Akins — Podcast<\/title>/);
 }
+const resume = await (await get(RESUME_ROUTE)).text();
+assert.ok(resume.includes('href="' + RESUME_PDF + '" download='));
+assert.doesNotMatch(resume,/href="tel:|devon@anevum\.com|cover.letter/i);
+const expectedPdf = await readFile("dist" + RESUME_PDF);
+const pdf = await get(RESUME_PDF);
+assert.equal(pdf.status, 200);
+assert.equal(pdf.headers.get("content-type"), "application/pdf");
+assert.deepEqual(Buffer.from(await pdf.arrayBuffer()), expectedPdf);
+const pdfHead = await get(RESUME_PDF,{method:"HEAD"});
+assert.equal(pdfHead.status, 200);
+assert.equal(pdfHead.headers.get("content-type"), "application/pdf");
+assert.equal(await pdfHead.text(), "");
 const liveStatus=await get('/api/creator/live');
 assert.equal(liveStatus.status,200);
 assert.equal(liveStatus.headers.get('cache-control'),'no-store');

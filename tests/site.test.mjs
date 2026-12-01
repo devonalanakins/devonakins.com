@@ -428,7 +428,7 @@ test("current engineering showcase distinguishes Merit, Rhen language and RHEN m
   const language = await (await get("/work/rhen-language/")).text();
   assert.match(language, /Rhen/);
   assert.match(language, /Local prototype/);
-  assert.match(language, /not a released compiler/);
+  assert.match(language, /These remain research drafts/);
   assert.match(language, /https:\/\/github\.com\/devonalanakins\/rhen/);
   assert.doesNotMatch(language, /https:\/\/github\.com\/devonalanakins\/isl/);
   const markets = await (await get("/work/rhen/")).text();
@@ -438,7 +438,7 @@ test("current engineering showcase distinguishes Merit, Rhen language and RHEN m
   const vesper = await (await get("/work/vesper/")).text();
   assert.match(vesper, /Vesper/);
   assert.doesNotMatch(vesper, /href="https:\/\/github\.com\/devonalanakins\/vesper(?:["\/?#])/, "Private source cannot be published");
-  assert.match(vesper, /not a live brokerage service/);
+  assert.match(vesper, /Experiment and strategy performance have no public verification record/);
   const source = await (await get("/source/")).text();
   assert.match(source, /Merit — engineering integrity toolkit/);
   assert.match(source, /Rhen — experimental language/);

@@ -110,10 +110,10 @@ test('Nona executive case study is public, nonclinical, and isolated to its appr
 });
 
 test('owner leadership and proven delivery remain first-class without clinical or invented performance claims',()=>{
-  assert.match(page,/I build software\. I tell stories\. I ask questions\./);
+  assert.match(page,/Web Applications · Backend Systems · Reliable Engineering Delivery/);
   const hero=page.match(/<section class="lab-portfolio-hero"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero,'creator-first hero remains a directly readable semantic section');
-  assert.match(hero,/independent software developer, writer and interviewer/);
+  assert.match(hero,/I build web applications and backend systems/);
   assert.doesNotMatch(hero,/Nona Neuropsychology/);
   assert.equal((hero.match(/class="lab-action/g)||[]).length,2,'hero has exactly two visitor actions');
   assert.match(hero,/href="\/work\//);
@@ -121,14 +121,14 @@ test('owner leadership and proven delivery remain first-class without clinical o
   const discovery=page.match(/<nav class="lab-editorial-links" aria-label="Explore Devon’s work and content">([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(discovery,'the homepage has a direct creator discovery map');
   assert.deepEqual([...discovery.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
-    ['/work/','/watch/','/podcast/','/courses/','/fieldnotes/']);
+    ['/work/','/resume/','/watch/','/podcast/','/courses/','/fieldnotes/']);
   assert.match(page,/<strong>Nona Neuropsychology<\/strong><p>I lead nonclinical operations and technology/);
   assert.match(page,/CURRENT PROFESSIONAL FOCUS/);
   assert.match(page,/Clinical decisions remain with licensed professionals\./);
   assert.match(page,/founder of ANEVUM/);
   assert.match(page,/02 \/ PRODUCTION WEB ENGINEERING/);
   assert.match(page,/Live personal website · deployment verified November 2026/);
-  assert.match(page,/github\.com\/devonalanakins\/devonakins\.com\/actions\/runs\/44384435946/);
+  assert.match(page,/\/work\/devonakins\//);
   assert.match(page,/Test Chromium and WebKit/);
   assert.match(page,/Deploy and verify the exact commit/);
   assert.match(page,/\/work\/squelch\//);

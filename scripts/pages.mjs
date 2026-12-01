@@ -10,7 +10,7 @@ import {LABORATORY_ROUTES,LABORATORY_REDIRECTS,laboratoryViewForPath} from "../s
 import {renderResearchFacilityHome} from "../src/professional/research-facility.mjs";
 import {creatorPaths,creatorMediaFiles,renderCreatorPage} from "../src/professional/creator-pages.mjs";
 import { pages } from "../src/content.mjs";
-import { approvedPublicProjects as projects } from "../src/publication-manifest.mjs";
+import { approvedPublicProjects, approvedLaboratoryProjects } from "../src/publication-manifest.mjs";
 import { promotePortraitHome } from "../src/portrait-home.mjs";
 import { renderV5PublicHomepage, renderV5PublicPage, renderV5ProjectPage } from "../src/v5/shell.mjs";
 import { V5_PUBLIC_ROUTES } from "../src/v5/public-routes.mjs";
@@ -42,6 +42,7 @@ const professionalCandidate = process.env.PROFESSIONAL_SITE_CANDIDATE === "1";
 const oneScreenCandidate = process.env.ONE_SCREEN_SITE_CANDIDATE === "1";
 // Review-only scientific identity. No change to the protected default V4.
 const laboratoryCandidate = process.env.LABORATORY_SITE_CANDIDATE === "1";
+const projects = laboratoryCandidate ? approvedLaboratoryProjects : approvedPublicProjects;
 // A real, locally packaged owner photo is required; absent assets render no
 // portrait block and make no broken or third-party image requests.
 const laboratoryPortraitAvailable = laboratoryCandidate && existsSync('public/professional/devon-portrait.avif');

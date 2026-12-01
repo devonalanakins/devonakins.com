@@ -7,7 +7,7 @@
  * queries the private discovery registry, source contents, or owner secrets.
  */
 import { pathToFileURL } from "node:url";
-import { approvedPublicProjects } from "../src/publication-manifest.mjs";
+import { approvedLaboratoryProjects, approvedPublicProjects } from "../src/publication-manifest.mjs";
 
 const BASE = "https://github.com/";
 const OWNER = "devonalanakins";
@@ -76,7 +76,7 @@ export async function verifyPublicGithubLinks({
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
-    const result=await verifyPublicGithubLinks();
+    const result=await verifyPublicGithubLinks({projects: approvedLaboratoryProjects});
     console.log("Verified "+result.checked+" approved GitHub source links are currently public");
   }catch(e){
     console.error("Public repository visibility release gate failed: "+e.message);

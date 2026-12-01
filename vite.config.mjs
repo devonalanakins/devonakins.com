@@ -7,9 +7,12 @@ import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { V5_PUBLIC_ROUTES } from "./src/v5/public-routes.mjs";
 import { publicNotes } from "./src/v5/public-notes.mjs";
-import { pages, projects } from "./src/content.mjs";
+import { pages } from "./src/content.mjs";
+import { approvedPublicProjects, approvedLaboratoryProjects } from "./src/publication-manifest.mjs";
+import { RESUME_PDF, RESUME_PORTRAIT } from "./src/professional/resume-page.mjs";
 import { v5PreviewPlugin } from "./src/v5/preview-plugin.mjs";
 const laboratoryCandidate = process.env.LABORATORY_SITE_CANDIDATE === "1";
+const projects = laboratoryCandidate ? approvedLaboratoryProjects : approvedPublicProjects;
 const paths = [...new Set([
   ...pages.map((p) => p.path),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
@@ -27,7 +30,11 @@ export default defineConfig({
       apply: "build",
       async writeBundle(options) {
         if (!laboratoryCandidate && options.dir) {
-          await rm(resolve(options.dir, "podcast-media"), {recursive: true, force: true});
+          await Promise.all([
+            rm(resolve(options.dir, "podcast-media"), {recursive: true, force: true}),
+            rm(resolve(options.dir, "." + RESUME_PDF), {force: true}),
+            rm(resolve(options.dir, "." + RESUME_PORTRAIT), {force: true}),
+          ]);
         }
       },
     },
