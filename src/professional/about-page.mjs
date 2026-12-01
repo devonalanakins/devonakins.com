@@ -11,7 +11,7 @@ export function renderPersonalAbout() {
     '<h1 id="pc-title">The person behind <em>the work.</em></h1>',
     '<p class="pc-about-lede">I build software, write, ask questions and make things for people who want to understand how their world works.</p>',
     '<p class="pc-about-intro">I’m Devon Alan Akins: an independent software developer, writer, interviewer and lifelong student. I am also a father. The work changes shape, but I keep coming back to the same idea: learn something useful, make it work, and share what it taught you.</p>',
-    '<div class="pc-about-actions"><a class="pc-button pc-button-primary" href="/work/">Explore the work <span aria-hidden="true">→</span></a><a class="pc-button" href="/contact/">Get in touch <span aria-hidden="true">→</span></a></div></header>',
+    '<div class="pc-about-actions"><a class="pc-button pc-button-primary" href="/work/">Explore the work <span aria-hidden="true">→</span></a><a class="pc-button" href="/resume/">Résumé <span aria-hidden="true">→</span></a><a class="pc-button" href="/contact/">Get in touch <span aria-hidden="true">→</span></a></div></header>',
     '<div class="pc-about-grid">',
     '<section aria-labelledby="pc-about-build"><p class="pc-eyebrow">01 / Software</p><h2 id="pc-about-build">Build for people.</h2>',
     '<p>I design and develop independent applications and systems. I care about source control, genuine usability, maintainable architecture, accessibility, security and the difference between a working release and an interesting prototype.</p>',

@@ -4,6 +4,7 @@ import {PODCAST_TITLE, PODCAST_DESCRIPTION, PODCAST_SHARE_IMAGE, podcastPublicat
 import {WATCH_KINDS, watchPublication} from "./watch-publication.mjs";
 import {PRACTICAL_START_ROUTE, renderPracticalStartLesson} from "./first-practical-lesson.mjs";
 import {PERSONAL_ABOUT_ROUTE, renderPersonalAbout} from "./about-page.mjs";
+import {RESUME_ROUTE, renderResume} from "./resume-page.mjs";
 import {renderSiteHeader} from "./site-navigation.mjs";
 
 export const CREATOR_ROUTES = Object.freeze({watch: "/watch/", podcast: "/podcast/", courses: "/courses/", setup: "/setup/", live: "/live/"});
@@ -51,7 +52,7 @@ const statusText = Object.freeze({owned: "Owned · owner-confirmed", selected: "
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[character]));
 const configuredPodcast = podcastPublication();
 const configuredWatch = watchPublication();
-export const creatorPaths = [CREATOR_ROUTES.watch, CREATOR_ROUTES.podcast, CREATOR_ROUTES.courses, CREATOR_ROUTES.setup, CREATOR_ROUTES.live, PRACTICAL_START_ROUTE, PERSONAL_ABOUT_ROUTE, ...configuredPodcast.episodes.map(episode => episode.route), ...configuredWatch.videos.map(video => video.route)];
+export const creatorPaths = [CREATOR_ROUTES.watch, CREATOR_ROUTES.podcast, CREATOR_ROUTES.courses, CREATOR_ROUTES.setup, CREATOR_ROUTES.live, PRACTICAL_START_ROUTE, PERSONAL_ABOUT_ROUTE, RESUME_ROUTE, ...configuredPodcast.episodes.map(episode => episode.route), ...configuredWatch.videos.map(video => video.route)];
 export const creatorMediaFiles = configuredPodcast.mediaFiles;
 const podcastFormats = {interview: "Interview", solo: "Solo", trailer: "Trailer"};
 const podcastDate = new Intl.DateTimeFormat("en-US", {dateStyle: "long", timeZone: "UTC"});
@@ -300,6 +301,9 @@ export function renderCreatorPage(path, publication = configuredPodcast, watch =
   }
   if (path === CREATOR_ROUTES.courses) {
     return shell({path, title: "Courses — " + PODCAST_TITLE, description: "Practical life lessons with Devon Alan Akins, starting with a free Man of the House home walk-through. Future mathematics and scientific computing courses are in development."}, renderCourses());
+  }
+  if (path === RESUME_ROUTE) {
+    return shell({path, title: "Résumé — " + PODCAST_TITLE, description: "Professional experience, education, selected software and creative work by Devon Alan Akins."}, renderResume());
   }
   if (path === PERSONAL_ABOUT_ROUTE) {
     return shell({path, title: "About — " + PODCAST_TITLE,
