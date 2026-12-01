@@ -44,7 +44,7 @@ try:
                     assert page.evaluate("getComputedStyle(document.querySelector('.one-skip')).clipPath === 'none'")
                     page.locator('.site-brand').focus()
                     assert page.evaluate("getComputedStyle(document.querySelector('.one-skip')).clipPath !== 'none'")
-                    assert page.title()=='Devon Alan Akins — Software, Writing & Research'
+                    assert page.title()=='Devon Alan Akins — Full-Stack Software Developer'
                     assert 'Devon' in page.locator('.lab-portfolio-hero h1').inner_text() and 'Alan Akins' in page.locator('.lab-portfolio-hero h1').inner_text()
                     assert page.locator('.lab-focus-card').count()==3
                     # The personal photograph is an optional packaged first-party
@@ -70,7 +70,7 @@ try:
                         assert page.locator('img[src="/professional/devon-portrait.avif"]').count()==0
                     assert page.locator('.lab-focus-card--nona').is_visible()
                     assert page.locator('.lab-hero-field').count()==0
-                    assert 'INDEPENDENT SOFTWARE DEVELOPER' in page.locator('.lab-hero-name').inner_text()
+                    assert page.locator('.lab-hero-name').inner_text() == 'FULL-STACK SOFTWARE DEVELOPER'
                     assert page.locator('.lab-destination').count()==2
                     assert page.locator('.lab-signal-tile').count()==2
                     assert page.locator('[data-one-view]').count()==8
@@ -182,7 +182,7 @@ try:
                             stage.select_option('all')
                         if width in (390,1536): page.screenshot(path=str(OUT/f'{engine}-{key}-{width}.png'),full_page=True)
                         navigate(page,'home')
-                        assert page.title()=='Devon Alan Akins — Software, Writing & Research', (engine,width,'Homepage title must survive tab navigation')
+                        assert page.title()=='Devon Alan Akins — Full-Stack Software Developer', (engine,width,'Homepage title must survive tab navigation')
                     # Real source details independently expand and retain their provenance.
                     for card in page.locator('.lab-signal-tile').all():
                         card.locator('summary').click()
@@ -286,7 +286,27 @@ try:
                             assert response and response.ok,(engine,width,scheme,path)
                             assert sample.locator('main h1:visible').count()==1,(engine,width,scheme,path)
                             assert sample.locator('html').get_attribute('data-theme')==scheme
-                            assert sample.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(engine,width,scheme,path,'overflow')
+                            # Keep the fresh-load overflow gate; capture the actual
+                            # overflowing elements rather than masking a transient failure.
+                            if not sample.evaluate('document.documentElement.scrollWidth<=innerWidth+1'):
+                                geometry = sample.evaluate("""() => ({
+                                  viewport: innerWidth,
+                                  clientWidth: document.documentElement.clientWidth,
+                                  scrollWidth: document.documentElement.scrollWidth,
+                                  overflowing: [...document.querySelectorAll('body *')]
+                                    .filter(el => el.getClientRects().length && el.getBoundingClientRect().right > innerWidth + 1)
+                                    .slice(0, 30).map(el => {
+                                      const rect = el.getBoundingClientRect();
+                                      const style = getComputedStyle(el);
+                                      return {tag: el.tagName, id: el.id, className: el.getAttribute('class'),
+                                        left: rect.left, right: rect.right, width: rect.width,
+                                        whiteSpace: style.whiteSpace, overflowX: style.overflowX};
+                                    })
+                                })""")
+                                name = path.strip('/').replace('/', '-') or 'home'
+                                (OUT / f'{engine}-overflow-{name}-{width}-{scheme}.json').write_text(json.dumps(geometry, indent=2))
+                                sample.screenshot(path=str(OUT / f'{engine}-overflow-{name}-{width}-{scheme}.png'))
+                                raise AssertionError((engine, width, scheme, path, 'overflow', geometry))
                             assert sample.locator('.site-header a').count()==13
                             assert sample.locator('.lab-footer').is_visible()
                             for nav in ('.site-primary-nav','.site-secondary-nav'):

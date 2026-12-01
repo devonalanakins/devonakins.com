@@ -256,6 +256,17 @@ html.lab-html{background:#f3f1e9;scroll-padding-top:80px}
 .lab-body .lab-destination .lab-destination-copy{flex:0 0 auto}
 @media(max-width:760px){.lab-body .lab-portfolio-hero h1{font-size:clamp(58px,17vw,125px)}}
 
+/* Preserve the editorial hero on 320px screens, including fresh WebKit
+   loads with reduced motion and a reserved vertical scrollbar. Do not
+   clip the page or suppress horizontal overflow at the document level. */
+@media(max-width:350px){
+ .lab-body .lab-portfolio-hero,
+ .lab-body .lab-portfolio-hero-content{min-width:0;max-width:100%}
+ .lab-body .lab-portfolio-hero h1{font-size:clamp(48px,16vw,56px);max-width:100%;overflow-wrap:anywhere}
+ .lab-body .lab-portfolio-hero :is(.lab-hero-name,.lab-hero-deck,.lab-portfolio-statement){min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .lab-body .lab-portfolio-actions .lab-action{min-width:0;max-width:100%;white-space:normal}
+}
+
 .lab-body .lab-stage .lab-overview.lab-portfolio-layout:not(:has(.lab-personal)){grid-template-columns:1fr}
 
 /* PUBLIC NONCLINICAL OPERATING BRIEF / case-study-specific, no live counters. */

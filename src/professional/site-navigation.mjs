@@ -23,7 +23,7 @@ export const SITE_CONTEXT_LINKS = Object.freeze([
 export function selectedPrimaryHref(path) {
   if (typeof path !== "string") return null;
   const pathname = path.split(/[?#]/, 1)[0];
-  if (pathname === "/portfolio/") return "/work/";
+  if (pathname === "/portfolio/" || pathname === "/resume/") return "/work/";
   for (const link of SITE_PRIMARY_LINKS) {
     if (pathname === link.href || pathname.startsWith(link.href)) return link.href;
   }

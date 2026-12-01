@@ -21,8 +21,8 @@ test("Mizvo is a distinct portfolio identity with accurate prelaunch status", as
   assert.match(detail, /class="route-title">Mizvo/);
   assert.match(detail, /https:\/\/github\.com\/devonalanakins\/mizvo/);
   assert.match(detail, /No collaborators are represented as employees/);
-  assert.match(detail, /has not been deployed for real clients/);
-  assert.match(detail, /AGPL-3\.0-only/);
+  assert.match(detail, /review candidate is unmerged and undeployed/);
+  assert.match(detail, /AGPL review candidate/);
   assert.match(sitemap, /https:\/\/devonakins\.com\/work\/mizvo\//);
   assert.match(styles, /\.route-project\.route-project-mizvo/);
   assert.match(styles, /prefers-reduced-motion: reduce/);

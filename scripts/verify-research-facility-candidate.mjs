@@ -5,8 +5,9 @@ import site from '../.release/worker.mjs';
 import {LABORATORY_ROUTES,LABORATORY_REDIRECTS} from '../src/professional/laboratory-routes.mjs';
 import {CREATOR_ROUTES,CREATOR_GEAR,creatorPaths} from '../src/professional/creator-pages.mjs';
 import {watchPublication} from '../src/professional/watch-publication.mjs';
+import {RESUME_PDF, RESUME_PORTRAIT} from '../src/professional/resume-page.mjs';
 import {FIELDNOTES} from '../src/professional/fieldnotes.mjs';
-import {approvedPublicProjects} from '../src/publication-manifest.mjs';
+import {approvedLaboratoryProjects} from '../src/publication-manifest.mjs';
 const runtime=process.env.LABORATORY_VERIFY_ORIGIN;
 if(runtime)assert.match(runtime,/^https:\/\/127\.0\.0\.1:\d+$/);
 const get=path=>runtime?localWorkerRequest(runtime,path):site.fetch(new Request('https://devonakins.com'+path));
@@ -43,6 +44,11 @@ for(const path of creatorPaths){
    assert.match(html,/<iframe\b[^>]*title="Watch:/,path);
  }else assert.doesNotMatch(html,/<iframe\b/,path);
 }
+const resumePdf = await get(RESUME_PDF);
+assert.equal(resumePdf.status, 200);
+assert.equal(resumePdf.headers.get("content-type"), "application/pdf");
+assert.deepEqual(Buffer.from(await resumePdf.arrayBuffer()), await readFile("public" + RESUME_PDF));
+assert.match((await get(RESUME_PORTRAIT)).headers.get("content-type") || "", /^image\/webp/);
 // The anonymous Live API is read-only and stays explicitly prelaunch unless
 // the owner separately activates an authorized external input.
 const liveResponse=await get('/api/creator/live');
@@ -108,7 +114,7 @@ assert.equal(new TextDecoder().decode(portraitBytes.slice(4,8)),'ftyp');
 for(const old of ['/professional/cinematic/chamber-wide.webp','/professional/cinematic/chamber-mobile.webp','/professional/cinematic/research.webp','/professional/cinematic/systems.webp','/professional/cinematic/projects.webp','/professional/cinematic/portfolio.webp','/professional/cinematic/fieldnotes.webp']){
  assert.equal((await get(old)).status,404,'Legacy generated image must not be served: '+old);
 }
-for(const p of approvedPublicProjects){
+for(const p of approvedLaboratoryProjects){
  const response=await get('/work/'+p.slug+'/');assert.equal(response.status,200,p.slug);
  const html=await response.text();assert.match(html,/lab-case-study/);assert.ok(html.includes(p.title.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")));
  assert.doesNotMatch(html,/data-public-gpt|\/gpt\//);

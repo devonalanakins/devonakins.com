@@ -30,7 +30,7 @@ test("prelaunch presents the final title and honest format without fictional pub
   assert.doesNotMatch(podcast, /href="https:\/\/(?:www\.)?patreon\.com/);
   assert.doesNotMatch(podcast, /Follow my work on Patreon/);
   assert.match(podcast, /og:image" content="https:\/\/devonakins\.com\/professional\/podcast-share\.jpg"/);
-  assert.deepEqual(creatorPaths, ["/watch/", "/podcast/", "/courses/", "/setup/", "/live/", "/courses/man-of-the-house/start/", "/about/"]);
+  assert.deepEqual(creatorPaths, ["/watch/", "/podcast/", "/courses/", "/setup/", "/live/", "/courses/man-of-the-house/start/", "/about/", "/resume/"]);
 });
 
 test("only approved, dated episodes and configured feeds render, with escaped text and accessible playback", () => {

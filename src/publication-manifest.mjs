@@ -6,7 +6,7 @@
  * A newly added repository or editorial entry is NOT automatically public.
  * These literals contain no private inventory, BGP registry or private records.
  */
-import { projects as editorialProjects } from "./content.mjs";
+import { projects as editorialProjects, laboratoryProjects } from "./content.mjs";
 
 const entry = (category, type, stage, approvedDestination = null, shareActivity = false) =>
   Object.freeze({
@@ -43,6 +43,14 @@ export const PUBLICATION_POLICY = Object.freeze({
     null, true),
 });
 
+const LABORATORY_POLICY = Object.freeze({
+  knowledge: entry("Software", "Owner-controlled knowledge management", "reviewed-prototype",
+    "https://github.com/devonalanakins/knowledge"),
+  devonakins: entry("Software", "Production web engineering", "maintained",
+    "https://github.com/devonalanakins/devonakins.com"),
+  cristybreathe: entry("Software", "Private workspace engineering overview", "reviewed-prototype"),
+});
+
 const SAFE_SLUG = /^[a-z][a-z0-9-]{1,63}$/;
 
 /**
@@ -50,15 +58,15 @@ const SAFE_SLUG = /^[a-z][a-z0-9-]{1,63}$/;
  * their *own* exact permission; a forged/stale private GitHub URL is dropped.
  * This is deterministic and never changes the underlying owner's catalog.
  */
-export function projectPublicPortfolio(candidate = editorialProjects) {
+function projectApprovedPortfolio(candidate, policy) {
   if (!Array.isArray(candidate)) return Object.freeze([]);
   const unique = new Set();
   return Object.freeze(candidate.flatMap(project => {
     if (!project || typeof project !== "object" ||
         typeof project.slug !== "string" ||
         !SAFE_SLUG.test(project.slug) || unique.has(project.slug)) return [];
-    const permission = PUBLICATION_POLICY[project.slug];
-    if (!Object.hasOwn(PUBLICATION_POLICY, project.slug) ||
+    const permission = policy[project.slug];
+    if (!Object.hasOwn(policy, project.slug) ||
         permission?.publishApproved !== true) return [];
     unique.add(project.slug);
     const keepLink = typeof project.url === "string" &&
@@ -72,7 +80,15 @@ export function projectPublicPortfolio(candidate = editorialProjects) {
   }));
 }
 
+export function projectPublicPortfolio(candidate = editorialProjects) {
+  return projectApprovedPortfolio(candidate, PUBLICATION_POLICY);
+}
+
 export const approvedPublicProjects = projectPublicPortfolio();
+export const approvedLaboratoryProjects = Object.freeze([
+  ...approvedPublicProjects,
+  ...projectApprovedPortfolio(laboratoryProjects, LABORATORY_POLICY),
+]);
 export const publicProjectBySlug = slug =>
   typeof slug === "string" && Object.hasOwn(PUBLICATION_POLICY, slug)
     ? approvedPublicProjects.find(p => p.slug === slug) ?? null : null;

@@ -8,7 +8,7 @@ import {LABORATORY_HOME_TITLE, LABORATORY_ROUTES} from './laboratory-routes.mjs'
 import {listeningCollections} from './signal-cards.mjs';
 import {brandIcon} from './brand-icons.mjs';
 import {renderNonaOperatingBrief} from './nona-operating-brief.mjs';
-import {approvedPublicProjects} from '../publication-manifest.mjs';
+import {approvedLaboratoryProjects} from '../publication-manifest.mjs';
 import {renderHomeSocialHub, renderSocialChannels} from './social-presence.mjs';
 import {renderSiteHeader} from './site-navigation.mjs';
 import {floridaPostcard, winterBar, winterHead} from '../seasonal/florida-winter.mjs';
@@ -119,15 +119,15 @@ function portraitIntroduction(){return '<section class="lab-personal" aria-label
  '<aside class="lab-personal-aside" aria-label="Professional and personal focus"><div><span>NOW / PRACTICE</span><p>Nonclinical operations &amp; technology</p></div><div><span>ALWAYS / APPROACH</span><p>Curiosity, experimentation, craft</p></div></aside>'+
  '</div></section>'}
 function projectCatalog(){
-  const categories=[...new Set(approvedPublicProjects.map(project=>project.publication.category))];
+  const categories=[...new Set(approvedLaboratoryProjects.map(project=>project.publication.category))];
   const stages={maintained:'Active / maintained',experimental:'Experimental','reviewed-prototype':'Prototype',research:'Research concept',draft:'Draft',archived:'Archived'};
   return '<div class="lab-project-browser"><label for="lab-project-search">Search public projects</label><input type="search" id="lab-project-search" data-lab-project-search placeholder="Search by name or area">'+
     '<div class="lab-project-filters"><label>Area<select data-lab-project-filter><option value="all">All areas</option>'+
     categories.map(category=>'<option>'+escapeHtml(category)+'</option>').join('')+'</select></label>'+
     '<label>Stage<select data-lab-project-stage><option value="all">All stages</option>'+
     Object.entries(stages).map(([stage,label])=>'<option value="'+stage+'">'+label+'</option>').join('')+'</select></label></div>'+
-    '<p role="status" data-lab-project-count>'+approvedPublicProjects.length+' public projects</p><div class="lab-system-grid">'+
-    approvedPublicProjects.map(project=>'<a class="lab-system-card" data-lab-project data-category="'+escapeHtml(project.publication.category)+
+    '<p role="status" data-lab-project-count>'+approvedLaboratoryProjects.length+' public projects</p><div class="lab-system-grid">'+
+    approvedLaboratoryProjects.map(project=>'<a class="lab-system-card" data-lab-project data-category="'+escapeHtml(project.publication.category)+
       '" data-stage="'+escapeHtml(project.publication.stage)+'" href="/work/'+project.slug+'/"><span>'+escapeHtml(project.publication.category)+' / '+
       escapeHtml(stages[project.publication.stage]??project.publication.stage)+'</span><h3>'+escapeHtml(project.title)+'</h3><p>'+escapeHtml(project.summary)+
       '</p><small>'+escapeHtml(project.status)+' · PUBLIC OVERVIEW →</small></a>').join('')+'</div></div>';
@@ -139,7 +139,7 @@ function renderFieldnote(note){
     '<nav aria-label="Fieldnote references"><ul>'+note.links.map(([url,label])=>'<li><a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul></nav></div></article>';
 }
 export function renderResearchFacilityHome({initialView='home',canonicalPath='/',project=null,listening=false,notFound=false,portraitAvailable=false,christmasArcade=false}={}){
-  if(project&&!approvedPublicProjects.includes(project))throw new Error('Project publication is not approved');
+  if(project&&!approvedLaboratoryProjects.includes(project))throw new Error('Project publication is not approved');
   if(typeof portraitAvailable!=='boolean')throw new TypeError('Portrait publication gate must be a boolean');
   if(!Object.hasOwn(LABORATORY_ROUTES,initialView))throw new Error('Unknown cinematic view');
   const fieldnote=Object.hasOwn(FIELDNOTES,canonicalPath)?FIELDNOTES[canonicalPath]:null;
@@ -147,15 +147,15 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
   const nativePage=Boolean(project||fieldnote||listening||notFound);
   const panels=nativePage?{}:Object.fromEntries(Object.entries(LABORATORY_ROUTES).map(([key,path])=>[path,key]));
   const pageTitle=fieldnote?fieldnote.title+' — Devon Alan Akins':project?project.title+' — Devon Alan Akins':notFound?'Page not found — Devon Alan Akins':listening?'Listening — Devon Alan Akins':initialView==='home'?LABORATORY_HOME_TITLE:sections.find(([key])=>key===initialView)[1]+' — Devon Alan Akins';
-  const introductions={home:'Devon Alan Akins builds software for the web and Apple platforms, writes, studies mathematics and physics, and is developing a long-form podcast. He also leads nonclinical operations and technology at Nona Neuropsychology.',experience:'Interactive mathematical models, scientific questions, assumptions and citations from Devon Alan Akins.',systems:'Documented software architecture, privacy boundaries and independent infrastructure engineering.',work:'Explore approved public software projects, source links, categories and honest implementation status.',portfolio:'Selected software and nonclinical professional operations, including operational and digital-experience work for Nona Neuropsychology.',activity:'Dated public engineering changes, with source provenance and clear project boundaries.',writing:'Mathematical explanations, engineering notes, original writing and books in development.',contact:'Contact Devon Alan Akins about nonclinical operations, independent software development, and research computing. Do not send protected information.'};
+  const introductions={home:'Devon Alan Akins is a full-stack software developer building web applications and backend systems. Explore engineering projects, professional experience, research and writing.',experience:'Interactive mathematical models, scientific questions, assumptions and citations from Devon Alan Akins.',systems:'Documented software architecture, privacy boundaries and independent infrastructure engineering.',work:'Explore approved public software projects, source links, categories and honest implementation status.',portfolio:'Selected software and nonclinical professional operations, including operational and digital-experience work for Nona Neuropsychology.',activity:'Dated public engineering changes, with source provenance and clear project boundaries.',writing:'Mathematical explanations, engineering notes, original writing and books in development.',contact:'Contact Devon Alan Akins about nonclinical operations, independent software development, and research computing. Do not send protected information.'};
   const introduction=fieldnote?fieldnote.summary:project?project.summary:listening?'Owner-approved Spotify playback and selected public playlists, with independent source and privacy controls.':notFound?'This page is unavailable. Explore Devon Alan Akins’s public software and research portfolio.':introductions[initialView];
   const home=view('home',
  '<div class="lab-overview lab-portfolio-layout">'+
  '<section class="lab-portfolio-hero" aria-label="Personal introduction and current professional focus">'+
- '<div class="lab-portfolio-hero-content"><p class="lab-hero-name">INDEPENDENT SOFTWARE DEVELOPER · WRITER</p>'+
+ '<div class="lab-portfolio-hero-content"><p class="lab-hero-name">FULL-STACK SOFTWARE DEVELOPER</p>'+
  '<h1 class="da-name">Devon<br>Alan Akins<span>.</span></h1>'+
- '<p class="lab-hero-deck">I build software. I tell stories. I ask questions.</p>'+
- '<p class="lab-portfolio-statement">I’m an independent software developer, writer and interviewer. This is where I share what I build, lessons from everyday life, and notes on mathematics and physics.</p>'+
+ '<p class="lab-hero-deck">Web Applications · Backend Systems · Reliable Engineering Delivery</p>'+
+ '<p class="lab-portfolio-statement">I build web applications and backend systems, with a focus on access boundaries and testing. I also write, interview people, and explore mathematics and physics.</p>'+
  '<div class="lab-portfolio-actions">'+goto('work','Explore the work',true)+'<a class="lab-action" href="/watch/">Watch the studio <span aria-hidden="true">→</span></a>'+
  (christmasArcade?'<a class="lab-action" href="/christmas/">Christmas ’93 Arcade <span aria-hidden="true">→</span></a>':'')+
  '</div></div></section>'+
@@ -167,7 +167,7 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
  '<a class="lab-focus-card lab-focus-card--nona" href="/work/operations/"><span class="lab-focus-number">03 / NONCLINICAL OPERATIONS</span><strong>Nona Neuropsychology</strong><p>I lead nonclinical operations and technology supporting reliable, professional care.</p><span class="lab-focus-bottom">OPERATIONS &amp; TECHNOLOGY <b aria-hidden="true">→</b></span></a>'+
  '</div></section>'+
  '<section class="lab-portfolio-selected" aria-label="Two primary destinations"><div class="lab-explore-heading"><div><span>KEEP GOING</span><h2>What exists.<br>What comes next.</h2></div><p>The work has a source. The ambition has a direction.</p></div><div class="lab-destinations">'+destinationCards()+'</div></section>'+
- '<nav class="lab-editorial-links" aria-label="Explore Devon’s work and content"><a href="/work/"><strong>Work</strong><span>Software and public engineering evidence</span></a><a href="/watch/"><strong>Watch</strong><span>Original videos and interviews as they are published</span></a><a href="/podcast/"><strong>Podcast</strong><span>Long-form conversations and solo episodes in development</span></a><a href="/courses/"><strong>Learn</strong><span>A free practical lesson, with science and computing lessons planned</span></a><a href="/fieldnotes/"><strong>Writing</strong><span>Essays, technical notes and manuscripts</span></a></nav>'+
+ '<nav class="lab-editorial-links" aria-label="Explore Devon’s work and content"><a href="/work/"><strong>Work</strong><span>Software and public engineering evidence</span></a><a href="/resume/"><strong>Résumé</strong><span>Experience, engineering outcomes and credentials</span></a><a href="/watch/"><strong>Watch</strong><span>Original videos and interviews as they are published</span></a><a href="/podcast/"><strong>Podcast</strong><span>Long-form conversations and solo episodes in development</span></a><a href="/courses/"><strong>Learn</strong><span>A free practical lesson, with science and computing lessons planned</span></a><a href="/fieldnotes/"><strong>Writing</strong><span>Essays, technical notes and manuscripts</span></a></nav>'+
  compactSignals()+'</div>');
   const research=view('experience',
     '<div class="lab-secondary lab-research da-research">'+
@@ -189,13 +189,13 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
     '<p role="status" data-lab-model-caption>Analytic Lissajous model: a = 3, b = 4, phase = π/2. Calculated locally.</p>'+
     '<p>The plot samples x = sin(at) and y = sin(bt + π/2) at 301 points on 0 ≤ t ≤ 2π. Integer frequencies ensure the curve closes. Try a = b = 1, then hold a fixed and change b. <a href="https://mathworld.wolfram.com/LissajousCurve.html" target="_blank" rel="noopener noreferrer">Definition and equations →</a> · <a href="/fieldnotes/">Read the mathematical note →</a></p></div></div></details></section></div>');
   const projects=view('work',
-    '<div class="lab-secondary lab-systems lab-work-hub"><div class="lab-section-intro"><p class="lab-overline">WORK</p><h1>Made for<br><em>real use.</em></h1><p>I lead nonclinical operations and build software, from released systems to focused experiments. Every project has its own scope, constraints and current state.</p></div>'+
+    '<div class="lab-secondary lab-systems lab-work-hub"><div class="lab-section-intro"><p class="lab-overline">WORK</p><h1>Made for<br><em>real use.</em></h1><p>I build web applications and backend systems. These projects show the problems I worked on, the decisions I made, and the checks behind each release or experiment.</p><a class="lab-text-link" href="/resume/">View my software development résumé →</a></div>'+
     '<section class="lab-work-feature" aria-labelledby="lab-work-feature-title"><div class="lab-work-feature-index">CURRENT PROFESSIONAL FOCUS</div><div><h2 id="lab-work-feature-title">Nona<br>Neuropsychology</h2><p>I lead nonclinical operations and technology, with a focus on improving administrative reliability, referral coordination and digital systems. Clinical decisions remain with licensed professionals.</p><a class="lab-text-link" href="/work/operations/">Explore the public operations overview →</a></div><div class="lab-work-feature-aside"><span>EXECUTIVE / NONCLINICAL</span><span>Operations</span><span>Technology</span><span>Digital experience</span></div></section>'+
     '<section class="da-selected" aria-label="Selected engineering evidence"><div class="lab-work-heading"><span>SELECTED ENGINEERING</span><h2>Different problems.<br>The same ownership.</h2></div>'+
-    '<article class="da-feature-project"><div><span>01 / ENGINEERING INTEGRITY</span><h3>Merit</h3><p>Software that challenges the evidence behind a software claim. Contracts, review receipts and a bounded read-only GitHub inspector.</p><small>Source-only toolkit · under development</small><a href="/work/merit/">Project &amp; evidence →</a></div><ol class="da-process" aria-label="Merit assessment structure"><li>Define the contract</li><li>Check the evidence</li><li>Retain human review</li></ol></article>'+
-    '<article class="da-feature-project"><div><span>02 / PRODUCTION WEB ENGINEERING</span><h3>DevonAkins.com</h3><p>This portfolio is an inspectable Cloudflare Worker application with protected public/private data boundaries, pinned browser checks and exact-commit releases.</p><small>Live personal website · deployment verified November 2026</small><a href="https://github.com/devonalanakins/devonakins.com/actions/runs/44384435946" target="_blank" rel="noopener noreferrer">Review the successful release →</a></div><ol class="da-process" aria-label="Website release evidence"><li>Build a working product</li><li>Test Chromium and WebKit</li><li>Deploy and verify the exact commit</li></ol></article>'+
+    '<article class="da-feature-project"><div><span>01 / ENGINEERING INTEGRITY</span><h3>Merit</h3><p>Addresses unsupported engineering completion claims with contracts, review receipts, risk-tier checks and a bounded read-only GitHub inspector. Negative-case tests challenge false completion claims; release decisions stay with people.</p><small>Source-only toolkit · under development</small><a href="/work/merit/">Project &amp; evidence →</a></div><ol class="da-process" aria-label="Merit assessment structure"><li>Define the contract</li><li>Check the evidence</li><li>Retain human review</li></ol></article>'+
+    '<article class="da-feature-project"><div><span>02 / PRODUCTION WEB ENGINEERING</span><h3>DevonAkins.com</h3><p>Built a responsive Cloudflare Worker application with protected public/private data boundaries, motion controls, pinned browser checks and exact-commit releases. Visitors can choose their display settings while public data remains scoped.</p><small>Live personal website · deployment verified November 2026</small><a href="/work/devonakins/">Website and release evidence →</a></div><ol class="da-process" aria-label="Website release evidence"><li>Build a working product</li><li>Test Chromium and WebKit</li><li>Deploy and verify the exact commit</li></ol></article>'+
     '<article class="da-feature-project" id="apple-development"><div><span>03 / APPLE DEVELOPMENT</span><h3>Native interfaces</h3><p>I build for Apple platforms with an interest in useful, privacy-conscious interfaces. The archived IREN iOS client explores SwiftUI, widgets and Live Activities.</p><small>Historical source · archived client, not a current release</small><a href="https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios" target="_blank" rel="noopener noreferrer">Inspect the archived source →</a></div><ol class="da-process" aria-label="Apple development approach"><li>Design for the device</li><li>Protect personal data</li><li>Verify before release</li></ol></article></section>'+
-    '<section class="lab-work-collection" aria-label="All public project overviews"><div class="lab-work-heading"><span>THE FULL INDEX</span><h2>Work in its own context.</h2><p>Software, professional operations, research prototypes and writing, each with recorded scope and status.</p></div>'+projectCatalog()+'</section>'+
+    '<section class="lab-work-collection" aria-label="All public project overviews"><div class="lab-work-heading"><span>THE FULL INDEX</span><h2>Work in its own context.</h2><p>Software, professional operations, research prototypes and writing, each with recorded scope and status. <a class="lab-text-link" href="/resume/#resume-work">See selected engineering outcomes →</a></p></div>'+projectCatalog()+'</section>'+
     '<section class="lab-work-method" aria-label="Working approach"><div><span>HOW I WORK</span><h2>Stay close<br>to the problem.</h2></div><ol><li><b>01</b><strong>Understand</strong><span>The person, the problem and the constraints.</span></li><li><b>02</b><strong>Build</strong><span>A useful, inspectable implementation.</span></li><li><b>03</b><strong>Challenge</strong><span>Test the behavior and its failure cases.</span></li><li><b>04</b><strong>Finish</strong><span>Verify the release and keep a way back.</span></li></ol></section></div>');
   const systems=view('systems',
     '<div class="lab-secondary lab-systems"><div class="lab-section-intro"><p class="lab-overline">SYSTEMS / ENGINEERING PRACTICE</p>'+
@@ -246,7 +246,7 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
   const contact=view('contact',
     '<div class="lab-secondary lab-contact"><div class="lab-section-intro">'+
       '<p class="lab-overline">CONTACT / DEVON ALAN AKINS</p><h1>Get in <em>touch.</em></h1>'+
-      '<p>For software and research collaborations, writing, podcast conversations, and business operations.</p>'+
+      '<p>For full-stack development opportunities, research collaborations, writing and podcast conversations.</p>'+
       '<a class="lab-contact-email" href="mailto:hello@devonakins.com">hello@devonakins.com <span aria-hidden="true">↗︎</span></a>'+
       '<p class="lab-secondary-note">For appointments, referrals or clinical questions, contact Nona Neuropsychology through its practice channels. Please keep medical and other confidential information out of this inbox.</p></div>'+
       '<div class="lab-contact-social">'+renderHomeSocialHub()+
@@ -298,10 +298,13 @@ function renderLaboratoryCaseStudy(project){
   const text=value=>escapeHtml(value||'');
   const destination=p.url?'<a class="lab-action" href="'+text(p.url)+'" target="_blank" rel="noopener noreferrer">'+text(p.urlLabel||'Visit public project')+' →</a>':'';
   const nonaBrief=p.slug==='operations'?renderNonaOperatingBrief():'';
+  const evidence = p.publication.sourceLinkApproved && p.url && /^\/(?:tree\/main\/tests|pull\/\d+|actions\/runs\/\d+)$/.test(p.evidencePath ?? '')
+    ? '<a class="lab-text-link" href="'+text(p.url+p.evidencePath)+'">'+text(p.evidenceLabel)+' →</a>'
+    : '';
   return '<article class="lab-secondary lab-case-study"><div class="lab-section-intro"><p class="lab-overline">PORTFOLIO / '+text(p.publication.category)+'</p><h1>'+text(p.title)+'</h1><p>'+text(p.summary)+'</p><div class="lab-portfolio-actions"><a class="lab-action lab-action-primary" href="/projects/">All public projects →</a>'+destination+'</div></div><div class="lab-case-sections">'+
     '<section class="lab-study"><span>CONTEXT / PUBLIC SCOPE</span><h2>Purpose & context</h2><p>'+text(p.description)+'</p></section>'+
-    '<section class="lab-study"><span>STATUS / '+text(p.publication.stage)+'</span><h2>What exists</h2><p>'+text(p.detail)+'</p><dl><dt>Role</dt><dd>'+text(p.role)+'</dd><dt>Current stage</dt><dd>'+text(p.status)+'</dd></dl></section>'+
-    '<section class="lab-study"><span>BOUNDARIES / EVIDENCE</span><h2>What is not claimed</h2><p>'+text(p.boundary)+'</p></section>'+
+    '<section class="lab-study"><span>STATUS / '+text(p.publication.stage)+'</span><h2>Implementation &amp; verification</h2><p>'+text(p.detail)+'</p>'+evidence+'<dl><dt>Role</dt><dd>'+text(p.role)+'</dd><dt>Current stage</dt><dd>'+text(p.status)+'</dd></dl></section>'+
+    '<section class="lab-study"><span>BOUNDARIES / EVIDENCE</span><h2>Scope &amp; publication</h2><p>'+text(p.boundary)+'</p></section>'+
     '<section class="lab-study"><span>NEXT / NOT A RELEASE CLAIM</span><h2>Next step</h2><p>'+text(p.next)+'</p></section></div>'+nonaBrief+'</article>';
 }
 function renderLaboratoryListening(){

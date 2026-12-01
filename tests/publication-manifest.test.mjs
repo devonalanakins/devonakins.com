@@ -4,6 +4,7 @@ import { projects as editorialProjects } from "../src/content.mjs";
 import {
   PUBLICATION_POLICY,
   approvedPublicProjects,
+  approvedLaboratoryProjects,
   projectPublicPortfolio,
   publicProjectBySlug,
 } from "../src/publication-manifest.mjs";
@@ -19,6 +20,11 @@ test("current eleven reviewed editorial identities remain public without acciden
     p.publication.publishApproved === true));
   assert.equal(Object.keys(PUBLICATION_POLICY).length, 11);
   assert.equal(publicProjectBySlug("vesper")?.publication.stage, "research");
+  assert.deepEqual(approvedLaboratoryProjects.slice(11).map(p => p.slug), ["knowledge", "devonakins", "cristybreathe"]);
+  const privateWorkspace=approvedLaboratoryProjects.find(p => p.slug === "cristybreathe");
+  assert.equal(privateWorkspace.publication.sourceLinkApproved, false);
+  assert.equal(privateWorkspace.publication.activitySharingApproved, false);
+  assert.equal(privateWorkspace.url, undefined);
   assert.equal(publicProjectBySlug("brandicade"), null);
   assert.equal(publicProjectBySlug("nonpublic-experiment"), null);
   assert.equal(projectPublicPortfolio(null).length, 0);

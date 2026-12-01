@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {createHandler} from '../src/worker.mjs';
 import {renderResearchFacilityHome} from '../src/professional/research-facility.mjs';
 import {renderCreatorPage} from '../src/professional/creator-pages.mjs';
-import {approvedPublicProjects} from '../src/publication-manifest.mjs';
+import {approvedLaboratoryProjects} from '../src/publication-manifest.mjs';
 import {LABORATORY_ROUTES,LABORATORY_REDIRECTS} from '../src/professional/laboratory-routes.mjs';
 import {validatePublicAnalytics} from '../scripts/validate-public-analytics.mjs';
 const asset=(body,type='text/html')=>({type,etag:'"test"',gzip:gzipSync(body).toString('base64')});
@@ -71,5 +71,5 @@ test('all public routes render their selected section and projects require expli
   assert.doesNotMatch(html,/href="\/gpt\/"|data-public-gpt/);
  }
  assert.throws(()=>renderResearchFacilityHome({project:{title:'UNAPPROVED'}}),/not approved/);
- for(const project of approvedPublicProjects){const html=renderResearchFacilityHome({initialView:'portfolio',project,canonicalPath:'/work/'+project.slug+'/'});assert.match(html,/lab-case-study/);assert.match(html,/What is not claimed/);assert.doesNotMatch(html,/href="\/gpt\/"/);}
+ for(const project of approvedLaboratoryProjects){const html=renderResearchFacilityHome({initialView:'portfolio',project,canonicalPath:'/work/'+project.slug+'/'});assert.match(html,/lab-case-study/);assert.match(html,/Scope &amp; publication/);assert.doesNotMatch(html,/href="\/gpt\/"/);}
 });
