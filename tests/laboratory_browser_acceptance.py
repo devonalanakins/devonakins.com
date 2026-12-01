@@ -70,7 +70,7 @@ try:
                         assert page.locator('img[src="/professional/devon-portrait.avif"]').count()==0
                     assert page.locator('.lab-focus-card--nona').is_visible()
                     assert page.locator('.lab-hero-field').count()==0
-                    assert 'INDEPENDENT SOFTWARE DEVELOPER' in page.locator('.lab-hero-name').inner_text()
+                    assert page.locator('.lab-hero-name').inner_text() == 'FULL-STACK SOFTWARE DEVELOPER'
                     assert page.locator('.lab-destination').count()==2
                     assert page.locator('.lab-signal-tile').count()==2
                     assert page.locator('[data-one-view]').count()==8
