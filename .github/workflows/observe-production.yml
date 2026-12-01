@@ -19,7 +19,7 @@ permissions:
 jobs:
   observer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,8 +32,112 @@ jobs:
         run: |
           node --check scripts/probe-production.mjs
           node --test tests/probe-production.test.mjs
-      - name: Observe live Worker release and public routes without mutating production
+      - name: Identify active release and require trusted main ancestry
+        id: release
         env:
           EXPECTED_RELEASE_COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { appendFileSync } from 'node:fs';
+          const r = await fetch('https://devonakins.com/_health', {
+            redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000)
+          });
+          assert.equal(r.status, 200, 'Health status');
+          const health = await r.json();
+          assert.equal(health.site, 'devonakins.com');
+          assert.match(health.commit, /^[a-f0-9]{40}$/);
+          const expected = process.env.EXPECTED_RELEASE_COMMIT;
+          if (expected) assert.equal(health.commit, expected, 'Active release differs from requested commit');
+          const variant = health.variant === 'laboratory' ? 'laboratory' : 'legacy';
+          appendFileSync(process.env.GITHUB_OUTPUT, 'commit=' + health.commit + '\nvariant=' + variant + '\n');
+          console.log('Observed exact release ' + health.commit + ' (' + variant + ')');
+          NODE
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+      - name: Require release commit to be an ancestor of trusted main
+        env:
+          OBSERVED_COMMIT: ${{ steps.release.outputs.commit }}
+        run: |
+          [[ "$OBSERVED_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$OBSERVED_COMMIT" refs/remotes/origin/main
+      - name: Observe legacy release using existing probe
+        if: steps.release.outputs.variant == 'legacy'
+        env:
+          EXPECTED_RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
           CHECK_SOURCE_ANCESTRY: '1'
         run: node scripts/probe-production.mjs
+      - name: Diagnose Laboratory public routes without logging response bodies
+        if: steps.release.outputs.variant == 'laboratory'
+        env:
+          EXPECTED_RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { approvedLaboratoryProjects } from './src/publication-manifest.mjs';
+          import { creatorPaths } from './src/professional/creator-pages.mjs';
+          const origin = 'https://devonakins.com';
+          const paths = [...new Set(['/', '/work/', '/resume/', '/christmas/', '/christmas/book/',
+            '/professional/devon-akins-resume.pdf', ...creatorPaths,
+            ...approvedLaboratoryProjects.map(p => '/work/' + p.slug + '/')])];
+          async function probe(path, method) {
+            try {
+              const response = await fetch(origin + path, {
+                method, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000)
+              });
+              const result = { path, method, status: response.status,
+                mime: response.headers.get('content-type'), cache: response.headers.get('cf-cache-status'),
+                ray: response.headers.get('cf-ray'), etag: response.headers.get('etag') };
+              if (method === 'GET' && response.headers.get('content-type')?.includes('text/html')) {
+                const html = await response.text();
+                result.canonical = html.includes('href="' + origin + path + '"');
+                result.caseStudy = html.includes('lab-case-study');
+              } else await response.body?.cancel();
+              console.log(JSON.stringify(result));
+            } catch {
+              console.log(JSON.stringify({path, method, error: 'HTTP probe unavailable'}));
+            }
+          }
+          for (let i=0;i<paths.length;i+=4) {
+            await Promise.all(paths.slice(i,i+4).map(path=>probe(path,'GET')));
+          }
+          await probe('/work/cristybreathe/', 'HEAD');
+          await probe('/professional/devon-akins-resume.pdf', 'HEAD');
+          const h = await (await fetch(origin + '/_health', {cache:'no-store',signal:AbortSignal.timeout(15000)})).json();
+          assert.equal(h.commit, process.env.EXPECTED_RELEASE_COMMIT, 'Production changed during observation');
+          NODE
+      - name: Rebuild and verify the exact serving Laboratory revision (read-only)
+        if: steps.release.outputs.variant == 'laboratory'
+        env:
+          EXPECTED_COMMIT: ${{ steps.release.outputs.commit }}
+          LABORATORY_SITE_CANDIDATE: '1'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/live-release" "$EXPECTED_COMMIT"
+          cd "$RUNNER_TEMP/live-release"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          npm ci
+          npm run build
+          node scripts/verify-live-laboratory.mjs
+      - uses: actions/setup-python@v5
+        if: steps.release.outputs.variant == 'laboratory'
+        with:
+          python-version: '3.13'
+      - name: Verify actual live Laboratory rendering without deploying
+        if: steps.release.outputs.variant == 'laboratory'
+        env:
+          LABORATORY_TEST_ORIGIN: https://devonakins.com
+          CREATOR_TEST_ORIGIN: https://devonakins.com
+        run: |
+          cd "$RUNNER_TEMP/live-release"
+          python3 -m pip install --disable-pip-version-check playwright==1.57.0
+          timeout -k 60s 35m python3 -m playwright install --with-deps chromium webkit
+          python3 tests/laboratory_browser_acceptance.py
+          python3 tests/cinematic_navigation_acceptance.py
+          python3 tests/creator_pages_browser_acceptance.py
+      - name: Preserve live read-only browser evidence
+        if: always() && steps.release.outputs.variant == 'laboratory'
+        uses: actions/upload-artifact@v4
+        with:
+          name: laboratory-production-observation
+          path: ${{ runner.temp }}/live-release/browser-qa/
+          retention-days: 7
+          if-no-files-found: ignore
