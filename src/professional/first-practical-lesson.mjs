@@ -9,11 +9,11 @@ export function renderPracticalStartLesson() {
   return [
     '<article class="pc-wrap pc-lesson" aria-labelledby="pc-title">',
     '<header class="pc-lesson-hero">',
-    '<p class="pc-eyebrow"><a href="/courses/">Learn</a> / Man of the House / Free introduction</p>',
+    '<p class="pc-eyebrow"><a href="/courses/">Learn</a> / Before I Change the World / Free introduction</p>',
     '<p class="pc-lesson-status">Free written lesson · No account required</p>',
     '<h1 id="pc-title">Start with a <em>walk-through.</em></h1>',
     '<p class="pc-lesson-deck">Care for a home begins with noticing what needs attention, choosing what is safe to handle, and following through.</p>',
-    '<p class="pc-lesson-note">Man of the House is a working course title about practical responsibility, not a claim that household competence belongs to one gender. Everyone who shares a home can practice it.</p>',
+    '<p class="pc-lesson-note"><strong>Learning to show up at home</strong> starts with the responsibilities and people already in front of you. Everyone who shares a home can practice it.</p>',
     '<dl class="pc-lesson-facts"><div><dt>Practice</dt><dd>15 minutes</dd></div><div><dt>Tools</dt><dd>Paper or phone notes; optional flashlight</dd></div><div><dt>Outcome</dt><dd>One safe improvement and a three-item action list</dd></div></dl>',
     '</header>',
     '<div class="pc-lesson-layout">',
