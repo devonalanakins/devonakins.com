@@ -194,13 +194,15 @@ test("courses hub is honest about prelaunch status and does not solicit payment"
   assert.match(courses, /<title>Courses — Devon Alan Akins<\/title>/);
   assert.match(courses, /rel="canonical" href="https:\/\/devonakins\.com\/courses\/"/);
   assert.match(courses, /Mathematical physics, from first principles/);
-  assert.match(courses, /Man of the House/);
+  assert.match(courses, /Before I Change the World/);
+  assert.match(courses, /Learning to show up at home/);
+  assert.doesNotMatch(courses, /Man of the House/);
   assert.match(courses, /No courses are available for enrollment or purchase yet/);
   assert.match(courses, /AI-assisted code/);
   assert.match(courses, /Patreon is the intended home/);
   assert.match(courses, /Flagship course \/ in development/);
   assert.match(courses, /Future learning track \/ planned/);
-  assert.ok(courses.indexOf('Man of the House.') < courses.indexOf('Mathematical physics, from first principles.'), 'actual flagship appears before future physics track');
+  assert.ok(courses.indexOf('Before I Change the World') < courses.indexOf('Mathematical physics, from first principles.'), 'actual flagship appears before future physics track');
   assert.match(courses, /href="\/courses\/man-of-the-house\/start\/"/);
   assert.match(courses, /No account or payment is needed to read it/);
   assert.match(courses, /01 \/ Notice/);
