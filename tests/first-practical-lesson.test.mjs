@@ -11,7 +11,7 @@ test("the free first lesson has a discoverable canonical page and semantic readi
   assert.ok(creatorPaths.includes(PRACTICAL_START_ROUTE));
   assert.equal(PRACTICAL_START_ROUTE, "/courses/man-of-the-house/start/");
   assert.match(lesson, /<html lang="en" class="lab-html"/);
-  assert.match(lesson, /<title>Start with a walk-through — Man of the House — Devon Alan Akins<\/title>/);
+  assert.match(lesson, /<title>Start with a walk-through — Before I Change the World — Devon Alan Akins<\/title>/);
   assert.match(lesson, /<link rel="canonical" href="https:\/\/devonakins\.com\/courses\/man-of-the-house\/start\/"/);
   assert.match(lesson, /<main id="pc-main" tabindex="-1">/);
   assert.match(lesson, /href="\/courses\/" aria-current="page">Learn<\/a>/);
@@ -39,7 +39,9 @@ test("the complete written sample teaches safe action and leaves enrollment clos
     "This is a practice, not an inspection certification",
     "There is no account tracking or saved course progress here"
   ]) assert.ok(lesson.includes(phrase), phrase);
-  assert.match(lesson, /not a claim that household competence belongs to one gender/);
+  assert.match(lesson, /Learning to show up at home/);
+  assert.match(lesson, /Everyone who shares a home can practice it/);
+  assert.doesNotMatch(lesson, /Man of the House/);
   assert.match(lesson, /still in development/);
   assert.match(courseHub, /No courses are available for enrollment or purchase yet/);
   assert.doesNotMatch(lesson, /<iframe|<video|<audio|<form|credit.card|Buy now|Enroll now|access_token|password|patient record|Nona Workspace/i);
