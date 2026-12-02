@@ -74,16 +74,20 @@ try:
                         elif path=="/courses/":
                             assert page.locator("h1").inner_text().strip()=="Courses."
                             assert page.locator(".pc-course-steps article").count()==3
-                            assert page.locator(".pc-course-feature h2").inner_text().strip()=="Man of the House."
+                            assert page.locator(".pc-course-feature h2").inner_text().strip()=="Before I Change the World"
+                            assert "Learning to show up at home" in page.locator(".pc-course-feature").inner_text()
+                            assert "Man of the House" not in page.locator("main").inner_text()
                             assert page.locator('.pc-course-feature a[href="/courses/man-of-the-house/start/"]').count()==1
                             assert "No account or payment is needed" in page.locator(".pc-course-feature").inner_text()
-                            assert page.locator("main").inner_text().index("Man of the House.") < page.locator("main").inner_text().index("Mathematical physics")
+                            assert page.locator("main").inner_text().index("Before I Change the World") < page.locator("main").inner_text().index("Mathematical physics")
                             assert page.locator('a[href="/podcast/"]').count()>=2
                             assert "No courses are available for enrollment" in page.locator("main").inner_text()
                             assert page.locator("audio,video,iframe,form").count()==0
                         elif path=="/courses/man-of-the-house/start/":
                             assert page.locator(".pc-lesson").is_visible()
                             assert "Start with a" in page.locator("h1").inner_text()
+                            assert "Before I Change the World" in page.locator(".pc-lesson-hero").inner_text()
+                            assert "Learning to show up at home" in page.locator(".pc-lesson-hero").inner_text()
                             assert page.locator(".pc-lesson-reading section").count()==7
                             assert page.locator(".pc-lesson-toc a").count()==6
                             assert page.locator('a[href="/courses/"][aria-current="page"]').count()==1
