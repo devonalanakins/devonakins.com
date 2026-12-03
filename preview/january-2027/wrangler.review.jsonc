@@ -1,0 +1,8 @@
+{
+  "name": "devonakins-jan27",
+  "main": "jan27-entry.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.pdf", "**/*.webp"], "fallthrough": false }]
+}
