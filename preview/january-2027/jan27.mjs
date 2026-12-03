@@ -1,0 +1,61 @@
+// Isolated January review. Only static public portfolio content; no production/private bindings.
+import {routes,css as baseCss,renderPage} from './portfolio.mjs';
+
+const tiles=[
+ ['Writing','Books, essays and fieldnotes.','/writing/','book'],
+ ['Development &amp; Accessibility','Open source and useful systems.','/work/','code'],
+ ['Mathematics &amp; Physics','Models, questions and experiments.','/research/','orbit'],
+ ['Podcast &amp; Studio','Conversations and creative work.','/podcast/','mic'],
+ ['Workshop','Tools, projects and making things.','/my-setup/','tools'],
+ ['Games &amp; Motorsport','Play, creativity and engineering.','/studio/','race'],
+ ['Bonsai &amp; Gardening','Life beyond the screen.','/about/','leaf'],
+ ['About','The person behind the work.','/about/','person']
+];
+const marks={
+ book:'<path d="M7 8q11-4 17 2v28q-8-5-17-2zm17 2q8-6 17-2v28q-10-3-17 2M24 10v28"/>',
+ code:'<rect x="5" y="7" width="38" height="30" rx="4"/><path d="m12 17 7 6-7 6m12 0h11"/>',
+ orbit:'<ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(35 24 24)"/><circle cx="24" cy="24" r="4"/>',
+ mic:'<rect x="17" y="5" width="14" height="25" rx="7"/><path d="M10 22v4a14 14 0 0 0 28 0v-4M24 40v5m-9 0h18"/>',
+ tools:'<path d="m8 40 23-23m-4-7 7-6 9 9-6 7-6-3M9 7l32 32M5 12l7-7 9 9-7 7"/>',
+ race:'<path d="M8 8v35M8 10q9-8 16 0t16 0v21q-9 8-16 0t-16 0M16 8v20m16-16v20"/>',
+ leaf:'<path d="M24 39V18M24 30Q4 32 5 12q20-1 19 18m0-5Q23 5 43 6q1 20-19 19M14 39h20l-3 7H17Z"/>',
+ person:'<circle cx="24" cy="15" r="10"/><path d="M6 43v-5a18 18 0 0 1 36 0v5Z"/>'
+};
+const icon=key=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+marks[key]+'</svg>';
+const skyline=Array.from({length:17},(_,i)=>'<path d="M'+(i*46)+' '+(164+(i*29%73))+'h40V300h-40Z" fill="#0b172b"/><path d="M'+(i*46+9)+' '+(176+(i*29%73))+'h4v5h-4Z" fill="#bca675" opacity=".55"/>').join('');
+const scene='<svg class="jan-scene" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="sky"><stop stop-color="#345773"/><stop offset="1" stop-color="#081426"/></radialGradient><linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#eec47b" stop-opacity="0"/><stop offset="1" stop-color="#eec47b" stop-opacity=".42"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky)"/><g fill="#ccd8eb" opacity=".65"><circle cx="52" cy="46" r="1"/><circle cx="137" cy="71" r="1.3"/><circle cx="278" cy="24" r="1.1"/><circle cx="417" cy="55" r="1.6"/><circle cx="729" cy="31" r="1.4"/></g>'+skyline+'<g class="jan-signal"><path d="M345 300L579 30L695 137Z" fill="url(#beam)"/><ellipse cx="637" cy="83" rx="82" ry="47" fill="#edcf91"/><path d="M567 71Q591 52 610 78L625 68 630 54 637 68 644 54 649 68 664 78Q684 52 707 71Q691 79 691 102Q669 88 637 111Q605 88 583 102Q583 80 567 71" fill="#12243a"/></g></svg>';
+const dock=[['Home','/','person'],['Work','/work/','code'],['Podcast','/podcast/','mic'],['Writing','/writing/','book'],['About','/about/','person']];
+function home(portrait){
+ return '<section class="jan-hero"><figure class="jan-art">'+scene+(portrait?'<img src="/portrait.webp" alt="Portrait of Devon Alan Akins" width="300" height="375" fetchpriority="high">':'')+'<figcaption>Original illustrated night scene · design preview</figcaption></figure><div class="jan-intro"><p class="kicker">PERSONAL PLATFORM / JANUARY 2027</p><h1>Devon Alan Akins</h1><p class="jan-role">Developer · Researcher · Author · Creator</p><p class="jan-lede">I build software, investigate questions, write stories and make things. This is a place for the work, the learning and the interests that connect them.</p><div class="actions"><a class="button primary" href="/work/">Explore my work</a><a class="button" href="/podcast/">Listen &amp; watch</a></div></div></section><section class="section" id="explore"><div class="section-heading"><div><p class="kicker">THE PERSONAL PLATFORM</p><h2>Explore my world.</h2></div></div><div class="jan-grid">'+tiles.map(([title,description,href,key])=>'<a class="jan-tile" href="'+href+'"><div class="jan-tile-art jan-'+key+'">'+icon(key)+'</div><h3>'+title+'</h3><p>'+description+'</p><span aria-hidden="true">Explore ↗</span></a>').join('')+'</div></section>';
+}
+export const css=baseCss+`
+:root{--paper:#0a1728;--card:#132941;--ink:#f2f6fc;--muted:#b8c9db;--line:#3a526b;--green:#28496a;--cream:#fff;--accent:#edcf91;--wash:#172d44;--shadow:0 12px 40px #0004;--metal:#edcf91}html[data-theme="light"]{--paper:#eef3f8;--card:#fff;--ink:#152942;--muted:#42566e;--line:#a9bcd0;--accent:#72501b;--wash:#dbe6f1;--green:#244a71}html[data-theme="dark"]{--paper:#0a1728;--card:#132941;--ink:#f2f6fc;--muted:#b8c9db;--line:#3a526b;--accent:#edcf91;--wash:#172d44;--green:#28496a;--cream:#fff}
+body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.masthead,.preview-bar{background:#0d2035;color:#e8f1fc}.masthead .brand,.masthead .nav a,.masthead .theme,.jan-control{color:#eef4fc}.masthead .monogram{color:#edcf91;background:#1a3756;border-color:#7993af}.masthead .nav a[aria-current="page"]{color:#fff;border-color:#edcf91}.jan-control{font:inherit;font-size:.78rem;border:1px solid #7289a3;background:#172d44;border-radius:999px;min-height:44px;padding:8px 14px;cursor:pointer}.jan-hero{padding:24px 0 38px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,50px)}.jan-art{position:relative;isolation:isolate;margin:0;min-width:0;aspect-ratio:1.25;overflow:hidden;border:1px solid #58708a;border-radius:24px;background:#081426;box-shadow:var(--shadow)}.jan-scene{position:absolute;inset:0;width:100%;height:100%}.jan-art img{position:absolute;bottom:0;left:5%;width:43%;height:auto;max-height:92%;object-fit:cover;object-position:top;border:1px solid #8697aa;border-radius:20px 20px 0 0}.jan-art figcaption{position:absolute;bottom:0;right:0;max-width:55%;padding:7px 10px;color:#f0e6d3;background:#081426e8;font-size:.66rem;text-align:right}.jan-intro h1{font-size:clamp(2.65rem,6vw,5rem);font-weight:730;line-height:.98;letter-spacing:-.06em;overflow-wrap:anywhere;margin:12px 0}.jan-role{font-size:.92rem;color:var(--accent);font-weight:650}.jan-lede{font-size:1rem;color:var(--muted);max-width:34rem}.button{border-radius:999px}.section h2,.page-title,.item h2{font-family:inherit;font-weight:650}.jan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.jan-tile{display:flex;flex-direction:column;min-width:0;padding:13px;border-radius:19px;border:1px solid var(--line);background:var(--card);text-decoration:none;transition:transform .18s ease,border-color .18s ease}.jan-tile:hover{transform:translateY(-3px);border-color:var(--accent)}.jan-tile-art{display:grid;place-items:center;height:92px;border-radius:13px;color:#f3d9a4;background:radial-gradient(ellipse at 50% 28%,#436384,#10253e);overflow:hidden}.jan-tile-art svg{width:53px;height:53px}.jan-leaf{background:radial-gradient(ellipse at 50% 28%,#3d685d,#102c32)}.jan-race,.jan-mic{background:radial-gradient(ellipse at 50% 28%,#69545e,#252336)}.jan-tile h3{font-size:1rem;line-height:1.15;letter-spacing:-.02em;margin:12px 0 6px;overflow-wrap:anywhere}.jan-tile p{font-size:.82rem;color:var(--muted);margin:0 0 12px}.jan-tile span{font-size:.75rem;font-weight:650;color:var(--accent);margin-top:auto}.jan-dock{display:none}.jan-signal{transition:opacity .25s ease}html[data-signal="off"] .jan-signal{opacity:0}.jan-dock a:focus-visible,.jan-control:focus-visible{outline:3px solid #edcf91;outline-offset:3px}
+@media(max-width:800px){.jan-hero{grid-template-columns:1fr}.jan-art{aspect-ratio:1.75}.jan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jan-dock{position:fixed;z-index:10;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),480px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;border:1px solid #7792af;border-radius:22px;background:#122940ed;backdrop-filter:blur(18px);box-shadow:0 8px 35px #0006}.jan-dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:48px;color:#e6effc;font-size:.66rem;text-decoration:none;gap:3px}.jan-dock a[aria-current="page"]{color:#edcf91;background:#ffffff14;border-radius:15px}.jan-dock svg{width:22px;height:22px}.bottom{padding-bottom:100px}}
+@media(max-width:380px){.jan-grid{gap:8px}.jan-tile{padding:9px}.jan-tile-art{height:75px}.jan-tile h3{font-size:.9rem}.jan-tile p{font-size:.76rem}.jan-intro h1{font-size:2.55rem}}
+@media(prefers-reduced-motion:reduce){.jan-signal,.jan-tile{transition:none}.jan-tile:hover{transform:none}}
+`;
+export const script=`(()=>{const root=document.documentElement,theme=document.querySelector('[data-theme-toggle]'),signal=document.querySelector('[data-signal-toggle]');function updateTheme(){const dark=root.dataset.theme!=='light';theme.textContent=dark?'Light mode':'Navy mode';theme.setAttribute('aria-pressed',String(dark))}if(theme){theme.hidden=false;updateTheme();theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';updateTheme()})}if(signal){signal.hidden=false;signal.addEventListener('click',()=>{const off=root.dataset.signal!=='off';root.dataset.signal=off?'off':'on';signal.setAttribute('aria-pressed',String(!off));signal.textContent=off?'Signal off':'Signal on'})}})();`;
+export function renderJanuary(path,portrait=false){
+ let markup=renderPage(path,false).replace('<html lang="en">','<html lang="en" data-theme="dark" data-signal="on">')
+ .replace('Private design preview · January 1, 2027','Public design preview · January 1, 2027')
+ .replace('<a href="/cdn-cgi/access/logout">Sign out</a>','<a href="https://devonakins.com">Current website</a>')
+ .replace('Private launch candidate. Public content and media require final editorial review.','Unfinished January design preview. Not the production release.');
+ if(path==='/')markup=markup.replace(/(<main id="main" class="wrap" tabindex="-1">)[\s\S]*?(<\/main>)/,(_all,start,end)=>start+home(portrait)+end).replace('<button type="button" class="theme"','<button type="button" class="jan-control" data-signal-toggle aria-pressed="true" hidden>Signal on</button><button type="button" class="theme"');
+ const nav='<nav class="jan-dock" aria-label="Quick navigation">'+dock.map(([label,href,key])=>'<a href="'+href+'"'+(path===href?' aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></a>').join('')+'</nav>';
+ return markup.replace('</body>',nav+'</body>');
+}
+const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()'};
+export function handleJanuary(request,portrait=null){
+ const url=new URL(request.url);
+ const reply=(body,status=200,type='text/plain; charset=utf-8',extra={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{...headers,'Content-Type':type,...extra}});
+ if(url.hostname!=='jan27.devonakins.com')return reply('Not found.',404);
+ if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed.',405,'text/plain; charset=utf-8',{Allow:'GET, HEAD'});
+ const path=url.pathname;
+ if(path==='/robots.txt')return reply('User-agent: *\nDisallow: /\n');
+ if(path==='/portfolio.css')return reply(css,200,'text/css; charset=utf-8');
+ if(path==='/theme.js')return reply(script,200,'application/javascript; charset=utf-8');
+ if(path==='/portrait.webp'&&portrait)return reply(portrait,200,'image/webp');
+ if(!path.endsWith('/')&&routes.includes(path+'/'))return reply(null,308,'text/plain; charset=utf-8',{Location:path+'/'+url.search});
+ return reply(renderJanuary(path,Boolean(portrait)),routes.includes(path)?200:404,'text/html; charset=utf-8');
+}
