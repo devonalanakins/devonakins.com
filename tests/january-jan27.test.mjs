@@ -142,3 +142,16 @@ test("developer hub distinguishes archived source from program membership", () =
     assert.ok(html.includes('href="' + href + '"'), href);
   assert.match(renderJanuary("/", true), /href="\/developer\/"/);
 });
+
+test("homepage showcases real destinations and a bounded teaching instrument", () => {
+  const html = renderJanuary("/", true);
+  for (const route of ["/work/merit/", "/developer/", "/research/psychopharmacology/", "/podcast/", "/live/", "/watch/"])
+    assert.ok(html.includes('href="' + route + '"'), route);
+  assert.match(html, /Open Lab Live/);
+  assert.match(html, /Show in development · working title/);
+  assert.match(html, /not a live execution/);
+  assert.match(html, /makes no clinical predictions/);
+  assert.equal((html.match(/id="probe-time"/g) || []).length, 1);
+  assert.equal((renderJanuary("/", false).match(/id="probe-time"/g) || []).length, 1);
+  assert.match(css, /\.showcase-grid/);
+});

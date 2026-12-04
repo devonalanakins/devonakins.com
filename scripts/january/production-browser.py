@@ -68,6 +68,17 @@ try:
             assert page.locator('a[href="https://developer.apple.com/programs/"]').count()==1
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
+            assert page.get_by_role("heading",name="Open Lab Live.").is_visible()
+            for name,route in [("Podcast","/podcast/"),("Live channel","/live/"),("Watch","/watch/")]:
+                assert page.locator(".showcase-links").get_by_role("link",name=name,exact=True).get_attribute("href")==route
+            preview_slider=page.get_by_role("slider")
+            preview_slider.focus();preview_slider.press("End")
+            assert "6.25%" in preview_slider.get_attribute("aria-valuetext")
+            page.get_by_role("button",name="Reset time").click()
+            assert "50.00%" in preview_slider.get_attribute("aria-valuetext")
+            page.get_by_role("link",name="Explore Merit",exact=False).click()
+            assert page.url.endswith("/work/merit/")
+            page.goto(origin)
             page.get_by_role("link",name="Open the model").click()
             page.get_by_role("link",name="Half-life 2",exact=True).click()
             slider=page.get_by_role("slider");slider.focus();slider.press("End")
@@ -94,6 +105,8 @@ try:
             offline.locator(".mobile-menu summary").click()
             assert offline.locator(".mobile-menu nav").is_visible()
             offline.locator(".mobile-menu summary").click()
+            assert not offline.get_by_role("slider").is_visible()
+            assert offline.get_by_role("heading",name="Open Lab Live.").is_visible()
             offline.get_by_role("link",name="Open the model").click()
             offline.get_by_role("link",name="Half-life 2",exact=True).click()
             assert "25.00%" in offline.locator("main").inner_text()

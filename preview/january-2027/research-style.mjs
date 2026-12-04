@@ -118,4 +118,39 @@ html[data-theme=dark]{color-scheme:dark;--paper:#101e2b;--ink:#f2f0e6;--muted:#b
   .developer-note{margin:2rem 0;background:var(--surface);padding:clamp(1.3rem,3vw,2.4rem);border-radius:1.5rem;border:1px solid var(--line)}.developer-note h2{margin:0 0 .65em}
   @media(max-width:640px){.developer-grid{grid-template-columns:1fr}.developer-hero{padding:1.2rem}.developer-hero h1{font-size:clamp(2.1rem,9vw,3rem)}.developer-card-wide{grid-column:auto}}
 }
+
+@media screen {
+  .showcase{margin:clamp(2rem,5vw,4.5rem) 0}
+  .showcase-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap}
+  .showcase-heading h2{margin:.2em 0 0}.showcase-heading p{margin:0}
+  .showcase-heading>a,.showcase-copy>a,.showcase-links a,.homepage-experiment>div>a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+  .showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .showcase-card{position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(1.3rem,3vw,2rem);padding:clamp(1.3rem,3.5vw,2.8rem);min-width:0;background:var(--surface);border:1px solid var(--line)}
+  .showcase-card h3{font-size:clamp(1.9rem,4.8vw,3.8rem);line-height:1.02;letter-spacing:-.05em;margin:.25em 0}
+  .showcase-copy{position:relative;z-index:1;min-width:0}.showcase-copy p:not(.kicker){max-width:44ch}
+  .merit-showcase{background:#111c30;color:#f2f7ff;display:grid;gap:1.5rem}
+  .merit-showcase .kicker,.merit-showcase .showcase-copy p:not(.kicker){color:#c2d1e6}.merit-showcase a{color:#aad6ff}
+  .merit-diagram{margin:0;background:#1c2c45;border:1px solid #526984;border-radius:1rem;padding:1rem;min-width:0}
+  .diagram-top{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;color:#c9d6e8;font:600 .69rem ui-monospace,monospace;letter-spacing:.06em}
+  .merit-diagram ol{list-style:none;padding:0;display:grid;gap:.5rem;margin:1rem 0}
+  .merit-diagram li{display:flex;align-items:center;gap:.75rem;background:#263b56;padding:.7rem .8rem;border-radius:.6rem;font-size:.92rem}
+  .merit-diagram li span{font:600 .75rem ui-monospace,monospace;color:#c3dfff}
+  .merit-diagram figcaption{color:#c9d6e8;font-size:.75rem;letter-spacing:0}
+  .native-showcase{display:grid;gap:1rem}
+  .native-showcase .showcase-copy p:not(.kicker){color:var(--muted)}
+  .device-study{display:grid;place-items:center;min-height:220px;background:radial-gradient(ellipse at center,#b2d5ec,#dcebf5 64%,#e9edf3);border-radius:1rem;padding:1rem;overflow:hidden}
+  .device-screen{width:min(70%,150px);min-width:100px;aspect-ratio:9/16;background:#10192a;border:5px solid #42516a;border-radius:1.35rem;padding:.7rem;box-shadow:0 12px 32px #18345250;color:#e8f2ff;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+  .device-pill{height:.35rem;width:38%;border-radius:1rem;background:#070d16;display:block}
+  .device-caption{font:600 .52rem system-ui,sans-serif;letter-spacing:.07em;text-align:center}
+  .device-orbit{width:80%;aspect-ratio:1;border:1px solid #6382a8;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#4c9fff44,transparent 65%)}
+  .device-orbit span{width:50%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#a0ddff,#4779c5);box-shadow:0 0 20px #699fff88}
+  .device-lines{display:grid;gap:.28rem;width:80%}.device-lines i{height:.2rem;background:#9cb6d5;border-radius:1rem}.device-lines i:nth-child(2){width:65%}.device-lines i:nth-child(3){width:85%}
+  .openlab-showcase{grid-column:1/-1;background:#172d25;color:#f2f7ef;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:1rem}
+  .openlab-showcase .kicker,.openlab-showcase .showcase-copy p:not(.kicker),.showcase-disclosure{color:#d0e1d6}
+  .showcase-links{display:flex;gap:.5rem 1.1rem;flex-wrap:wrap}.showcase-links a{color:#e1f6dd}
+  .broadcast-wave{width:100%;color:#b4dfa3;display:block}.showcase-disclosure{grid-column:1/-1;font-size:.83rem;margin:0}
+  .homepage-experiment{margin:1rem 0 2rem}.homepage-experiment .plot{min-width:0}
+  .showcase-card a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+  @media(max-width:760px){.showcase-grid{grid-template-columns:1fr}.openlab-showcase{grid-column:auto;grid-template-columns:1fr}.showcase-heading{align-items:start}.device-study{min-height:190px}.showcase-card{padding:1.2rem}.homepage-experiment{grid-template-columns:1fr}}
+}
 `;
