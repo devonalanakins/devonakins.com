@@ -1,61 +1,490 @@
-// Isolated January review. Only static public portfolio content; no production/private bindings.
-import {routes,css as baseCss,renderPage} from './portfolio.mjs';
-
-const tiles=[
- ['Writing','Books, essays and fieldnotes.','/writing/','book'],
- ['Development &amp; Accessibility','Open source and useful systems.','/work/','code'],
- ['Mathematics &amp; Physics','Models, questions and experiments.','/research/','orbit'],
- ['Podcast &amp; Studio','Conversations and creative work.','/podcast/','mic'],
- ['Workshop','Tools, projects and making things.','/my-setup/','tools'],
- ['Games &amp; Motorsport','Play, creativity and engineering.','/studio/','race'],
- ['Bonsai &amp; Gardening','Life beyond the screen.','/about/','leaf'],
- ['About','The person behind the work.','/about/','person']
-];
-const marks={
- book:'<path d="M7 8q11-4 17 2v28q-8-5-17-2zm17 2q8-6 17-2v28q-10-3-17 2M24 10v28"/>',
- code:'<rect x="5" y="7" width="38" height="30" rx="4"/><path d="m12 17 7 6-7 6m12 0h11"/>',
- orbit:'<ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(35 24 24)"/><circle cx="24" cy="24" r="4"/>',
- mic:'<rect x="17" y="5" width="14" height="25" rx="7"/><path d="M10 22v4a14 14 0 0 0 28 0v-4M24 40v5m-9 0h18"/>',
- tools:'<path d="m8 40 23-23m-4-7 7-6 9 9-6 7-6-3M9 7l32 32M5 12l7-7 9 9-7 7"/>',
- race:'<path d="M8 8v35M8 10q9-8 16 0t16 0v21q-9 8-16 0t-16 0M16 8v20m16-16v20"/>',
- leaf:'<path d="M24 39V18M24 30Q4 32 5 12q20-1 19 18m0-5Q23 5 43 6q1 20-19 19M14 39h20l-3 7H17Z"/>',
- person:'<circle cx="24" cy="15" r="10"/><path d="M6 43v-5a18 18 0 0 1 36 0v5Z"/>'
-};
-const icon=key=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+marks[key]+'</svg>';
-const skyline=Array.from({length:17},(_,i)=>'<path d="M'+(i*46)+' '+(164+(i*29%73))+'h40V300h-40Z" fill="#0b172b"/><path d="M'+(i*46+9)+' '+(176+(i*29%73))+'h4v5h-4Z" fill="#bca675" opacity=".55"/>').join('');
-const scene='<svg class="jan-scene" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="sky"><stop stop-color="#345773"/><stop offset="1" stop-color="#081426"/></radialGradient><linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#eec47b" stop-opacity="0"/><stop offset="1" stop-color="#eec47b" stop-opacity=".42"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky)"/><g fill="#ccd8eb" opacity=".65"><circle cx="52" cy="46" r="1"/><circle cx="137" cy="71" r="1.3"/><circle cx="278" cy="24" r="1.1"/><circle cx="417" cy="55" r="1.6"/><circle cx="729" cy="31" r="1.4"/></g>'+skyline+'<g class="jan-signal"><path d="M345 300L579 30L695 137Z" fill="url(#beam)"/><ellipse cx="637" cy="83" rx="82" ry="47" fill="#edcf91"/><path d="M567 71Q591 52 610 78L625 68 630 54 637 68 644 54 649 68 664 78Q684 52 707 71Q691 79 691 102Q669 88 637 111Q605 88 583 102Q583 80 567 71" fill="#12243a"/></g></svg>';
-const dock=[['Home','/','person'],['Work','/work/','code'],['Podcast','/podcast/','mic'],['Writing','/writing/','book'],['About','/about/','person']];
-function home(portrait){
- return '<section class="jan-hero"><figure class="jan-art">'+scene+(portrait?'<img src="/portrait.webp" alt="Portrait of Devon Alan Akins" width="300" height="375" fetchpriority="high">':'')+'<figcaption>Original illustrated night scene · design preview</figcaption></figure><div class="jan-intro"><p class="kicker">PERSONAL PLATFORM / JANUARY 2027</p><h1>Devon Alan Akins</h1><p class="jan-role">Developer · Researcher · Author · Creator</p><p class="jan-lede">I build software, investigate questions, write stories and make things. This is a place for the work, the learning and the interests that connect them.</p><div class="actions"><a class="button primary" href="/work/">Explore my work</a><a class="button" href="/podcast/">Listen &amp; watch</a></div></div></section><section class="section" id="explore"><div class="section-heading"><div><p class="kicker">THE PERSONAL PLATFORM</p><h2>Explore my world.</h2></div></div><div class="jan-grid">'+tiles.map(([title,description,href,key])=>'<a class="jan-tile" href="'+href+'"><div class="jan-tile-art jan-'+key+'">'+icon(key)+'</div><h3>'+title+'</h3><p>'+description+'</p><span aria-hidden="true">Explore ↗</span></a>').join('')+'</div></section>';
+import { pages, sectionHTML, escapeHTML as esc, theme } from "./portfolio.mjs";
+import { role, record, programs } from "./research-record.mjs";
+import { css } from "./research-style.mjs";
+export { css };
+export const script =
+  theme +
+  `
+const probe = document.querySelector('[data-probe]');
+if (probe) {
+  const slider = probe.querySelector('input');
+  const marker = probe.closest('figure').querySelector('[data-probe-marker]');
+  function inspect() {
+    const t = Number(slider.value);
+    const remaining = 2 ** (-t / Number(probe.dataset.halfLife));
+    const x = 32 + 120 * t;
+    const line = marker.querySelector('line');
+    line.setAttribute('x1', x);
+    line.setAttribute('x2', x);
+    const point = marker.querySelector('circle');
+    point.setAttribute('cx', x);
+    point.setAttribute('cy', 163 - 136 * remaining);
+    const reading = t.toFixed(2) + ' units · ' + (100 * remaining).toFixed(2) + '% remaining';
+    probe.querySelector('output').textContent = reading;
+    slider.setAttribute('aria-valuetext', reading);
+  }
+  inspect();
+  marker.setAttribute('visibility', 'visible');
+  probe.hidden = false;
+  slider.addEventListener('input', inspect);
 }
-export const css=baseCss+`
-:root{--paper:#0a1728;--card:#132941;--ink:#f2f6fc;--muted:#b8c9db;--line:#3a526b;--green:#28496a;--cream:#fff;--accent:#edcf91;--wash:#172d44;--shadow:0 12px 40px #0004;--metal:#edcf91}html[data-theme="light"]{--paper:#eef3f8;--card:#fff;--ink:#152942;--muted:#42566e;--line:#a9bcd0;--accent:#72501b;--wash:#dbe6f1;--green:#244a71}html[data-theme="dark"]{--paper:#0a1728;--card:#132941;--ink:#f2f6fc;--muted:#b8c9db;--line:#3a526b;--accent:#edcf91;--wash:#172d44;--green:#28496a;--cream:#fff}
-body{background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.masthead,.preview-bar{background:#0d2035;color:#e8f1fc}.masthead .brand,.masthead .nav a,.masthead .theme,.jan-control{color:#eef4fc}.masthead .monogram{color:#edcf91;background:#1a3756;border-color:#7993af}.masthead .nav a[aria-current="page"]{color:#fff;border-color:#edcf91}.jan-control{font:inherit;font-size:.78rem;border:1px solid #7289a3;background:#172d44;border-radius:999px;min-height:44px;padding:8px 14px;cursor:pointer}.jan-hero{padding:24px 0 38px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,50px)}.jan-art{position:relative;isolation:isolate;margin:0;min-width:0;aspect-ratio:1.25;overflow:hidden;border:1px solid #58708a;border-radius:24px;background:#081426;box-shadow:var(--shadow)}.jan-scene{position:absolute;inset:0;width:100%;height:100%}.jan-art img{position:absolute;bottom:0;left:5%;width:43%;height:auto;max-height:92%;object-fit:cover;object-position:top;border:1px solid #8697aa;border-radius:20px 20px 0 0}.jan-art figcaption{position:absolute;bottom:0;right:0;max-width:55%;padding:7px 10px;color:#f0e6d3;background:#081426e8;font-size:.66rem;text-align:right}.jan-intro h1{font-size:clamp(2.65rem,6vw,5rem);font-weight:730;line-height:.98;letter-spacing:-.06em;overflow-wrap:anywhere;margin:12px 0}.jan-role{font-size:.92rem;color:var(--accent);font-weight:650}.jan-lede{font-size:1rem;color:var(--muted);max-width:34rem}.button{border-radius:999px}.section h2,.page-title,.item h2{font-family:inherit;font-weight:650}.jan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.jan-tile{display:flex;flex-direction:column;min-width:0;padding:13px;border-radius:19px;border:1px solid var(--line);background:var(--card);text-decoration:none;transition:transform .18s ease,border-color .18s ease}.jan-tile:hover{transform:translateY(-3px);border-color:var(--accent)}.jan-tile-art{display:grid;place-items:center;height:92px;border-radius:13px;color:#f3d9a4;background:radial-gradient(ellipse at 50% 28%,#436384,#10253e);overflow:hidden}.jan-tile-art svg{width:53px;height:53px}.jan-leaf{background:radial-gradient(ellipse at 50% 28%,#3d685d,#102c32)}.jan-race,.jan-mic{background:radial-gradient(ellipse at 50% 28%,#69545e,#252336)}.jan-tile h3{font-size:1rem;line-height:1.15;letter-spacing:-.02em;margin:12px 0 6px;overflow-wrap:anywhere}.jan-tile p{font-size:.82rem;color:var(--muted);margin:0 0 12px}.jan-tile span{font-size:.75rem;font-weight:650;color:var(--accent);margin-top:auto}.jan-dock{display:none}.jan-signal{transition:opacity .25s ease}html[data-signal="off"] .jan-signal{opacity:0}.jan-dock a:focus-visible,.jan-control:focus-visible{outline:3px solid #edcf91;outline-offset:3px}
-@media(max-width:800px){.jan-hero{grid-template-columns:1fr}.jan-art{aspect-ratio:1.75}.jan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jan-dock{position:fixed;z-index:10;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),480px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;border:1px solid #7792af;border-radius:22px;background:#122940ed;backdrop-filter:blur(18px);box-shadow:0 8px 35px #0006}.jan-dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:48px;color:#e6effc;font-size:.66rem;text-decoration:none;gap:3px}.jan-dock a[aria-current="page"]{color:#edcf91;background:#ffffff14;border-radius:15px}.jan-dock svg{width:22px;height:22px}.bottom{padding-bottom:100px}}
-@media(max-width:380px){.jan-grid{gap:8px}.jan-tile{padding:9px}.jan-tile-art{height:75px}.jan-tile h3{font-size:.9rem}.jan-tile p{font-size:.76rem}.jan-intro h1{font-size:2.55rem}}
-@media(prefers-reduced-motion:reduce){.jan-signal,.jan-tile{transition:none}.jan-tile:hover{transform:none}}
+const search = document.querySelector('#index-search');
+if (search) {
+  document.querySelector('#search-label').hidden = false;
+  const entries = [...document.querySelectorAll('#directory li')];
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const entry of entries) {
+      entry.hidden = !entry.textContent.toLowerCase().includes(query);
+      if (!entry.hidden) count++;
+    }
+    document.querySelector('#result-count').textContent = count + (count === 1 ? ' result' : ' results');
+  });
+}
 `;
-export const script=`(()=>{const root=document.documentElement,theme=document.querySelector('[data-theme-toggle]'),signal=document.querySelector('[data-signal-toggle]');function updateTheme(){const dark=root.dataset.theme!=='light';theme.textContent=dark?'Light mode':'Navy mode';theme.setAttribute('aria-pressed',String(dark))}if(theme){theme.hidden=false;updateTheme();theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';updateTheme()})}if(signal){signal.hidden=false;signal.addEventListener('click',()=>{const off=root.dataset.signal!=='off';root.dataset.signal=off?'off':'on';signal.setAttribute('aria-pressed',String(!off));signal.textContent=off?'Signal off':'Signal on'})}})();`;
-export function renderJanuary(path,portrait=false){
- let markup=renderPage(path,false).replace('<html lang="en">','<html lang="en" data-theme="dark" data-signal="on">')
- .replace('Private design preview · January 1, 2027','Public design preview · January 1, 2027')
- .replace('<a href="/cdn-cgi/access/logout">Sign out</a>','<a href="https://devonakins.com">Current website</a>')
- .replace('Private launch candidate. Public content and media require final editorial review.','Unfinished January design preview. Not the production release.');
- if(path==='/')markup=markup.replace(/(<main id="main" class="wrap" tabindex="-1">)[\s\S]*?(<\/main>)/,(_all,start,end)=>start+home(portrait)+end).replace('<button type="button" class="theme"','<button type="button" class="jan-control" data-signal-toggle aria-pressed="true" hidden>Signal on</button><button type="button" class="theme"');
- const nav='<nav class="jan-dock" aria-label="Quick navigation">'+dock.map(([label,href,key])=>'<a href="'+href+'"'+(path===href?' aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></a>').join('')+'</nav>';
- return markup.replace('</body>',nav+'</body>');
+
+const nav = [
+  ["Research", "/research/"],
+  ["Engineering", "/work/"],
+  ["Writing", "/writing/"],
+  ["Studio", "/studio/"],
+  ["Résumé", "/resume/"],
+];
+const link = (href, title) => `<a href="${esc(href)}">${esc(title)}</a>`;
+const heading = (label, title, description) =>
+  `<header class="page-head"><p class="kicker">${esc(label)}</p><h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></header>`;
+function rows(entries) {
+  return entries
+    .map(
+      ([tag, title, body, href, action]) =>
+        `<article class="item"><span class="kicker">${esc(tag)}</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p>${href ? link(href, action) : ""}</div></article>`,
+    )
+    .join("");
 }
-const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()'};
-export function handleJanuary(request,portrait=null){
- const url=new URL(request.url);
- const reply=(body,status=200,type='text/plain; charset=utf-8',extra={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{...headers,'Content-Type':type,...extra}});
- if(url.hostname!=='jan27.devonakins.com')return reply('Not found.',404);
- if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed.',405,'text/plain; charset=utf-8',{Allow:'GET, HEAD'});
- const path=url.pathname;
- if(path==='/robots.txt')return reply('User-agent: *\nDisallow: /\n');
- if(path==='/portfolio.css')return reply(css,200,'text/css; charset=utf-8');
- if(path==='/theme.js')return reply(script,200,'application/javascript; charset=utf-8');
- if(path==='/portrait.webp'&&portrait)return reply(portrait,200,'image/webp');
- if(!path.endsWith('/')&&routes.includes(path+'/'))return reply(null,308,'text/plain; charset=utf-8',{Location:path+'/'+url.search});
- return reply(renderJanuary(path,Boolean(portrait)),routes.includes(path)?200:404,'text/html; charset=utf-8');
+function chart(halfLife = 1, interactive = false) {
+  const path = Array.from(
+    { length: 121 },
+    (_, i) =>
+      `${i ? "L" : "M"}${32 + i * 4},${(163 - 136 * 2 ** (-i / 30 / halfLife)).toFixed(2)}`,
+  ).join(" ");
+  return `<figure class="plot"><svg viewBox="0 0 550 200" role="img" aria-label="Normalized concentration falls exponentially from one over four time units."><path class="grid" d="M32 27H512 M32 95H512 M32 163H512 M32 27V163 M152 27V163 M272 27V163 M392 27V163 M512 27V163"/><path class="curve" d="${path}"/>${interactive ? '<g data-probe-marker visibility="hidden" aria-hidden="true"><line y1="27" y2="163" stroke="#bedbd2" stroke-dasharray="4 4"/><circle r="5" fill="#ffe1a5" stroke="#0b2636" stroke-width="2"/></g>' : ""}<g fill="currentColor" font-size="13"><text x="7" y="32">1</text><text x="7" y="166">0</text><text x="30" y="185">0</text><text x="430" y="185">4 time units</text></g></svg><figcaption>Relative concentration · idealized first-order elimination</figcaption>${interactive ? `<div class="probe" data-probe data-half-life="${halfLife}" hidden><label for="probe-time">Inspect the curve</label><output for="probe-time" id="probe-output"></output><input type="range" id="probe-time" min="0" max="4" step="0.05" value="1" aria-label="Elapsed time in model units"></div>` : ""}</figure>`;
+}
+function home(portrait) {
+  return `<section class="hero"><div><p class="kicker">Independent research & engineering</p><h1>Devon Alan<br>Akins<span>.</span></h1><p class="role">${esc(role)}</p><p>I study how mathematical models connect brains, behavior and medication response. I build software that makes an idea easier to test.</p><div class="actions">${link("/research/", "Explore research")}${link("/work/", "Engineering work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
+  <section class="feature"><div><p class="kicker">Computational psychopharmacology</p><h2>Where does a model stop explaining?</h2><p>A single curve can describe elimination under simple assumptions. Behavior is a much harder question. Explore the first step in my learning notebook.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart()}</section>
+  <section class="selected"><h2>Selected work</h2>${rows([
+    [
+      "Engineering",
+      "Merit",
+      "What evidence should a reviewer ask for before accepting a software change?",
+      "/work/merit/",
+      "Read the case study",
+    ],
+    [
+      "Experience",
+      "From biophysics to software",
+      "Undergraduate research, mathematics tutoring and nonclinical operations inform how I build and explain systems.",
+      "/resume/",
+      "Read my professional record",
+    ],
+    [
+      "Manuscript",
+      "The Genius Idiot",
+      "A book about intelligence, judgment and responsibility, currently in proofreading and publication review.",
+      "/writing/",
+      "Visit the library",
+    ],
+    [
+      "Workshop",
+      "Beyond the screen",
+      "I’m a father, lifter, gamer and gardener. The workshop connects the things I make with the questions I bring home.",
+      "/studio/",
+      "Explore the studio",
+    ],
+  ])}</section>`;
+}
+function resume() {
+  return (
+    heading("Professional record", "Experience & credentials", role) +
+    '<p>Devon Alan Akins · Central Florida · github.com/devonalanakins</p><p>Education and employment dates come from my November 2026 professional record.</p><div class="actions screen">' +
+    link("/resume.pdf", "Download résumé PDF") +
+    "</div>" +
+    record
+      .map(
+        ([name, entries]) =>
+          `<section><h2>${esc(name)}</h2>${rows(entries)}</section>`,
+      )
+      .join("")
+  );
+}
+const researchPath = (slug) => "/research/" + slug + "/";
+const method =
+  "I start with a question and the literature, write down assumptions, implement the model and run an experiment. I document failures and limitations so another person can check the result before publication.";
+function programPage(program, h) {
+  const [slug, title, status, question, body] = program;
+  return (
+    heading(status, title, question) +
+    "<p>" +
+    esc(body) +
+    "</p>" +
+    (slug === "psychopharmacology"
+      ? `<h2>One compartment, one curve</h2><p>Assume instantaneous mixing, no additional input and a constant elimination rate. Relative concentration follows C(t)/C(0) = 2<sup>−t/h</sup>, where h is the half-life in arbitrary time units. At t = h, one half remains.</p><nav class="actions presets" aria-label="Choose half-life">${[0.5, 1, 2].map((n) => `<a href="?h=${n}"${h === n ? ' aria-current="true"' : ""}>Half-life ${n}</a>`).join("")}</nav>${chart(h, true)}<p>With h = ${h}, ${(100 * 2 ** (-4 / h)).toFixed(2)}% remains after four units. This teaching model uses no patient data and predicts neither dose nor clinical response.</p>${link("https://www.ncbi.nlm.nih.gov/books/NBK554498/", "Background reading · StatPearls, Pharmacokinetics")}`
+      : "<h2>Method</h2><p>" + method + "</p>") +
+    "<p>" +
+    link("/research/", "All research programs") +
+    "</p>"
+  );
+}
+const meritSource =
+  "https://github.com/devonalanakins/merit/tree/172da56de88e3f3c78b3c4137efc7568839373bd";
+function merit() {
+  return (
+    heading(
+      "Engineering case study · open source",
+      "Merit",
+      "A passing check is easy to cite. Did it test the requirement the reviewer actually approved?",
+    ) +
+    rows([
+      [
+        "Problem",
+        "Keep the original requirements in view",
+        "I developed Merit to compare a review receipt with the contract that defined the work. A changed acceptance criterion or a check from an older commit can invalidate the claim.",
+      ],
+      [
+        "Architecture",
+        "A small, offline core",
+        "A Node.js CLI validates versioned contracts and receipts. A separate, read-only GitHub adapter inspects pull-request metadata. The original aiei command remains available for compatibility.",
+      ],
+      [
+        "Verification",
+        "Run the negative cases",
+        "At revision 172da56, all 46 repository tests passed locally. Inspect the fixtures and run npm test with Node.js 22 or newer. The suite includes deliberately inconsistent receipts.",
+        meritSource + "/tests",
+        "Inspect test cases",
+      ],
+      [
+        "Limitations",
+        "The reviewer owns the decision",
+        "Passing these tests establishes behavior on the included cases. A human reviewer still has to inspect the evidence and verify the deployed system.",
+        meritSource,
+        "Inspect the tested source",
+      ],
+    ])
+  );
+}
+const catalog = new Map(
+  Object.entries(pages).map(([path, page]) => [
+    path,
+    [page.heading, () => sectionHTML(page)],
+  ]),
+);
+catalog.set("/", ["The Computational Researcher", home]);
+catalog.set("/resume/", ["Experience & credentials", resume]);
+catalog.set("/research/", [
+  "Research",
+  () =>
+    heading(
+      "Independent laboratory",
+      "Research programs",
+      "Questions about brains, behavior and computation, with room for uncertain answers.",
+    ) +
+    rows(
+      programs.map(([slug, title, status, q]) => [
+        status,
+        title,
+        q,
+        researchPath(slug),
+        "Read program",
+      ]),
+    ) +
+    "<h2>Research methodology</h2><p>" +
+    method +
+    "</p>",
+]);
+for (const p of programs)
+  catalog.set(researchPath(p[0]), [p[1], (_portrait, h) => programPage(p, h)]);
+catalog.set("/work/merit/", ["Merit", merit]);
+catalog.set("/work/", [
+  "Engineering",
+  () =>
+    heading(
+      "Software engineering",
+      "Engineering",
+      "Source, decisions and evidence from my software projects.",
+    ) +
+    rows([
+      [
+        "Case study",
+        "Merit",
+        "An offline requirements checker with a read-only GitHub adapter.",
+        "/work/merit/",
+        "Read the case study",
+      ],
+      ...pages["/work/"].items.filter((row) => row[1] !== "Merit"),
+    ]),
+]);
+catalog.set("/writing/", [
+  "Writing",
+  () =>
+    heading("Library", "Writing", "Books in progress and public fieldnotes.") +
+    rows([
+      [
+        "Manuscript · proofreading",
+        "The Genius Idiot",
+        "Autobiographical nonfiction about intelligence, judgment and learning how to live. Final publication review is ahead.",
+        "/writing/the-genius-idiot/",
+        "Read the author note",
+      ],
+      [
+        "Fiction · in development",
+        "Trans Cosmic",
+        "An original fictional universe. The manuscript remains private.",
+        "/writing/trans-cosmic/",
+        "Explore the book",
+      ],
+      ...pages["/writing/"].items.slice(1),
+    ]),
+]);
+catalog.set("/studio/", [
+  "Living workshop",
+  () =>
+    heading(
+      "Studio",
+      "The living workshop",
+      "Explore the places where I read, build, play and learn. Open any room to see the work behind it.",
+    ) + workshopRooms(),
+]);
+function workshopRooms() {
+  const rooms = [
+    [
+      "Observatory",
+      "Questions about mathematical physics and computation.",
+      "/research/grainit/",
+      "Explore GRAINIT",
+    ],
+    [
+      "Neuroscience laboratory",
+      "Change the timescale of a model and read the assumptions behind the result.",
+      "/research/psychopharmacology/",
+      "Experiment with half-life",
+    ],
+    [
+      "Engineering garage",
+      "An incremental plan for the physical workshop.",
+      "/workshop/",
+      "Visit the garage",
+    ],
+    [
+      "Library",
+      "Books in development and public fieldnotes.",
+      "/writing/",
+      "Browse the shelves",
+    ],
+    [
+      "Arcade",
+      "I want to build a shared tabletop environment with a game-master board, character sheets and accessible maps. This is a product concept.",
+      "/learn/",
+      "Explore educational work",
+    ],
+    [
+      "Audio studio",
+      "I’m interested in touch-first music tools, MIDI controls and recording conversations.",
+      "/live/",
+      "Visit the broadcast desk",
+    ],
+    [
+      "Garden",
+      "Bonsai, fitness and family gaming are part of my life beyond software.",
+      "/about/",
+      "Meet Devon",
+    ],
+  ];
+  return (
+    '<div class="rooms">' +
+    rooms
+      .map(
+        ([name, body, href, action]) =>
+          `<details><summary>${esc(name)}</summary><p>${esc(body)}</p>${link(href, action)}</details>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+catalog.set("/workshop/", [
+  "Engineering garage",
+  () =>
+    heading(
+      "Workshop roadmap",
+      "The garage",
+      "A growing space for computing, recording and making. Each stage starts with a workload and a measurement.",
+    ) +
+    rows([
+      [
+        "Currently owned",
+        "Document the baseline",
+        "Inventory and photographs are awaiting public review.",
+      ],
+      [
+        "Starter setup",
+        "Measure one machine",
+        "Record memory use, wall-clock time and storage throughput on a repeatable simulation before buying equipment.",
+      ],
+      [
+        "Next upgrade",
+        "Add capacity where measured",
+        "Choose storage, RAM or an accelerator based on the observed bottleneck. Keep a dated quote and total operating cost with each proposed purchase.",
+      ],
+      [
+        "Advanced laboratory",
+        "Distribute independent jobs",
+        "Networked nodes can run independent parameter sweeps. Their combined RAM does not act as one large local address space.",
+      ],
+      [
+        "Long-term infrastructure",
+        "Plan around data movement",
+        "Tightly coupled workloads can require high-bandwidth interconnects or memory on a single accelerator. Benchmark before scaling.",
+      ],
+    ]),
+]);
+catalog.set("/index/", [
+  "Portfolio index",
+  () =>
+    heading(
+      "Directory",
+      "Find work",
+      "Search by title or browse every section.",
+    ) +
+    '<label hidden id="search-label">Search titles <input type="search" id="index-search"></label><p role="status" id="result-count"></p><ul id="directory">' +
+    [...catalog]
+      .filter(([url]) => url !== "/index/")
+      .map(([url, [name]]) => "<li>" + link(url, name) + "</li>")
+      .join("") +
+    "</ul>",
+]);
+catalog.set("/activity/", [
+  "Development activity",
+  (_portrait, _halfLife, activity) =>
+    heading(
+      "Public development",
+      "Development activity",
+      "Recent default-branch commits attributed to my GitHub account in Merit and DevonAkins.com. GitHub responses may be cached for 15 minutes.",
+    ) +
+    (activity.length
+      ? rows(
+          activity.map(({ date, repo, sha }) => [
+            date.slice(0, 10),
+            repo,
+            "Commit " + sha.slice(0, 7),
+            "https://github.com/devonalanakins/" + repo + "/commit/" + sha,
+            "Inspect commit",
+          ]),
+        )
+      : "<p>No recent commits available here.</p>") +
+    link("https://github.com/devonalanakins", "Explore public GitHub history"),
+]);
+catalog.set("/writing/the-genius-idiot/", [
+  "The Genius Idiot",
+  () =>
+    heading(
+      "Nonfiction manuscript",
+      "The Genius Idiot",
+      "A book about the distance between understanding something and knowing how to live with it.",
+    ) +
+    "<h2>From the author</h2><p>I’m working through the manuscript’s final proofreading and publication review for Kindle Direct Publishing. Its questions concern intelligence, responsibility and judgment in ordinary life.</p>" +
+    link("/writing/", "Return to the library"),
+]);
+catalog.set("/writing/trans-cosmic/", [
+  "Trans Cosmic",
+  () =>
+    heading(
+      "Fiction in development",
+      "Trans Cosmic",
+      "My developing fictional universe and book project.",
+    ) +
+    "<p>The story and its world are in development. Chapters and plot details remain in my private writing workspace.</p>" +
+    link("/writing/", "Return to the library"),
+]);
+export const routes = [...catalog.keys()];
+export function renderJanuary(path, portrait = false, h = 1, activity = []) {
+  const [title, render] = catalog.get(path) ?? [
+    "Page not found",
+    () =>
+      heading(
+        "404",
+        "Page not found",
+        "Use the navigation to return to the portfolio.",
+      ),
+  ];
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="/theme.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/index/">Search</a><button type="button" data-theme-toggle hidden>Dark mode</button></div></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>January 2027 · Portfolio design review<nav aria-label="More">${[
+    ["About", "/about/"],
+    ["Live", "/live/"],
+    ["Activity", "/activity/"],
+    ["Search", "/index/"],
+    ["Contact", "/contact/"],
+    ["GitHub", "https://github.com/devonalanakins"],
+  ]
+    .map(([n, u]) => link(u, n))
+    .join("")}</nav></footer></body></html>`;
+}
+const headers = {
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy":
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+export function handleJanuary(
+  request,
+  portrait = null,
+  pdf = null,
+  activity = [],
+) {
+  const url = new URL(request.url);
+  const reply = (
+    body,
+    status = 200,
+    type = "text/plain; charset=utf-8",
+    extra = {},
+  ) =>
+    new Response(request.method === "HEAD" ? null : body, {
+      status,
+      headers: { ...headers, "Content-Type": type, ...extra },
+    });
+  if (url.hostname !== "jan27.devonakins.com") return reply("Not found.", 404);
+  if (!["GET", "HEAD"].includes(request.method))
+    return reply("Method not allowed.", 405, "text/plain; charset=utf-8", {
+      Allow: "GET, HEAD",
+    });
+  const path = url.pathname;
+  if (path === "/resume.pdf" && pdf)
+    return reply(pdf, 200, "application/pdf", {
+      "Content-Disposition": "attachment; filename=Devon-Alan-Akins-Resume.pdf",
+    });
+  if (path === "/robots.txt") return reply("User-agent: *\nDisallow: /\n");
+  if (path === "/portfolio.css")
+    return reply(css, 200, "text/css; charset=utf-8");
+  if (path === "/theme.js")
+    return reply(script, 200, "application/javascript; charset=utf-8");
+  if (path === "/portrait.webp" && portrait)
+    return reply(portrait, 200, "image/webp");
+  if (!path.endsWith("/") && routes.includes(path + "/"))
+    return reply(null, 308, "text/plain; charset=utf-8", {
+      Location: path + "/" + url.search,
+    });
+  return reply(
+    renderJanuary(
+      path,
+      Boolean(portrait),
+      [0.5, 2].includes(Number(url.searchParams.get("h")))
+        ? Number(url.searchParams.get("h"))
+        : 1,
+      activity,
+    ),
+    routes.includes(path) ? 200 : 404,
+    "text/html; charset=utf-8",
+  );
 }

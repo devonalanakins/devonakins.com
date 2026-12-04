@@ -1,4 +1,7 @@
-// Deploy with portfolio.mjs, jan27.mjs, and the approved public WebP portrait as portrait.webp (data module).
-import portrait from './portrait.webp';
-import {handleJanuary} from './jan27.mjs';
-export default {fetch:request=>handleJanuary(request,portrait)};
+import portrait from "./portrait.webp";
+import pdf from "./resume.pdf";
+import { serveReview } from "./research-review.mjs";
+
+export default {
+  fetch: (request, env) => serveReview(request, env, portrait, pdf),
+};
