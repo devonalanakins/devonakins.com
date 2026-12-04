@@ -1,4 +1,4 @@
-# The Good Cycle — isolated commerce core
+# Peanutbean Trading Co. — isolated commerce core
 
 Development-only, not a storefront or commercial launch. Existing catalog work in PR #166 remains untouched. This portable Node 22.13+ SQLite prototype is intentionally isolated from all portfolio build and deployment paths. No real merchandise, credentials, customer data, photos, or payments belong in this repository.
 
@@ -13,3 +13,7 @@ The exact core and SQL were tested locally on Node 22.16.0 with additional proce
 Move the isolated commerce module and local operator package to a dedicated repository when repository creation is available. Preserve PR #166 and the January portfolio branches; migrate only approved public catalog assets. Build a D1-specific atomic write adapter and run adversarial workerd/D1 tests; do not transplant Node SQLite transaction calls into D1. Establish authenticated staging and backups before adding payment test-mode work.
 
 Do not merge or deploy this draft as a commerce release. Commercial name clearance, seller eligibility, financial entity, account and policy approvals remain open.
+
+
+## Build preparation
+The owner approved Peanutbean as a working identity and selected `peanutbean.devonakins.com` as the intended standalone storefront. See [build contract](docs/PEANUTBEAN-BUILD.md) and [provisional brand inputs](brand.json). The commercial name is not cleared. Existing SKU identifiers, test paths and source behavior are deliberately unchanged. No host is provisioned by these documents.
