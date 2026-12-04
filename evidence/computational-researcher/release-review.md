@@ -32,3 +32,9 @@ Activity reads only anonymous default-branch commit metadata for two approved re
 Hold hosted promotion until the owner-only Access configuration and authorized login have been verified for the January hostname. The existing anonymous preview is a distinct earlier version. Production release requires explicit owner approval.
 
 Remaining work includes documentary credential reconciliation, editorial review, richer case studies and research findings as evidence becomes available, creator media provisioning, and a controlled device and accessibility review of the authenticated preview. Book samples, collaborator biographies, business affiliations, equipment inventory and payment features require the corresponding content and authorization.
+
+## December 4 interface revision
+
+The masthead now exposes search and the current section. The homepage pairs the approved portrait with the professional introduction and direct links. The default palette follows the device appearance preference until the reader overrides it. The half-life notebook includes an optional keyboard-operated time probe. Its line, point and numeric output report the model value at the same time coordinate. The preset links and end-of-interval result work without JavaScript.
+
+Chromium checked the probe at both endpoints for a half-life of two units and exercised all 26 routes at 390, 820 and 1440 CSS pixels. Updated captures include the homepage, résumé and model at each size. Hosted deployment and access observations belong to the corresponding PR deployment note.

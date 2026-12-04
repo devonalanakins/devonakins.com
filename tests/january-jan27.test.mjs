@@ -54,7 +54,7 @@ test("all approved routes render without private navigation, cache or indexing",
       /connect-src 'none'/,
     );
     const h = await r.text();
-    assert.match(h, /Public design preview/);
+    assert.match(h, /Portfolio design review/);
     assert.doesNotMatch(h, /cdn-cgi\/access\/logout|Private launch candidate/);
   }
 });

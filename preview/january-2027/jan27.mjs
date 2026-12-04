@@ -5,6 +5,29 @@ export { css };
 export const script =
   theme +
   `
+const probe = document.querySelector('[data-probe]');
+if (probe) {
+  const slider = probe.querySelector('input');
+  const marker = probe.closest('figure').querySelector('[data-probe-marker]');
+  function inspect() {
+    const t = Number(slider.value);
+    const remaining = 2 ** (-t / Number(probe.dataset.halfLife));
+    const x = 32 + 120 * t;
+    const line = marker.querySelector('line');
+    line.setAttribute('x1', x);
+    line.setAttribute('x2', x);
+    const point = marker.querySelector('circle');
+    point.setAttribute('cx', x);
+    point.setAttribute('cy', 163 - 136 * remaining);
+    const reading = t.toFixed(2) + ' units · ' + (100 * remaining).toFixed(2) + '% remaining';
+    probe.querySelector('output').textContent = reading;
+    slider.setAttribute('aria-valuetext', reading);
+  }
+  inspect();
+  marker.setAttribute('visibility', 'visible');
+  probe.hidden = false;
+  slider.addEventListener('input', inspect);
+}
 const search = document.querySelector('#index-search');
 if (search) {
   document.querySelector('#search-label').hidden = false;
@@ -39,18 +62,18 @@ function rows(entries) {
     )
     .join("");
 }
-function chart(halfLife = 1) {
+function chart(halfLife = 1, interactive = false) {
   const path = Array.from(
     { length: 121 },
     (_, i) =>
       `${i ? "L" : "M"}${32 + i * 4},${(163 - 136 * 2 ** (-i / 30 / halfLife)).toFixed(2)}`,
   ).join(" ");
-  return `<figure class="plot"><svg viewBox="0 0 550 200" role="img" aria-label="Normalized concentration falls exponentially from one over four time units."><path class="grid" d="M32 27H512 M32 95H512 M32 163H512 M32 27V163 M152 27V163 M272 27V163 M392 27V163 M512 27V163"/><path class="curve" d="${path}"/><g fill="currentColor" font-size="13"><text x="7" y="32">1</text><text x="7" y="166">0</text><text x="30" y="185">0</text><text x="430" y="185">4 time units</text></g></svg><figcaption>Relative concentration · idealized first-order elimination</figcaption></figure>`;
+  return `<figure class="plot"><svg viewBox="0 0 550 200" role="img" aria-label="Normalized concentration falls exponentially from one over four time units."><path class="grid" d="M32 27H512 M32 95H512 M32 163H512 M32 27V163 M152 27V163 M272 27V163 M392 27V163 M512 27V163"/><path class="curve" d="${path}"/>${interactive ? '<g data-probe-marker visibility="hidden" aria-hidden="true"><line y1="27" y2="163" stroke="#bedbd2" stroke-dasharray="4 4"/><circle r="5" fill="#ffe1a5" stroke="#0b2636" stroke-width="2"/></g>' : ""}<g fill="currentColor" font-size="13"><text x="7" y="32">1</text><text x="7" y="166">0</text><text x="30" y="185">0</text><text x="430" y="185">4 time units</text></g></svg><figcaption>Relative concentration · idealized first-order elimination</figcaption>${interactive ? `<div class="probe" data-probe data-half-life="${halfLife}" hidden><label for="probe-time">Inspect the curve</label><output for="probe-time" id="probe-output"></output><input type="range" id="probe-time" min="0" max="4" step="0.05" value="1" aria-label="Elapsed time in model units"></div>` : ""}</figure>`;
 }
 function home(portrait) {
-  return `<section class="hero"><div><p class="kicker">Independent research & engineering</p><h1>Devon Alan<br>Akins<span>.</span></h1><p class="role">${esc(role)}</p><p>I study how mathematical models connect brains, behavior and medication response. I build software that makes an idea easier to test.</p><div class="actions">${link("/research/", "Explore research")}${link("/work/", "Engineering work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
+  return `<section class="hero"><div><p class="kicker">Independent research & engineering</p><h1>Devon Alan<br>Akins<span>.</span></h1><p class="role">${esc(role)}</p><p>I study how mathematical models connect brains, behavior and medication response. I build software that makes an idea easier to test.</p><div class="actions">${link("/research/", "Explore research")}${link("/work/", "Engineering work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
   <section class="feature"><div><p class="kicker">Computational psychopharmacology</p><h2>Where does a model stop explaining?</h2><p>A single curve can describe elimination under simple assumptions. Behavior is a much harder question. Explore the first step in my learning notebook.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart()}</section>
-  <section><h2>Selected work</h2>${rows([
+  <section class="selected"><h2>Selected work</h2>${rows([
     [
       "Engineering",
       "Merit",
@@ -106,7 +129,7 @@ function programPage(program, h) {
     esc(body) +
     "</p>" +
     (slug === "psychopharmacology"
-      ? `<h2>One compartment, one curve</h2><p>Assume instantaneous mixing, no additional input and a constant elimination rate. Relative concentration follows C(t)/C(0) = 2<sup>−t/h</sup>, where h is the half-life in arbitrary time units. At t = h, one half remains.</p><nav class="actions" aria-label="Choose half-life">${[0.5, 1, 2].map((n) => link("?h=" + n, "Half-life " + n)).join("")}</nav>${chart(h)}<p>With h = ${h}, ${(100 * 2 ** (-4 / h)).toFixed(2)}% remains after four units. This teaching model uses no patient data and predicts neither dose nor clinical response.</p>${link("https://www.ncbi.nlm.nih.gov/books/NBK554498/", "Background reading · StatPearls, Pharmacokinetics")}`
+      ? `<h2>One compartment, one curve</h2><p>Assume instantaneous mixing, no additional input and a constant elimination rate. Relative concentration follows C(t)/C(0) = 2<sup>−t/h</sup>, where h is the half-life in arbitrary time units. At t = h, one half remains.</p><nav class="actions presets" aria-label="Choose half-life">${[0.5, 1, 2].map((n) => `<a href="?h=${n}"${h === n ? ' aria-current="true"' : ""}>Half-life ${n}</a>`).join("")}</nav>${chart(h, true)}<p>With h = ${h}, ${(100 * 2 ** (-4 / h)).toFixed(2)}% remains after four units. This teaching model uses no patient data and predicts neither dose nor clinical response.</p>${link("https://www.ncbi.nlm.nih.gov/books/NBK554498/", "Background reading · StatPearls, Pharmacokinetics")}`
       : "<h2>Method</h2><p>" + method + "</p>") +
     "<p>" +
     link("/research/", "All research programs") +
@@ -393,7 +416,7 @@ export function renderJanuary(path, portrait = false, h = 1, activity = []) {
         "Use the navigation to return to the portfolio.",
       ),
   ];
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="/theme.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/">DA<span>.</span> Akins</a><nav aria-label="Primary">${nav.map(([name, url]) => link(url, name)).join("")}</nav><button type="button" data-theme-toggle hidden>Dark mode</button></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>January 2027 · Public design preview<nav aria-label="More">${[
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="/theme.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/index/">Search</a><button type="button" data-theme-toggle hidden>Dark mode</button></div></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>January 2027 · Portfolio design review<nav aria-label="More">${[
     ["About", "/about/"],
     ["Live", "/live/"],
     ["Activity", "/activity/"],
