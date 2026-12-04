@@ -322,3 +322,51 @@ jobs:
             browser-qa/creator/
           if-no-files-found: warn
           retention-days: 14
+
+  computational_candidate:
+    # Exercise the exact release branch before integration, without production
+    # credentials, remote bindings, a deployment, or owner Access changes.
+    if: github.head_ref == 'release/computational-portfolio' || github.ref == 'refs/heads/release/computational-portfolio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      LABORATORY_SITE_CANDIDATE: '1'
+      COMPUTATIONAL_PORTFOLIO: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Build the opt-in computational release
+        run: npm run build
+      - name: Verify exact packaged release, canonical routes, and publication boundaries
+        env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          node --test tests/computational-release.test.mjs tests/january-hosted-auth.test.mjs tests/january-jan27.test.mjs
+          node scripts/verify-computational-release.mjs
+      - name: Install pinned browser engines
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.57.0
+          timeout -k 60s 45m python3 -m playwright install --with-deps chromium webkit
+      - name: Verify public interactions in isolated HTTPS workerd
+        run: python3 scripts/january/production-browser.py --engines chromium webkit
+      - name: Preserve computational browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: computational-candidate-evidence
+          path: browser-qa/computational/
+          if-no-files-found: warn
+          retention-days: 14
