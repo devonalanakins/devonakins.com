@@ -40,14 +40,19 @@ if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
-  const { css, script } = await import("../preview/january-2027/jan27.mjs");
+  const { css, portfolioInteractions } = await import("../preview/january-2027/jan27.mjs");
   await writeFile("dist/portfolio.css",css);
-  await writeFile("dist/portfolio-theme.js",script);
+  await writeFile("dist/portfolio-theme.js",portfolioInteractions);
   await writeFile("dist/portrait.webp",await readFile("preview/january-2027/portrait.webp"));
   await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
   const sitemap = await readFile("dist/sitemap.xml","utf8");
   const additions = [...publicPages].map(path=>"<loc>https://devonakins.com"+path+"</loc>").filter(loc=>!sitemap.includes(loc));
   await writeFile("dist/sitemap.xml",sitemap.replace("</urlset>",additions.map(loc=>"<url>"+loc+"</url>").join("")+"</urlset>"));
+} else {
+  await Promise.all([
+    rm("dist/portfolio", { recursive: true, force: true }),
+    rm("dist/portfolio-shell.css", { force: true }),
+  ]);
 }
 const files = await walk("dist");
 const assets = {};

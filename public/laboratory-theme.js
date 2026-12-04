@@ -31,7 +31,7 @@
     if (themeColor) {
       const unified = root.dataset.appearanceFamily === 'portfolio';
       themeColor.setAttribute('content', mode === 'dark'
-        ? (unified ? '#101012' : '#0c111a')
+        ? (unified ? '#080e19' : '#0c111a')
         : (unified ? '#f5f5f7' : '#f3f1e9'));
     }
     document.querySelectorAll('[data-lab-theme-select]').forEach(control => {
@@ -51,8 +51,16 @@
     apply();
   }
   function bindControls() {
+    document.querySelectorAll('[data-pf-appearance]').forEach(control => { control.hidden = false; });
     document.querySelectorAll('[data-lab-theme-select]').forEach(control => {
       control.addEventListener('change', () => setPreference(control.value));
+    });
+    document.querySelectorAll('.pf-menu').forEach(menu => {
+      menu.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      });
     });
     apply();
   }
@@ -61,6 +69,12 @@
   else if (typeof system.addListener === 'function') system.addListener(onSystemChange);
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) {
+      preference = readPreference();
+      apply();
+    }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
       preference = readPreference();
       apply();
     }

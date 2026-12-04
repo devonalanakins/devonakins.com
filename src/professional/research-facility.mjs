@@ -10,6 +10,7 @@ import {brandIcon} from './brand-icons.mjs';
 import {renderNonaOperatingBrief} from './nona-operating-brief.mjs';
 import {approvedLaboratoryProjects} from '../publication-manifest.mjs';
 import {renderHomeSocialHub, renderSocialChannels} from './social-presence.mjs';
+import {renderPortfolioHeader,renderPortfolioFooter} from './portfolio-shell.mjs';
 import {renderSiteHeader} from './site-navigation.mjs';
 import {floridaPostcard, winterBar, winterHead} from '../seasonal/florida-winter.mjs';
 
@@ -138,13 +139,13 @@ function renderFieldnote(note){
     '<div class="lab-reading-body">'+note.body.map(([heading,paragraph])=>'<section><h2>'+escapeHtml(heading)+'</h2><p>'+escapeHtml(paragraph)+'</p></section>').join('')+
     '<nav aria-label="Fieldnote references"><ul>'+note.links.map(([url,label])=>'<li><a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul></nav></div></article>';
 }
-export function renderResearchFacilityHome({initialView='home',canonicalPath='/',project=null,listening=false,notFound=false,portraitAvailable=false,christmasArcade=false}={}){
+export function renderResearchFacilityHome({initialView='home',canonicalPath='/',project=null,listening=false,notFound=false,portraitAvailable=false,christmasArcade=false,unified=false}={}){
   if(project&&!approvedLaboratoryProjects.includes(project))throw new Error('Project publication is not approved');
   if(typeof portraitAvailable!=='boolean')throw new TypeError('Portrait publication gate must be a boolean');
   if(!Object.hasOwn(LABORATORY_ROUTES,initialView))throw new Error('Unknown cinematic view');
   const fieldnote=Object.hasOwn(FIELDNOTES,canonicalPath)?FIELDNOTES[canonicalPath]:null;
   const view=(key,content)=>renderView(key,content,initialView);
-  const nativePage=Boolean(project||fieldnote||listening||notFound);
+  const nativePage=Boolean(unified||project||fieldnote||listening||notFound);
   const panels=nativePage?{}:Object.fromEntries(Object.entries(LABORATORY_ROUTES).map(([key,path])=>[path,key]));
   const pageTitle=fieldnote?fieldnote.title+' — Devon Alan Akins':project?project.title+' — Devon Alan Akins':notFound?'Page not found — Devon Alan Akins':listening?'Listening — Devon Alan Akins':initialView==='home'?LABORATORY_HOME_TITLE:sections.find(([key])=>key===initialView)[1]+' — Devon Alan Akins';
   const introductions={home:'Devon Alan Akins is a full-stack software developer building web applications and backend systems. Explore engineering projects, professional experience, research and writing.',experience:'Interactive mathematical models, scientific questions, assumptions and citations from Devon Alan Akins.',systems:'Documented software architecture, privacy boundaries and independent infrastructure engineering.',work:'Explore approved public software projects, source links, categories and honest implementation status.',portfolio:'Selected software and nonclinical professional operations, including operational and digital-experience work for Nona Neuropsychology.',activity:'Dated public engineering changes, with source provenance and clear project boundaries.',writing:'Mathematical explanations, engineering notes, original writing and books in development.',contact:'Contact Devon Alan Akins about nonclinical operations, independent software development, and research computing. Do not send protected information.'};
@@ -252,7 +253,8 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
       '<div class="lab-contact-social">'+renderHomeSocialHub()+
       '<a class="lab-text-link" href="mailto:hello@devonakins.com">Write to Devon ↗︎</a></div></div>');
   const appearanceControl='<label class="lab-appearance"><span>Appearance</span><select data-lab-theme-select aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>';
-  return '<!doctype html><html lang="en" class="one-html lab-html"><head>'+
+  const settings = `<button type="button" class="site-settings" data-lab-menu-open aria-controls="lab-menu" aria-expanded="false">${unified ? "Display settings" : "Settings"}</button>`;
+  return '<!doctype html><html lang="en" class="one-html lab-html"'+(unified?' data-appearance-family="portfolio"':'')+'><head>'+
     '<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+
     '<meta name="theme-color" content="#f3f1e9"><meta name="color-scheme" content="light dark">'+
      '<script src="/laboratory-theme.js"></script>'+
@@ -275,6 +277,7 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
     '<link rel="stylesheet" href="/src/professional/research-studio.css">'+
     '<link rel="stylesheet" href="/src/professional/research-theme.css">'+
     '<link rel="stylesheet" href="/src/professional/site-navigation.css">'+
+    (unified?'<link rel="stylesheet" href="/portfolio-shell.css">':'')+
     '<script type="module" src="/src/professional/client.ts"></script>'+
     '<script type="module" src="/src/professional/one-screen.ts"></script>'+
     '<script type="module" src="/src/professional/research-facility.ts"></script>'+
@@ -284,12 +287,12 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
     '<a class="one-skip lab-skip" href="#one-stage">Skip to content</a>'+
     '<div class="lab-background" aria-hidden="true"><div class="lab-background-grid"></div>'+
     '<div class="lab-background-glow"></div></div>'+
-    renderSiteHeader(canonicalPath,{panels,controls:'<button type="button" class="site-settings" data-lab-menu-open aria-controls="lab-menu" aria-expanded="false">Settings</button>'})+
+    (unified?renderPortfolioHeader(canonicalPath,{settings}):renderSiteHeader(canonicalPath,{panels,controls:settings}))+
     (christmasArcade?winterBar():'')+
     '<dialog id="lab-menu" aria-labelledby="lab-menu-title"><div class="lab-menu-heading"><h2 id="lab-menu-title">Display settings</h2><button type="button" data-lab-menu-close>Close <span aria-hidden="true">×</span></button></div>'+appearanceControl+'<button type="button" class="lab-motion" data-lab-motion aria-pressed="true">MOTION ON</button></dialog>'+
     '<main id="one-stage" class="one-stage lab-stage" tabindex="-1">'+
     (notFound?view('home','<div class="lab-secondary"><div class="lab-section-intro"><p class="lab-overline">404 / WAYFINDING</p><h1>That page is <em>not here.</em></h1><p>Explore the work or return to the homepage.</p><a class="lab-action" href="/">Return home →</a></div></div>'):home)+research+systems+projects+portfolio+activity+notes+contact+'</main>'+
-    '<footer class="lab-footer"><div class="lab-footer-identity"><span>Devon Alan Akins</span><small>SCIENCE / SOFTWARE / SYSTEMS / EXPLORATION</small></div>'+renderSocialChannels(true)+'<div class="lab-footer-status"><span aria-hidden="true"></span>DEVON ALAN AKINS<small>Independent software, inquiry &amp; original work</small></div></footer>'+
+    (unified?renderPortfolioFooter(renderSocialChannels(true)):'<footer class="lab-footer"><div class="lab-footer-identity"><span>Devon Alan Akins</span><small>SCIENCE / SOFTWARE / SYSTEMS / EXPLORATION</small></div>'+renderSocialChannels(true)+'<div class="lab-footer-status"><span aria-hidden="true"></span>DEVON ALAN AKINS<small>Independent software, inquiry &amp; original work</small></div></footer>')+
     '</body></html>';
 }
 

@@ -1,12 +1,11 @@
+import { portfolioIcon, renderPortfolioHeader, renderPortfolioFooter } from "../../src/professional/portfolio-shell.mjs";
 import { notes } from "./program-notes.mjs";
 import { station } from "./station.mjs";
 import { pages, sectionHTML, escapeHTML as esc, theme } from "./portfolio.mjs";
 import { role, record, programs } from "./research-record.mjs";
 import { css } from "./research-style.mjs";
 export { css };
-export const script =
-  theme +
-  `
+export const portfolioInteractions = `
 const probe = document.querySelector('[data-probe]');
 if (probe) {
   const slider = probe.querySelector('input');
@@ -47,6 +46,8 @@ if (search) {
 }
 `;
 
+export const script = theme + portfolioInteractions;
+
 const nav = [
   ["Research", "/research/"],
   ["Engineering", "/work/"],
@@ -58,6 +59,19 @@ const nav = [
 const link = (href, title) => `<a href="${esc(href)}">${esc(title)}</a>`;
 const heading = (label, title, description) =>
   `<header class="page-head"><p class="kicker">${esc(label)}</p><h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></header>`;
+function detailBanner({title, description, artwork, icon, label = "", back}) {
+  return `<header class="pf-detail-banner pf-detail-${artwork}">
+    ${artwork === "merit" ? `<div class="pf-detail-emblem">${portfolioIcon("layers")}</div>` : `<img src="/portfolio/${artwork}.webp" alt="" width="640" height="425" decoding="async">`}
+    ${back ? `<a class="pf-detail-back" href="${back[0]}">${portfolioIcon("back")}${back[1]}</a>` : ""}
+    <span class="pf-detail-badge">${portfolioIcon(icon)}</span>
+    ${label ? `<span class="kicker">${label}</span>` : ""}
+    <h1>${title}</h1><p>${description}</p>
+  </header>`;
+}
+function jumpLinks(label, items, destinations = false) {
+  return `<nav class="pf-local-nav${destinations ? " pf-destination-nav" : ""}" aria-label="${label}">${items.map(([href,title]) =>
+    destinations ? `<a href="${esc(href)}">${esc(title)}${portfolioIcon("chevron")}</a>` : link(href,title)).join("")}</nav>`;
+}
 function rows(entries) {
   return entries
     .map(
@@ -81,8 +95,39 @@ function showcase() {
     <article class="showcase-card openlab-showcase"><div class="showcase-copy"><p class="kicker">Show in development · working title</p><h3>Open Lab Live.</h3><p>Science, engineering, building things and conversations with curious people. Follow the studio as I prepare the show.</p><div class="showcase-links">${link("/podcast/", "Podcast")}${link("/live/", "Live channel")}${link("/watch/", "Watch")}</div></div><svg class="broadcast-wave" viewBox="0 0 360 100" aria-hidden="true" focusable="false"><path d="M0 50H360" stroke="currentColor" opacity=".25"/><path d="M0 50H25L32 40L40 61L48 30L58 73L67 18L77 82L86 36L95 58L110 50H139L147 42L155 67L164 22L176 78L188 34L200 57L211 50H235L242 39L253 67L266 25L278 74L290 35L302 61L313 50H360" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="showcase-disclosure">Visit the existing channels for actual publication and broadcast status.</p></article>
   </div></section>`;
 }
-function home(portrait) {
-  return `<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
+const featureDestinations = [
+  ["/work/merit/", "Engineering / Merit", "Software and verifiable systems.", "code", "merit"],
+  ["/research/", "The Open Lab", "Independent research, modeling and computation.", "flask", "research"],
+  ["/developer/", "Developer Lab", "Apps, platforms and independent product testing.", "phone", "developer"],
+  ["/studio/#open-lab-live", "Open Lab Live", "A show in development.", "audio", "studio"],
+];
+
+function publicHome(portrait) {
+  const photo = portrait ? `<img class="pf-portrait" src="/professional/devon-portrait.avif" width="420" height="560" alt="Devon Alan Akins" fetchpriority="high">` : "";
+  const destinations = featureDestinations.map(([href,title,description,icon,art]) =>
+    `<li><a class="pf-tile" href="${href}">
+      <img src="/portfolio/${art}.webp" alt="" width="640" height="425" decoding="async">
+      <span class="pf-tile-icon pf-tile-${art}">${portfolioIcon(icon)}</span>
+      <span class="pf-tile-copy"><strong>${title}</strong><span>${description}</span></span>
+      <span class="pf-tile-next">${portfolioIcon("chevron")}</span>
+    </a></li>`).join("");
+  return `<section class="pf-home-hero" aria-labelledby="homepage-title">
+    <img class="pf-observatory" src="/portfolio/observatory-1920.webp" srcset="/portfolio/observatory-960.webp 960w, /portfolio/observatory-1920.webp 1920w" sizes="100vw" width="1920" height="739" alt="" fetchpriority="high">
+    <div class="pf-home-heading" itemscope itemtype="https://schema.org/Person">
+      <div class="pf-portrait-area">${photo}</div>
+      <div class="pf-home-copy">
+        <h1 id="homepage-title"><span itemprop="name">Devon Alan Akins</span><span aria-hidden="true">.</span></h1>
+        <p class="pf-role">Developer. Researcher. Creator.</p>
+        <p class="pf-bio" itemprop="description">Independent full-stack development, product testing and computational research. I build tools and test ideas in software and science.</p>
+        <div class="pf-actions"><a class="pf-action pf-action-primary" href="/work/">${portfolioIcon("arrow")}Explore work</a><a class="pf-action" href="/resume/">${portfolioIcon("document")}View résumé</a></div>
+      </div>
+    </div>
+    <ul class="pf-feature-strip" aria-label="Featured destinations">${destinations}</ul>
+  </section>`;
+}
+
+function home(portrait, _halfLife, _activity, production) {
+  return (production ? publicHome(portrait) : `<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>`) + `
   ${showcase()}
   <section class="feature homepage-experiment"><div><p class="kicker">Try an experiment from the Open Lab</p><h2>Where does a model stop explaining?</h2><p>Move through four time units in an idealized elimination model. This teaching instrument makes no clinical predictions.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart(1, true)}</section>
   <section class="identity-section" aria-labelledby="identity-heading"><p class="kicker">What I do</p><h2 id="identity-heading">Build. Test. Learn. Share.</h2><div class="identity-grid">
@@ -151,14 +196,26 @@ function programPage(program, h) {
 }
 const meritSource =
   "https://github.com/devonalanakins/merit/tree/172da56de88e3f3c78b3c4137efc7568839373bd";
-function merit() {
-  return (
-    heading(
+function merit(_portrait, _h, _activity, production) {
+  const hero = production ? detailBanner({
+    title: "Merit", description: "An open-source toolkit for connecting engineering requirements, checks and review evidence.",
+    artwork: "merit", icon: "layers", back: ["/work/", "Work"],
+  }) : heading(
       "Engineering case study · open source",
       "Merit",
       "A passing check is easy to cite. Did it test the requirement the reviewer actually approved?",
-    ) +
-    rows([
+    );
+  const workflow = [
+    ["document", "Source", "Record the requirements."],
+    ["search", "Check", "Compare the receipt to the contract."],
+    ["layers", "Evidence", "Inspect sources and test results."],
+    ["check", "Review", "Record the human decision."],
+  ];
+  return hero + (production ? jumpLinks("Merit sections", [["#merit-workflow","Workflow"],["#merit-details","Implementation"],[meritSource,"Repository"]]) +
+    `<section class="pf-workflow" id="merit-workflow" aria-labelledby="merit-workflow-title"><h2 id="merit-workflow-title">Source and evidence workflow</h2>
+      <ol>${workflow.map(([icon,title,description]) => `<li>${portfolioIcon(icon)}<strong>${title}</strong><span>${description}</span></li>`).join("")}</ol>
+      <p>Illustration of a review workflow.</p>
+    </section>` : "") + `<section id="merit-details" aria-label="Merit implementation">` + rows([
       [
         "Problem",
         "Keep the original requirements in view",
@@ -183,8 +240,7 @@ function merit() {
         meritSource,
         "Inspect the tested source",
       ],
-    ])
-  );
+    ]) + "</section>";
 }
 const catalog = new Map(
   Object.entries(pages).map(([path, page]) => [
@@ -196,13 +252,23 @@ catalog.set("/", ["Full-stack developer, product tester & researcher", home]);
 catalog.set("/resume/", ["Experience & credentials", resume]);
 catalog.set("/research/", [
   "Research",
-  () =>
-    heading(
-      "Independent laboratory",
-      "Research programs",
-      "Questions about brains, behavior and computation, with room for uncertain answers.",
-    ) +
-    rows(
+  (_portrait, _h, _activity, production) =>
+    (production ? detailBanner({
+      title: "The Open Lab", label: "Research", description: "Independent inquiry into brains, behavior and computation.",
+      artwork: "research", icon: "flask",
+    }) + jumpLinks("Open Lab sections", [["#research-programs","Programs"],["#research-method","Methods"],["#learning-model","Learning model"]]) +
+    `<section class="pf-learning-panel" id="learning-model" aria-labelledby="learning-model-title">
+      <div><h2 id="learning-model-title">Computational psychopharmacology</h2>
+      <p>Work through the assumptions and calculations of a simple elimination model.</p></div>
+      <ol>${[
+        ["/research/psychopharmacology/", "Foundations", "Read the model and its assumptions."],
+        ["/research/psychopharmacology/?h=2", "Computation", "Change the half-life and inspect the curve."],
+        ["/research/criticality/", "Neural systems", "Explore the criticality literature study."],
+        ["/research/mathematics/", "Mathematics", "See how calculations and limitations are recorded."],
+      ].map(([href,title,description]) => `<li><a href="${href}"><strong>${title}</strong><span>${description}</span></a></li>`).join("")}</ol>
+    </section>` :
+    heading("Independent laboratory", "Research programs", "Questions about brains, behavior and computation, with room for uncertain answers.")) +
+    '<section id="research-programs" class="pf-programs" aria-label="Research programs">' + rows(
       programs.map(([slug, title, status, q]) => [
         status,
         title,
@@ -211,7 +277,7 @@ catalog.set("/research/", [
         "Read program",
       ]),
     ) +
-    "<h2>Research methodology</h2><p>" +
+    '</section><h2 id="research-method">Research methodology</h2><p>' +
     method +
     "</p>",
 ]);
@@ -264,11 +330,15 @@ catalog.set("/work/", [
 
 catalog.set("/developer/", [
   "Developer & product lab",
-  () =>
-    `<section class="developer-hero"><p class="kicker">Developer & product lab</p><h1>Built to be used.<br>Designed to be tested.</h1><p class="lede">I’m an independent full-stack developer and Apple product tester. I explore how software and hardware work together in everyday life, then use those lessons to improve what I build.</p><div class="actions">${link("/work/", "Engineering portfolio")}${link("https://github.com/devonalanakins", "Public GitHub profile")}</div></section>
+  (_portrait, _h, _activity, production) =>
+    (production ? detailBanner({
+      title: "Developer Lab", description: "Applications, Apple platforms and independent product testing.",
+      artwork: "developer", icon: "code",
+    }) + jumpLinks("Developer Lab sections", [["#practice-heading","Apps and tools"],["#testing","Product testing"],["#resources-heading","Resources"]], true) :
+    `<section class="developer-hero"><p class="kicker">Developer & product lab</p><h1>Built to be used.<br>Designed to be tested.</h1><p class="lede">I’m an independent full-stack developer and Apple product tester. I explore how software and hardware work together in everyday life, then use those lessons to improve what I build.</p><div class="actions">${link("/work/", "Engineering portfolio")}${link("https://github.com/devonalanakins", "Public GitHub profile")}</div></section>`) + `
     <section class="developer-practice" aria-labelledby="practice-heading"><h2 id="practice-heading">From idea to experience.</h2><div class="developer-grid">
       <article class="developer-card developer-card-wide"><p class="kicker">01 / Build</p><h3>Full-stack software</h3><p>Accessible web interfaces, native Apple-platform experiments, server-side applications and self-hostable systems.</p><div class="developer-tags"><span>SwiftUI</span><span>WidgetKit</span><span>ActivityKit</span><span>JavaScript</span></div><p>My historical IREN iOS source is archived and depends on retired services. It is not a current distributable app.</p>${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Inspect archived native source →")}</article>
-      <article class="developer-card"><p class="kicker">02 / Test</p><h3>Everyday technology</h3><p>Independent Apple product testing with attention to accessibility, reliability, integration and usability. My interests include smart-home systems and more accessible everyday technology.</p></article>
+      <article class="developer-card" id="testing"><p class="kicker">Product testing</p><h3>Everyday technology</h3><p>Independent Apple product testing with attention to accessibility, reliability, integration and usability. My interests include smart-home systems and more accessible everyday technology.</p></article>
       <article class="developer-card"><p class="kicker">03 / Verify</p><h3>Evidence over claims</h3><p>State the expected behavior, record reproducible steps, compare outcomes, and separate a defect from an untested assumption.</p>${link("/work/merit/", "Explore Merit →")}</article>
     </div></section>
     <section aria-labelledby="resources-heading"><h2 id="resources-heading">Developer ecosystem.</h2><p class="lede">Official resources for development and testing. These are reference links, not claims of enrollment or certification.</p><div class="developer-resources">
@@ -309,12 +379,17 @@ catalog.set("/writing/", [
 ]);
 catalog.set("/studio/", [
   "Living workshop",
-  () =>
-    heading(
-      "Studio",
-      "The living workshop",
-      "Explore the places where I read, build, play and learn. Open any room to see the work behind it.",
-    ) +
+  (_portrait, _h, _activity, production) =>
+    (production ? '<div id="open-lab-live">' + detailBanner({
+      title: "Open Lab Live", label: "Studio", description: "A show in development about science, engineering and making things.",
+      artwork: "studio", icon: "audio",
+    }) + '</div>' + jumpLinks("Open Lab Live destinations", [["/podcast/","The show and episodes"],["#studio-topics","Topics"],["#studio-guests","Guests"],["/watch/","Watch"]], true) +
+    `<section class="pf-studio-notes" aria-label="Open Lab Live details">
+      <article id="studio-topics"><h2>Topics</h2><p>Science, software engineering and practical builds.</p></article>
+      <article id="studio-guests"><h2>Guests</h2><p>Guest announcements will appear as interviews are confirmed.</p></article>
+      ${jumpLinks("Studio tools", [["/live/","Live channel"],["/setup/","Studio setup"]])}
+    </section>` :
+    heading("Studio", "The living workshop", "Explore the places where I read, build, play and learn. Open any room to see the work behind it.")) +
     station() +
     workshopRooms(),
 ]);
@@ -521,6 +596,17 @@ export function renderJanuary(
   const metadata = production
     ? `<link rel="canonical" href="${esc(canonical)}"><meta name="description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)} · Devon Alan Akins"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="https://devonakins.com/social-card.jpg"><link rel="icon" href="/favicon.svg" type="image/svg+xml">`
     : '<meta name="robots" content="noindex,nofollow">';
+  if (production) {
+    const pageClass = path === "/" ? "pf-home" : "pf-inner";
+    return `<!doctype html><html lang="en" data-appearance-family="portfolio"><head>
+      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+      <meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">
+      <script src="/laboratory-theme.js"></script>${metadata}<title>${esc(title)} · Devon Alan Akins</title>
+      <link rel="stylesheet" href="/portfolio.css"><link rel="stylesheet" href="/portfolio-shell.css">
+      <script defer src="/portfolio-theme.js"></script></head>
+      <body class="pf-page ${pageClass}"><a class="skip pf-skip" href="#main">Skip to content</a>${renderPortfolioHeader(path)}
+      <main id="main" tabindex="-1">${render(portrait,h,activity,true)}</main>${renderPortfolioFooter()}</body></html>`;
+  }
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav class="desktop-nav" aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><select class="mast-appearance" data-portfolio-appearance aria-label="Appearance" hidden><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}<a href="/contact/">Contact</a><a href="/index/">Search</a></nav></details></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
     ["Christmas ’93 Arcade", "https://devonakins.com/christmas/"],
     ["About", "/about/"],

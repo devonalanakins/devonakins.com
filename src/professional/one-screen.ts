@@ -127,6 +127,7 @@ tabs.forEach(tab=>{
 buttons.forEach(button=>button.addEventListener("click",event=>{
   if(button instanceof HTMLAnchorElement&&event instanceof MouseEvent&&
       (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0))return;
+  if (laboratory && document.documentElement.dataset.appearanceFamily === "portfolio" && button instanceof HTMLAnchorElement) return;
   const next=button.dataset.oneGo||"";
   if(known(next)){event.preventDefault();show(next,true);}
 }));

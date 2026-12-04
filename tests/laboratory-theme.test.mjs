@@ -20,7 +20,7 @@ function harness({dark=false,saved=null,blocked=false}={}){
     documentElement:{dataset:{}},
     readyState:'loading',
     querySelector:()=>meta,
-    querySelectorAll:()=>controls,
+    querySelectorAll:selector=>selector==='[data-lab-theme-select]'?controls:[],
     addEventListener:(event,callback)=>{events[event]=callback}
   };
   const media={matches:dark,addEventListener:(event,callback)=>{events['media-'+event]=callback}};
