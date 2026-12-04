@@ -50,6 +50,7 @@ if (search) {
 const nav = [
   ["Research", "/research/"],
   ["Engineering", "/work/"],
+  ["Developer", "/developer/"],
   ["Writing", "/writing/"],
   ["Studio", "/studio/"],
   ["Résumé", "/resume/"],
@@ -77,7 +78,7 @@ function home(portrait) {
   return `<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
   <section class="identity-section" aria-labelledby="identity-heading"><p class="kicker">What I do</p><h2 id="identity-heading">Build. Test. Learn. Share.</h2><div class="identity-grid">
     <article class="identity-tile"><span class="tile-index">01 / Engineering</span><h3>Full-stack development</h3><p>Open-source applications, accessible interfaces, server-side systems and the engineering evidence behind them.</p>${link("/work/", "Explore engineering →")}</article>
-    <article class="identity-tile"><span class="tile-index">02 / Apple platforms</span><h3>Products & developer tools</h3><p>Independent Apple product testing, platform development and a focus on the quality of the everyday experience. My archived SwiftUI work is available for review.</p>${link("/work/", "Apple development & testing →")}</article>
+    <article class="identity-tile"><span class="tile-index">02 / Apple platforms</span><h3>Products & developer tools</h3><p>Independent Apple product testing, platform development and a focus on the quality of the everyday experience. My archived SwiftUI work is available for review.</p>${link("/developer/", "Apple development & testing →")}</article>
     <article class="identity-tile"><span class="tile-index">03 / The Open Lab</span><h3>Computational research</h3><p>Mathematics, physics, neuroscience and computational psychopharmacology. Experiments, assumptions and limitations in the open.</p>${link("/research/", "Explore research →")}</article>
     <article class="identity-tile"><span class="tile-index">04 / The person</span><h3>Beyond the screen</h3><p>Fatherhood, writing, Formula 1, classic games, gardening and making things in the workshop. Curiosity is part of life, not just work.</p>${link("/studio/", "Explore my studio →")}</article>
   </div></section>
@@ -217,7 +218,7 @@ catalog.set("/work/", [
       "Engineering",
       "Source, decisions and evidence from my software projects.",
     ) +
-    `<section class="apple-practice" id="apple-development"><p class="kicker">Apple platforms</p><h2>Developing and testing products.</h2><p>My work includes independent Apple product testing and Apple-platform development. I care about responsive, accessible interfaces, privacy, useful feedback and the details that make software feel natural to use.</p><p>Explore my archived IREN iOS source for SwiftUI, WidgetKit and ActivityKit experiments. It is historical source work, not a current App Store release. Apple employment, formal certification, developer-program enrollment and product-review arrangements are not asserted here.</p><div class="actions">${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Explore archived iOS source")}${link("https://developer.apple.com/", "Apple developer resources")}</div></section>` +
+    `<section class="apple-practice" id="apple-development"><p class="kicker">Apple platforms</p><h2>Developing and testing products.</h2><p>My work includes independent Apple product testing and Apple-platform development. I care about responsive, accessible interfaces, privacy, useful feedback and the details that make software feel natural to use.</p><p>Explore my archived IREN iOS source for SwiftUI, WidgetKit and ActivityKit experiments. It is historical source work, not a current App Store release. Apple employment, formal certification, developer-program enrollment and product-review arrangements are not asserted here.</p><div class="actions">${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Explore archived iOS source")}${link("/developer/", "Developer & product lab")}</div></section>` +
     rows([
       [
         "Case study",
@@ -251,6 +252,25 @@ catalog.set("/work/", [
         "Inspect website source",
       ],
     ]),
+]);
+
+catalog.set("/developer/", [
+  "Developer & product lab",
+  () =>
+    `<section class="developer-hero"><p class="kicker">Developer & product lab</p><h1>Built to be used.<br>Designed to be tested.</h1><p class="lede">I’m an independent full-stack developer and Apple product tester. I explore how software and hardware work together in everyday life, then use those lessons to improve what I build.</p><div class="actions">${link("/work/", "Engineering portfolio")}${link("https://github.com/devonalanakins", "Public GitHub profile")}</div></section>
+    <section class="developer-practice" aria-labelledby="practice-heading"><h2 id="practice-heading">From idea to experience.</h2><div class="developer-grid">
+      <article class="developer-card developer-card-wide"><p class="kicker">01 / Build</p><h3>Full-stack software</h3><p>Accessible web interfaces, native Apple-platform experiments, server-side applications and self-hostable systems.</p><div class="developer-tags"><span>SwiftUI</span><span>WidgetKit</span><span>ActivityKit</span><span>JavaScript</span></div><p>My historical IREN iOS source is archived and depends on retired services. It is not a current distributable app.</p>${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Inspect archived native source →")}</article>
+      <article class="developer-card"><p class="kicker">02 / Test</p><h3>Everyday technology</h3><p>Independent Apple product testing with attention to accessibility, reliability, integration and usability. My interests include smart-home systems and more accessible everyday technology.</p></article>
+      <article class="developer-card"><p class="kicker">03 / Verify</p><h3>Evidence over claims</h3><p>State the expected behavior, record reproducible steps, compare outcomes, and separate a defect from an untested assumption.</p>${link("/work/merit/", "Explore Merit →")}</article>
+    </div></section>
+    <section aria-labelledby="resources-heading"><h2 id="resources-heading">Developer ecosystem.</h2><p class="lede">Official resources for development and testing. These are reference links, not claims of enrollment or certification.</p><div class="developer-resources">
+      ${rows([
+        ["Apple", "Apple Developer Program", "Native application development and distribution resources.", "https://developer.apple.com/programs/", "Visit Apple Developer"],
+        ["Apple", "Apple Beta Software Program", "Pre-release operating system testing and feedback.", "https://beta.apple.com/", "Visit Apple Beta"],
+        ["Apple", "TestFlight", "Beta application testing and feedback.", "https://developer.apple.com/testflight/", "Explore TestFlight"],
+        ["Open source", "GitHub", "My public repositories and engineering history.", "https://github.com/devonalanakins", "Explore my GitHub profile"],
+      ])}
+    </div></section><section class="developer-note"><h2>Testing in public, responsibly.</h2><p>I share my own code, reproducible observations and appropriate public information. Private beta material, credentials and unpublished third-party work stay private. Program memberships and released apps require evidence before they appear here.</p></section>`,
 ]);
 catalog.set("/writing/", [
   "Writing",
@@ -496,6 +516,7 @@ export function renderJanuary(
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav class="desktop-nav" aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><button type="button" data-theme-toggle hidden>Dark mode</button></div><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}<a href="/contact/">Contact</a><a href="/index/">Search</a></nav></details></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
     ["Christmas ’93 Arcade", "https://devonakins.com/christmas/"],
     ["About", "/about/"],
+    ["Developer", "/developer/"],
     ["Live", "/live/"],
     ["Activity", "/activity/"],
     ["Search", "/index/"],

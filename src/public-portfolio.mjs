@@ -6,6 +6,7 @@ export const publicPages = new Set([
   "/",
   "/work/",
   "/work/merit/",
+  "/developer/",
   "/research/",
   "/research/psychopharmacology/",
   "/research/criticality/",

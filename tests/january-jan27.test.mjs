@@ -131,3 +131,14 @@ test("identity revision retains accessible routes and evidence-qualified Apple w
   assert.match(work, /developer-program enrollment and product-review arrangements are not asserted/);
   assert.match(css, /\.mobile-menu\[open\]/);
 });
+
+test("developer hub distinguishes archived source from program membership", () => {
+  const html = renderJanuary("/developer/", true);
+  assert.ok(routes.includes("/developer/"));
+  assert.match(html, /independent full-stack developer and Apple product tester/);
+  assert.match(html, /reference links, not claims of enrollment or certification/);
+  assert.match(html, /not a current distributable app/);
+  for (const href of ["https://developer.apple.com/programs/", "https://beta.apple.com/", "https://developer.apple.com/testflight/"])
+    assert.ok(html.includes('href="' + href + '"'), href);
+  assert.match(renderJanuary("/", true), /href="\/developer\/"/);
+});

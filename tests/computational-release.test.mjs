@@ -51,3 +51,13 @@ test("public renderer publishes reviewed paths and delegates protected and seaso
     "https://devonakins.com/research/psychopharmacology/?h=2",
   );
 });
+
+test("developer hub is explicitly public while the preview host is not", async () => {
+  const get = (path, init = {}) => publicPortfolio(new Request("https://devonakins.com" + path, init));
+  const page = await get("/developer/");
+  assert.equal(page.status, 200);
+  assert.ok((await page.text()).includes('rel="canonical" href="https://devonakins.com/developer/"'));
+  assert.equal((await get("/developer")).headers.get("Location"), "https://devonakins.com/developer/");
+  assert.equal(await (await get("/developer/", { method: "HEAD" })).text(), "");
+  assert.equal(await publicPortfolio(new Request("https://jan27.devonakins.com/developer/")), null);
+});

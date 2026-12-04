@@ -40,12 +40,15 @@ try:
                 page.set_viewport_size({"width":width,"height":900})
                 for theme in ["light","dark"]:
                     page.emulate_media(color_scheme=theme)
-                    for path in ["/","/work/","/research/psychopharmacology/?h=2","/studio/","/index/","/contact/"]:
+                    for path in ["/","/work/","/developer/","/research/psychopharmacology/?h=2","/studio/","/index/","/contact/"]:
                         assert page.goto(origin+path).ok,path
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(engine,width,path)
                     page.goto(origin)
                     if width in (390,1440):
                         page.screenshot(path=out/f"{engine}-{width}-{theme}.png",full_page=True)
+                        page.goto(origin+"/developer/")
+                        page.screenshot(path=out/f"{engine}-developer-{width}-{theme}.png",full_page=True)
+                        page.goto(origin)
                     values=page.evaluate("""() => {const n=performance.getEntriesByType('navigation')[0];return {domMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,n.transferSize)}}""")
                     metrics.append(dict(engine=engine,width=width,theme=theme,**values))
             # Native disclosure must work on phone widths without a JavaScript menu.
@@ -59,6 +62,10 @@ try:
             page.locator(".mobile-menu nav").get_by_role("link",name="Engineering").click()
             assert page.url.endswith("/work/")
             assert page.locator("#apple-development").is_visible()
+            page.get_by_role("link",name="Developer & product lab",exact=True).click()
+            assert page.url.endswith("/developer/")
+            assert page.get_by_role("heading",name="Developer ecosystem.").is_visible()
+            assert page.locator('a[href="https://developer.apple.com/programs/"]').count()==1
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
             page.get_by_role("link",name="Open the model").click()
@@ -76,7 +83,7 @@ try:
             with page.expect_download() as transfer:page.locator("a[download]").first.click()
             assert transfer.value.path().read_bytes().startswith(b"%PDF-")
             axe=(root/"node_modules/axe-core/axe.min.js").read_text()
-            for path in ["/","/studio/","/research/psychopharmacology/","/index/","/contact/","/work/"]:
+            for path in ["/","/studio/","/research/psychopharmacology/","/index/","/contact/","/work/","/developer/"]:
                 page.goto(origin+path);page.evaluate(axe)
                 violations=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>v.id)""")
                 assert not violations,(path,violations)
