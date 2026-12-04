@@ -125,6 +125,8 @@
   .pf-page .item h3, .pf-page .item h2 { font-size: clamp(1.15rem,2.2vw,1.6rem) }
   .pf-page .item a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600 }
   .pf-page .developer-hero { background: var(--pf-surface); border-color: var(--pf-line) }
+  .pf-page .presets a:not([aria-current]) { background: var(--pf-surface); color: var(--pf-ink); border-color: var(--pf-line); }
+  .pf-page .presets a[aria-current] { background: var(--pf-action); color: white; border-color: var(--pf-action); }
   .pf-page .plot, .pf-page .feature .plot { background: #12223a; border-color: #597ca4 }
 
   .pf-home { --pf-width: min(1180px, calc(100% - 2 * var(--pf-gutter))); }
