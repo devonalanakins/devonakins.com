@@ -233,6 +233,11 @@ jobs:
           else
             node scripts/verify-live.mjs
           fi
+      - name: Verify real public computational portfolio interactions
+        if: inputs.release_variant == 'computational'
+        env:
+          COMPUTATIONAL_LIVE_ORIGIN: https://devonakins.com
+        run: python3 scripts/january/production-browser.py --engines chromium webkit
       - name: Verify live cinematic rendering and navigation in both engines
         if: inputs.release_variant == 'laboratory'
         env:

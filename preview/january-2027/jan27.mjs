@@ -125,12 +125,12 @@ const researchPath = (slug) => "/research/" + slug + "/";
 const method =
   "I start with a question and the literature, write down assumptions, implement the model and run an experiment. I document failures and limitations so another person can check the result before publication.";
 function numericalCheck(h) {
-  const exact = h / Math.log(2) * (1 - 2 ** (-4 / h));
-  const values = [4, 8, 16, 32].map(n => {
+  const exact = (h / Math.log(2)) * (1 - 2 ** (-4 / h));
+  const values = [4, 8, 16, 32].map((n) => {
     const width = 4 / n;
     let area = 0;
     for (let i = 0; i < n; i++) area += width * 2 ** (-((i + 0.5) * width) / h);
-    return `<tr><th scope="row">${n}</th><td>${area.toFixed(5)}</td><td>${Math.abs(exact-area).toFixed(5)}</td></tr>`;
+    return `<tr><th scope="row">${n}</th><td>${area.toFixed(5)}</td><td>${Math.abs(exact - area).toFixed(5)}</td></tr>`;
   });
   return `<details class="integration"><summary>Check the integral numerically</summary><p>The area under this normalized curve over four time units is h(1 − 2<sup>−4/h</sup>)/ln 2 = ${exact.toFixed(5)} time units. Divide that interval into equal bins and evaluate each rectangle at its midpoint. Change the half-life above to compare results.</p><table><caption>Midpoint integration for h = ${h}</caption><thead><tr><th>Bins</th><th>Area</th><th>Absolute error</th></tr></thead><tbody>${values.join("")}</tbody></table><p><a href="https://github.com/devonalanakins/devonakins.com/blob/main/preview/january-2027/jan27.mjs">Read the calculation in source</a></p></details>`;
 }
@@ -246,11 +246,17 @@ catalog.set("/work/", [
       [
         "Public repository",
         "Rhen",
-        "The public default branch at revision 297ca45 contains a README. Language design is a developing interest. Implementation and release status remain unverified.",
-        "https://github.com/devonalanakins/rhen/tree/297ca4519c70ad8985e17c9886b995ad509470c7",
-        "Inspect public revision",
+        "An unmerged language prototype translates a small source language and represents its operations in a versioned intermediate form. I checked the M1A reference evaluator at 361985c. All 37 tests passed.",
+        "https://devonakins.com/work/rhen-language/",
+        "Read the language case study",
       ],
-      ["Project archive","Engineering case studies","Read the existing public architecture and verification notes for individual systems.","/portfolio/","Visit the engineering archive"],
+      [
+        "Project archive",
+        "Engineering case studies",
+        "Read the existing public architecture and verification notes for individual systems.",
+        "https://devonakins.com/portfolio/",
+        "Visit the engineering archive",
+      ],
       ...pages["/work/"].items.filter(
         (row) => !["Merit", "Rhen", "DevonAkins.com"].includes(row[1]),
       ),

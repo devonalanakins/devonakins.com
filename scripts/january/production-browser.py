@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import signal
 import shutil
 import subprocess
 from playwright.sync_api import sync_playwright
@@ -13,8 +14,10 @@ out.mkdir(exist_ok=True,parents=True)
 parser=argparse.ArgumentParser()
 parser.add_argument("--engines",nargs="+",default=["chromium","webkit"])
 args=parser.parse_args()
-server=subprocess.Popen(["node","scripts/january/production-server.mjs"],cwd=root,stdout=subprocess.PIPE,text=True)
-origin="http://127.0.0.1:"+server.stdout.readline().strip()
+live=os.getenv("COMPUTATIONAL_LIVE_ORIGIN")
+if live and live!="https://devonakins.com":raise ValueError("Unexpected production hostname")
+server=None if live else subprocess.Popen(["node","scripts/january/production-server.mjs"],cwd=root,stdout=subprocess.PIPE,text=True,start_new_session=True)
+origin=live or ("https://127.0.0.1:"+server.stdout.readline().strip())
 metrics=[]
 try:
     with sync_playwright() as driver:
@@ -25,7 +28,12 @@ try:
             if engine=="webkit" and os.getenv("WEBKIT_EXECUTABLE"):
                 opts["executable_path"]=os.environ["WEBKIT_EXECUTABLE"]
             browser=getattr(driver,engine).launch(**opts)
-            page=browser.new_page(reduced_motion="reduce")
+            cold=browser.new_page(ignore_https_errors=not live)
+            cold.goto(origin,wait_until="networkidle")
+            cold_sample=cold.evaluate("""()=>{const n=performance.getEntriesByType('navigation')[0];return {domMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,n.transferSize)}}""")
+            metrics.append(dict(engine=engine,sample="cold",**cold_sample))
+            cold.close()
+            page=browser.new_page(reduced_motion="reduce",ignore_https_errors=not live)
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
             for width in [320,390,430,768,1024,1440,1920]:
@@ -54,13 +62,14 @@ try:
             assert page.url.endswith("/research/grainit/")
             page.goto(origin+"/contact/");assert page.locator('a[href="mailto:hello@devonakins.com"]').count()
             page.goto(origin+"/resume/")
-            with page.expect_download():page.locator("a[download]").first.click()
+            with page.expect_download() as transfer:page.locator("a[download]").first.click()
+            assert transfer.value.path().read_bytes().startswith(b"%PDF-")
             axe=(root/"node_modules/axe-core/axe.min.js").read_text()
             for path in ["/","/studio/","/research/psychopharmacology/","/index/","/contact/","/work/"]:
                 page.goto(origin+path);page.evaluate(axe)
                 violations=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>v.id)""")
                 assert not violations,(path,violations)
-            offline=browser.new_page(java_script_enabled=False)
+            offline=browser.new_page(java_script_enabled=False,ignore_https_errors=not live)
             offline.route("**/portrait.webp",lambda route:route.abort())
             offline.goto(origin);offline.get_by_role("link",name="Open the model").click()
             offline.get_by_role("link",name="Half-life 2",exact=True).click()
@@ -70,4 +79,5 @@ try:
     (out/"performance.json").write_text(json.dumps(metrics,indent=2))
     print(f"Passed seven widths, light and dark, interactions and offline-resource fallback for {args.engines}.")
 finally:
-    server.terminate();server.wait()
+    if server:
+        os.killpg(server.pid,signal.SIGTERM);server.wait()

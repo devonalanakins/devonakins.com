@@ -1,22 +1,63 @@
-import http from "node:http";
-import worker from "../../.release/worker.mjs";
-import { Readable } from "node:stream";
-const server = http.createServer(async (req, res) => {
+// Test the packaged release in local workerd with the same HTTPS behavior as the apex.
+// No remote bindings, custom domains or persistent production credentials are used.
+import net from "node:net";
+import { mkdir, open, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { resolve } from "node:path";
+import { localWorkerRequest } from "../local-worker-request.mjs";
+
+const directory = resolve(".artifacts/computational-runtime");
+await mkdir(directory, { recursive: true });
+const socket = net.createServer();
+await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
+const port = socket.address().port;
+await new Promise((resolve) => socket.close(resolve));
+const config = {
+  name: "computational-local-review",
+  main: resolve(".release/worker.mjs"),
+  compatibility_date: "2026-10-29",
+  workers_dev: false,
+};
+const filename = directory + "/config.json";
+await writeFile(filename, JSON.stringify(config));
+const log = await open(directory + "/workerd.log", "w");
+const child = spawn(
+  "npx",
+  [
+    "--yes",
+    "wrangler@4.158.0",
+    "dev",
+    "--local",
+    "--config",
+    filename,
+    "--ip",
+    "127.0.0.1",
+    "--port",
+    String(port),
+    "--local-protocol=https",
+  ],
+  {
+    stdio: ["ignore", log.fd, log.fd],
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+  },
+);
+await log.close();
+const origin = "https://127.0.0.1:" + port;
+let ready = false;
+for (let i = 0; i < 150; i++) {
+  if (child.exitCode !== null)
+    throw Error("Local workerd exited. See " + directory + "/workerd.log");
   try {
-    const response = await worker.fetch(
-      new Request("https://devonakins.com" + req.url, {
-        method: req.method,
-        headers: req.headers,
-      }),
-      {},
-      {},
-    );
-    res.writeHead(response.status, Object.fromEntries(response.headers));
-    if (response.body) Readable.fromWeb(response.body).pipe(res);
-    else res.end();
-  } catch {
-    res.writeHead(500);
-    res.end();
-  }
-});
-server.listen(0, "127.0.0.1", () => console.log(server.address().port));
+    const response = await localWorkerRequest(origin, "/_health");
+    if ((await response.json()).variant === "computational") {
+      ready = true;
+      break;
+    }
+  } catch {}
+  await new Promise((resolve) => setTimeout(resolve, 400));
+}
+if (!ready)
+  throw Error(
+    "Local workerd failed readiness. See " + directory + "/workerd.log",
+  );
+console.log(port);
