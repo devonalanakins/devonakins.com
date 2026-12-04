@@ -153,4 +153,12 @@ html[data-theme=dark]{color-scheme:dark;--paper:#101e2b;--ink:#f2f0e6;--muted:#b
   .showcase-card a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
   @media(max-width:760px){.showcase-grid{grid-template-columns:1fr}.openlab-showcase{grid-column:auto;grid-template-columns:1fr}.showcase-heading{align-items:start}.device-study{min-height:190px}.showcase-card{padding:1.2rem}.homepage-experiment{grid-template-columns:1fr}}
 }
+
+/* Shared appearance control follows the native form affordance. */
+@media screen {
+  .mast .mast-appearance{font:600 .82rem/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:44px;max-width:100%;padding:.4rem .55rem;cursor:pointer}
+  .mast .mast-appearance[hidden]{display:none}
+  .mast .mast-appearance:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  @media(max-width:640px){.mast .mast-appearance{font-size:.78rem;padding:.35rem .3rem}}
+}
 `;

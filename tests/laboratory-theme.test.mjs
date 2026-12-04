@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
+import {theme as portfolioTheme} from '../preview/january-2027/portfolio.mjs';
 
 const script=await readFile(new URL('../public/laboratory-theme.js',import.meta.url),'utf8');
 const style=await readFile(new URL('../src/professional/research-theme.css',import.meta.url),'utf8');
@@ -80,4 +81,33 @@ test('dark styles cover reading surfaces, navigation, form controls and focus',(
   }
   assert.match(style,/html\.lab-html\[data-theme="dark"\]/);
   assert.doesNotMatch(script,/fetch\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+});
+
+test('portfolio appearance uses the same persisted preference as legacy routes',()=>{
+  const stored=new Map([['portfolio-theme','dark']]);
+  const events={};
+  const select={value:'system',hidden:true,addEventListener(_,cb){this.change=cb}};
+  const root={dataset:{}};
+  const media={matches:false,addEventListener(_,cb){events.media=cb}};
+  const window={
+    matchMedia:()=>media,addEventListener:(event,cb)=>{events[event]=cb},
+    localStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)}
+  };
+  const document={documentElement:root,querySelector:selector=>selector==='[data-portfolio-appearance]'?select:null};
+  runInNewContext(portfolioTheme,{document,window});
+  assert.equal(root.dataset.theme,'dark');
+  assert.equal(stored.get('devonakins.appearance.v1'),'dark');
+  assert.equal(stored.has('portfolio-theme'),false);
+  assert.equal(select.hidden,false);
+  select.value='light';select.change();
+  assert.equal(root.dataset.theme,'light');
+  assert.equal(stored.get('devonakins.appearance.v1'),'light');
+  assert.equal(harness({saved:stored.get('devonakins.appearance.v1')}).root.dataset.theme,'light');
+  select.value='system';select.change();
+  assert.equal(stored.has('devonakins.appearance.v1'),false);
+  media.matches=true;events.media();
+  assert.equal(root.dataset.theme,'dark');
+  stored.set('devonakins.appearance.v1','light');events.storage({key:'devonakins.appearance.v1'});
+  assert.equal(root.dataset.theme,'light');
+  assert.equal(select.value,'light');
 });

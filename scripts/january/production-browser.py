@@ -40,7 +40,7 @@ try:
                 page.set_viewport_size({"width":width,"height":900})
                 for theme in ["light","dark"]:
                     page.emulate_media(color_scheme=theme)
-                    for path in ["/","/work/","/developer/","/research/psychopharmacology/?h=2","/studio/","/index/","/contact/"]:
+                    for path in ["/","/work/","/developer/","/research/psychopharmacology/?h=2","/studio/","/index/","/contact/","/resume/","/podcast/","/watch/","/courses/","/setup/","/about/"]:
                         assert page.goto(origin+path).ok,path
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(engine,width,path)
                     page.goto(origin)
@@ -48,9 +48,25 @@ try:
                         page.screenshot(path=out/f"{engine}-{width}-{theme}.png",full_page=True)
                         page.goto(origin+"/developer/")
                         page.screenshot(path=out/f"{engine}-developer-{width}-{theme}.png",full_page=True)
+                        page.goto(origin+"/resume/")
+                        page.screenshot(path=out/f"{engine}-resume-{width}-{theme}.png",full_page=True)
+                        page.goto(origin+"/podcast/")
+                        page.screenshot(path=out/f"{engine}-podcast-{width}-{theme}.png",full_page=True)
                         page.goto(origin)
                     values=page.evaluate("""() => {const n=performance.getEntriesByType('navigation')[0];return {domMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,n.transferSize)}}""")
                     metrics.append(dict(engine=engine,width=width,theme=theme,**values))
+            # Shared appearance is retained across the new and legacy page renderers.
+            page.goto(origin)
+            page.locator("[data-portfolio-appearance]").select_option("dark")
+            assert page.locator("html").get_attribute("data-theme")=="dark"
+            page.goto(origin+"/resume/")
+            assert page.locator("html").get_attribute("data-theme")=="dark"
+            assert page.locator("[data-lab-theme-select]").first.input_value()=="dark"
+            page.locator("[data-lab-theme-select]").first.select_option("light")
+            page.goto(origin+"/developer/")
+            assert page.locator("html").get_attribute("data-theme")=="light"
+            assert page.locator("[data-portfolio-appearance]").input_value()=="light"
+            page.locator("[data-portfolio-appearance]").select_option("system")
             # Native disclosure must work on phone widths without a JavaScript menu.
             page.set_viewport_size({"width":390,"height":844})
             page.goto(origin)

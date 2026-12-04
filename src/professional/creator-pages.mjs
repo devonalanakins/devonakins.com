@@ -78,9 +78,9 @@ function shell({path, title, description, rss, image}, main) {
   const isPodcastCard = image === PODCAST_SHARE_IMAGE;
   const isLive = path === CREATOR_ROUTES.live;
   const isPodcast = path === CREATOR_ROUTES.podcast || path.startsWith(CREATOR_ROUTES.podcast);
-  return '<!doctype html><html lang="en" class="lab-html"><head>' +
+  return '<!doctype html><html lang="en" class="lab-html" data-appearance-family="portfolio"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<meta name="theme-color" content="#f3f1e9"><meta name="color-scheme" content="light dark">' +
+    '<meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">' +
     '<script src="/laboratory-theme.js"></script>' +
     '<meta name="description" content="' + escapeHtml(description) + '"><title>' + escapeHtml(title) + '</title>' +
     '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +

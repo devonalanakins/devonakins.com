@@ -2,13 +2,21 @@
 (() => {
   'use strict';
   const key = 'devonakins.appearance.v1';
+  const previousKey = 'portfolio-theme';
   const root = document.documentElement;
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   const valid = value => value === 'system' || value === 'light' || value === 'dark';
   function readPreference() {
     try {
       const saved = window.localStorage.getItem(key);
-      return valid(saved) ? saved : 'system';
+      if (valid(saved)) return saved;
+      const previous = window.localStorage.getItem(previousKey);
+      if (previous === 'light' || previous === 'dark') {
+        window.localStorage.setItem(key, previous);
+        window.localStorage.removeItem(previousKey);
+        return previous;
+      }
+      return 'system';
     } catch {
       return 'system';
     }
@@ -20,7 +28,12 @@
     root.dataset.theme = mode;
     root.dataset.themePreference = preference;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', mode === 'dark' ? '#0c111a' : '#f3f1e9');
+    if (themeColor) {
+      const unified = root.dataset.appearanceFamily === 'portfolio';
+      themeColor.setAttribute('content', mode === 'dark'
+        ? (unified ? '#101012' : '#0c111a')
+        : (unified ? '#f5f5f7' : '#f3f1e9'));
+    }
     document.querySelectorAll('[data-lab-theme-select]').forEach(control => {
       if (control.value !== preference) control.value = preference;
     });
@@ -29,6 +42,7 @@
     if (!valid(value)) return;
     preference = value;
     try {
+      window.localStorage.removeItem(previousKey);
       if (value === 'system') window.localStorage.removeItem(key);
       else window.localStorage.setItem(key, value);
     } catch {
