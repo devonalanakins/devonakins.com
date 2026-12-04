@@ -326,7 +326,7 @@ jobs:
   computational_candidate:
     # Exercise the exact release branch before integration, without production
     # credentials, remote bindings, a deployment, or owner Access changes.
-    if: github.head_ref == 'release/computational-portfolio' || github.ref == 'refs/heads/release/computational-portfolio' || github.head_ref == 'design/unified-portfolio-20261204' || github.ref == 'refs/heads/design/unified-portfolio-20261204'
+    if: github.head_ref == 'release/computational-portfolio' || github.ref == 'refs/heads/release/computational-portfolio' || github.head_ref == 'design/unified-portfolio-20261204' || github.ref == 'refs/heads/design/unified-portfolio-20261204' || github.head_ref == 'design/locked-portfolio-20261204' || github.ref == 'refs/heads/design/locked-portfolio-20261204'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -354,13 +354,15 @@ jobs:
           EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
-          node --test tests/computational-release.test.mjs tests/january-hosted-auth.test.mjs tests/january-jan27.test.mjs
+          node --test tests/computational-release.test.mjs tests/january-hosted-auth.test.mjs tests/january-jan27.test.mjs tests/laboratory-theme.test.mjs
           node scripts/verify-computational-release.mjs
       - name: Install pinned browser engines
         run: |
           python3 -m pip install --disable-pip-version-check playwright==1.57.0
           timeout -k 60s 45m python3 -m playwright install --with-deps chromium webkit
       - name: Verify public interactions in isolated HTTPS workerd
+        env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 scripts/january/production-browser.py --engines chromium webkit
       - name: Preserve computational browser evidence
         if: always()
