@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { publicPages } from "../src/public-portfolio.mjs";
 import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
 import worker from "../.release/worker.mjs";
+import { readPublicPage } from "./read-public-release-page.mjs";
 
 const origin = process.env.VERIFY_ORIGIN;
 const release = JSON.parse(await readFile(".release/release.json", "utf8"));
@@ -15,7 +16,7 @@ const get = (path, init = {}) => {
     ...init,
   });
   return origin
-    ? fetch(request, { signal: AbortSignal.timeout(20000) })
+    ? fetch(request, { cache: "no-store", signal: AbortSignal.timeout(20000) })
     : worker.fetch(request, {}, {});
 };
 let serving = false;
@@ -29,7 +30,11 @@ for (let i = 0; i < (origin ? 15 : 1); i++) {
 }
 assert.ok(serving, "Exact computational release did not become active");
 for (const path of publicPages) {
-  const r = await get(path);
+  const r = origin
+    ? await readPublicPage(get, path, {
+        onRetry: (path, status, attempt) => console.log(`Public route ${path}: HTTP ${status}; readiness retry ${attempt}/4`),
+      })
+    : await get(path);
   assert.equal(r.status, 200, path);
   assert.equal(r.headers.get("x-content-type-options"), "nosniff");
   assert.match(
@@ -91,6 +96,9 @@ for (const path of publicPages)
     sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"),
     path,
   );
+const finalHealth = await (await get("/_health")).json();
+assert.equal(finalHealth.commit, expected, "Release changed during acceptance");
+assert.equal(finalHealth.variant, "computational");
 console.log(
   "Verified public portfolio, metadata, résumé bytes, historical routes, protected exclusions and exact release " +
     expected,

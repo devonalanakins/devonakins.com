@@ -233,6 +233,10 @@ try:
                         assert dimensions["appearance"]==theme, (engine,width,theme,path,dimensions)
                         record=dict(engine=engine,width=width,height=height,theme=theme,path=path,status=status,commit=release["commit"],**{k:v for k,v in dimensions.items() if k!="width"})
                         if not args.skip_screenshots and width in sizes and path in screens:
+                            # Async image decoding can outlast navigation even when bytes are cached.
+                            page.locator('img[src^="/portfolio/"]:visible').evaluate_all(
+                                "(artwork) => Promise.all(artwork.map(image => image.decode()))"
+                            )
                             filename=f"{engine}-{screens[path]}-{width}-{theme}"
                             page.screenshot(path=out/f"{filename}-viewport.png")
                             page.screenshot(path=out/f"{filename}-full.png",full_page=True)
