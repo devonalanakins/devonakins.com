@@ -17,6 +17,7 @@ on:
           - professional
           - one-screen
           - laboratory
+          - computational
         default: v4
       v5_confirmation:
         description: V5 only - enter V5-CUTOVER-APPROVED after final release acceptance
@@ -78,7 +79,8 @@ jobs:
     # Also inherited by wrangler's configured build command: a V5 build
     # must not silently turn back into V4 during deployment.
     env:
-      LABORATORY_SITE_CANDIDATE: ${{ inputs.release_variant == 'laboratory' && '1' || '0' }}
+      COMPUTATIONAL_PORTFOLIO: ${{ inputs.release_variant == 'computational' && '1' || '0' }}
+      LABORATORY_SITE_CANDIDATE: ${{ (inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational') && '1' || '0' }}
       V5_PUBLIC_SITE_CANDIDATE: ${{ inputs.release_variant == 'v5' && '1' || '0' }}
       PROFESSIONAL_SITE_CANDIDATE: ${{ (inputs.release_variant == 'professional' || inputs.release_variant == 'one-screen') && '1' || '0' }}
       ONE_SCREEN_SITE_CANDIDATE: ${{ inputs.release_variant == 'one-screen' && '1' || '0' }}
@@ -144,13 +146,16 @@ jobs:
             PROFESSIONAL_SITE_CANDIDATE=1 ONE_SCREEN_SITE_CANDIDATE=1 V5_PUBLIC_SITE_CANDIDATE=0 npm run build
             node scripts/verify-one-screen-candidate.mjs
           fi
-          if [ "$LABORATORY_SITE_CANDIDATE" = '1' ]; then
+          if [ "$COMPUTATIONAL_PORTFOLIO" = '1' ]; then
+            npm run build
+            node scripts/verify-computational-release.mjs
+          elif [ "$LABORATORY_SITE_CANDIDATE" = '1' ]; then
             LABORATORY_SITE_CANDIDATE=1 npm run build
             node scripts/verify-research-facility-candidate.mjs
             node scripts/verify-public-christmas.mjs
           fi
       - uses: actions/setup-python@v5
-        if: inputs.release_variant == 'laboratory'
+        if: inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational'
         with:
           python-version: '3.13'
       - name: Verify exact-main cinematic release in pinned browsers before deployment
@@ -183,6 +188,18 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing production CLOUDFLARE_API_TOKEN secret'; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Missing production CLOUDFLARE_ACCOUNT_ID secret'; exit 1; }
+      - name: Verify computational release in Chromium and WebKit
+        if: inputs.release_variant == 'computational'
+        run: |
+          python3 -m pip install playwright==1.57.0
+          timeout -k 60s 45m python3 -m playwright install --with-deps chromium webkit
+          python3 scripts/january/production-browser.py --engines chromium webkit
+      - name: Preserve computational browser checks and performance samples
+        if: always() && inputs.release_variant == 'computational'
+        uses: actions/upload-artifact@v4
+        with:
+          name: computational-release-evidence
+          path: browser-qa/computational/
       - name: Preserve approved private runtime configuration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -203,7 +220,9 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
         run: |
-          if [ "$LABORATORY_SITE_CANDIDATE" = '1' ]; then
+          if [ "$COMPUTATIONAL_PORTFOLIO" = '1' ]; then
+            VERIFY_ORIGIN=https://devonakins.com node scripts/verify-computational-release.mjs
+          elif [ "$LABORATORY_SITE_CANDIDATE" = '1' ]; then
             node scripts/verify-live-laboratory.mjs
           elif [ "$ONE_SCREEN_SITE_CANDIDATE" = '1' ]; then
             node scripts/verify-live-one-screen.mjs

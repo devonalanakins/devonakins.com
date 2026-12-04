@@ -447,7 +447,7 @@ export async function preparePrivateDeployment({
     config = privateDeploymentConfig(base, settings, database, {
       githubOidcAction, githubOidcConsentVerified,
       threadsPublishAction,threadsPublicConsentVerified,
-      approvedChristmasMedia: env.RELEASE_VARIANT === "laboratory",
+      approvedChristmasMedia: ["laboratory","computational"].includes(env.RELEASE_VARIANT),
     });
   } catch {
     throw new PrivatePreflightFailure("PRIVATE_CONFIG_VALIDATE", "BINDING_OR_DB_MISMATCH");

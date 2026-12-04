@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
 export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={}) {
-  const base = "/christmas/";
   const home = await get("/");
   assert.equal(home.status, 200);
   const homeText = await home.text();
@@ -14,6 +13,10 @@ export async function verifyPublicChristmas(get, {requireApprovedPhotos=false}={
     assert.doesNotMatch(html, /open\.spotify\.com\/playlist\/.*Open our playlist in Spotify/);
   }
 
+  await verifyChristmasArchive(get, {requireApprovedPhotos, home});
+}
+export async function verifyChristmasArchive(get,{requireApprovedPhotos=false,home}={}) {
+  const base="/christmas/";
   const entry = await get(base);
   assert.equal(entry.status, 200);
   const entryText = await entry.text();

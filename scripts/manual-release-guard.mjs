@@ -14,6 +14,7 @@ export function manualReleaseError({
   professionalConfirmation = "",
   oneScreenBuildFlag = "0",
   oneScreenConfirmation = "",
+  computationalBuildFlag = "0",
   laboratoryBuildFlag = "0",
   laboratoryConfirmation = "",
   githubOidcAction = "preserve",
@@ -51,14 +52,16 @@ export function manualReleaseError({
     return "Threads publication changes require the protected one-screen release.";
   if (threadsPublishAction !== "preserve" && githubOidcAction !== "preserve")
     return "Threads publication cannot be combined with GitHub OIDC source changes.";
-  if(releaseVariant!=="laboratory"&&(laboratoryBuildFlag!=="0"||laboratoryConfirmation))
+  if ((releaseVariant==="computational") !== (computationalBuildFlag==="1")) return "Computational portfolio release selection and build flag must agree.";
+  const laboratory = releaseVariant==="laboratory" || releaseVariant==="computational";
+  if(!laboratory&&(laboratoryBuildFlag!=="0"||laboratoryConfirmation))
     return "Laboratory flags or confirmation cannot leak into another release variant.";
-  if(releaseVariant==="laboratory"){
+  if(laboratory){
     if(laboratoryBuildFlag!=="1"||v5BuildFlag!=="0"||professionalBuildFlag!=="0"||oneScreenBuildFlag!=="0")
       return "Laboratory release requires its exclusive build flag and all older variants off.";
     if(v5Confirmation||professionalConfirmation||oneScreenConfirmation)
       return "Laboratory release cannot carry another cutover confirmation.";
-    if(laboratoryConfirmation!=="LABORATORY-CUTOVER-APPROVED")
+    if(laboratoryConfirmation!==(releaseVariant==="computational"?"COMPUTATIONAL-CUTOVER-APPROVED":"LABORATORY-CUTOVER-APPROVED"))
       return "Laboratory release requires exact LABORATORY-CUTOVER-APPROVED confirmation after owner authorization and release verification.";
     return null;
   }
@@ -119,6 +122,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       professionalConfirmation: process.env.PROFESSIONAL_CONFIRMATION,
       oneScreenBuildFlag: process.env.ONE_SCREEN_SITE_CANDIDATE,
       oneScreenConfirmation: process.env.ONE_SCREEN_CONFIRMATION,
+      computationalBuildFlag: process.env.COMPUTATIONAL_PORTFOLIO || "0",
       laboratoryBuildFlag: process.env.LABORATORY_SITE_CANDIDATE || "0",
       laboratoryConfirmation: process.env.LABORATORY_CONFIRMATION || "",
       githubOidcAction: process.env.GITHUB_OIDC_ACTION || "preserve",
