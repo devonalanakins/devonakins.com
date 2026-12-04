@@ -74,37 +74,19 @@ function chart(halfLife = 1, interactive = false) {
   return `<figure class="plot"><svg viewBox="0 0 550 200" role="img" aria-label="Normalized concentration falls exponentially from one over four time units."><path class="grid" d="M32 27H512 M32 95H512 M32 163H512 M32 27V163 M152 27V163 M272 27V163 M392 27V163 M512 27V163"/><path class="curve" d="${path}"/>${interactive ? '<g data-probe-marker visibility="hidden" aria-hidden="true"><line y1="27" y2="163" stroke="#bedbd2" stroke-dasharray="4 4"/><circle r="5" fill="#ffe1a5" stroke="#0b2636" stroke-width="2"/></g>' : ""}<g fill="currentColor" font-size="13"><text x="7" y="32">1</text><text x="7" y="166">0</text><text x="30" y="185">0</text><text x="430" y="185">4 time units</text></g></svg><figcaption>Relative concentration · idealized first-order elimination</figcaption>${interactive ? `<div class="probe" data-probe data-half-life="${halfLife}" hidden><label for="probe-time">Inspect the curve</label><output for="probe-time" id="probe-output"></output><input type="range" id="probe-time" min="0" max="4" step="0.05" value="1" aria-label="Elapsed time in model units"><button type="button" data-reset-probe>Reset time</button></div>` : ""}</figure>`;
 }
 function home(portrait) {
-  return `<section class="hero" itemscope itemtype="https://schema.org/Person"><div><p class="kicker">Independent research & engineering</p><h1><span class="identity-name" itemprop="name">Devon Alan<br>Akins</span><span>.</span></h1><p class="role" itemprop="description">${esc(role)}</p><p>I study how mathematical models connect brains, behavior and medication response. I build software that makes an idea easier to test.</p><div class="actions">${link("/research/", "Explore research")}${link("/work/", "Engineering work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
-  <section class="feature"><div><p class="kicker">Computational psychopharmacology</p><h2>Where does a model stop explaining?</h2><p>A single curve can describe elimination under simple assumptions. Behavior is a much harder question. Explore the first step in my learning notebook.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart()}</section>
+  return `<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>
+  <section class="identity-section" aria-labelledby="identity-heading"><p class="kicker">What I do</p><h2 id="identity-heading">Build. Test. Learn. Share.</h2><div class="identity-grid">
+    <article class="identity-tile"><span class="tile-index">01 / Engineering</span><h3>Full-stack development</h3><p>Open-source applications, accessible interfaces, server-side systems and the engineering evidence behind them.</p>${link("/work/", "Explore engineering →")}</article>
+    <article class="identity-tile"><span class="tile-index">02 / Apple platforms</span><h3>Products & developer tools</h3><p>Independent Apple product testing, platform development and a focus on the quality of the everyday experience. My archived SwiftUI work is available for review.</p>${link("/work/", "Apple development & testing →")}</article>
+    <article class="identity-tile"><span class="tile-index">03 / The Open Lab</span><h3>Computational research</h3><p>Mathematics, physics, neuroscience and computational psychopharmacology. Experiments, assumptions and limitations in the open.</p>${link("/research/", "Explore research →")}</article>
+    <article class="identity-tile"><span class="tile-index">04 / The person</span><h3>Beyond the screen</h3><p>Fatherhood, writing, Formula 1, classic games, gardening and making things in the workshop. Curiosity is part of life, not just work.</p>${link("/studio/", "Explore my studio →")}</article>
+  </div></section>
+  <section class="feature"><div><p class="kicker">An experiment from the Open Lab</p><h2>Where does a model stop explaining?</h2><p>A single curve can describe elimination under simple assumptions. Behavior is a much harder question. Explore the first step in my learning notebook.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart()}</section>
   <section class="selected"><h2>Selected work</h2>${rows([
-    [
-      "Engineering",
-      "Merit",
-      "What evidence should a reviewer ask for before accepting a software change?",
-      "/work/merit/",
-      "Read the case study",
-    ],
-    [
-      "Experience",
-      "From biophysics to software",
-      "Undergraduate research, mathematics tutoring and nonclinical operations inform how I build and explain systems.",
-      "/resume/",
-      "Read my professional record",
-    ],
-    [
-      "Manuscript",
-      "The Genius Idiot",
-      "A book about intelligence, judgment and responsibility, currently in proofreading and publication review.",
-      "/writing/",
-      "Visit the library",
-    ],
-    [
-      "Workshop",
-      "Beyond the screen",
-      "I’m a father, lifter, gamer and gardener. The workshop connects the things I make with the questions I bring home.",
-      "/studio/",
-      "Explore the studio",
-    ],
+    ["Engineering", "Merit", "A verification toolkit that asks whether a passing check actually tested the approved requirement.", "/work/merit/", "Read the case study"],
+    ["Experience", "From biophysics to software", "Research, mathematics tutoring and nonclinical operations inform how I build and explain systems.", "/resume/", "Read my professional record"],
+    ["Manuscript", "The Genius Idiot", "A book about intelligence, judgment and responsibility, currently in proofreading and publication review.", "/writing/", "Visit the library"],
+    ["Workshop", "A life in progress", "Practical projects, creative work and the things I enjoy outside software.", "/studio/", "Explore the studio"],
   ])}</section>`;
 }
 function resume() {
@@ -201,7 +183,7 @@ const catalog = new Map(
     [page.heading, () => sectionHTML(page)],
   ]),
 );
-catalog.set("/", ["The Computational Researcher", home]);
+catalog.set("/", ["Full-stack developer, product tester & researcher", home]);
 catalog.set("/resume/", ["Experience & credentials", resume]);
 catalog.set("/research/", [
   "Research",
@@ -235,6 +217,7 @@ catalog.set("/work/", [
       "Engineering",
       "Source, decisions and evidence from my software projects.",
     ) +
+    `<section class="apple-practice" id="apple-development"><p class="kicker">Apple platforms</p><h2>Developing and testing products.</h2><p>My work includes independent Apple product testing and Apple-platform development. I care about responsive, accessible interfaces, privacy, useful feedback and the details that make software feel natural to use.</p><p>Explore my archived IREN iOS source for SwiftUI, WidgetKit and ActivityKit experiments. It is historical source work, not a current App Store release. Apple employment, formal certification, developer-program enrollment and product-review arrangements are not asserted here.</p><div class="actions">${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Explore archived iOS source")}${link("https://developer.apple.com/", "Apple developer resources")}</div></section>` +
     rows([
       [
         "Case study",
@@ -502,7 +485,7 @@ export function renderJanuary(
   const canonical = "https://devonakins.com" + path;
   const description =
     path === "/"
-      ? role + " studying brains, behavior, mathematics and computation."
+      ? "Independent full-stack software developer, Apple-platform builder, product tester, writer and computational researcher."
       : pages[path]?.intro ||
         programs.find((p) => researchPath(p[0]) === path)?.[3] ||
         title +
@@ -510,7 +493,7 @@ export function renderJanuary(
   const metadata = production
     ? `<link rel="canonical" href="${esc(canonical)}"><meta name="description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)} · Devon Alan Akins"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="https://devonakins.com/social-card.jpg"><link rel="icon" href="/favicon.svg" type="image/svg+xml">`
     : '<meta name="robots" content="noindex,nofollow">';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><button type="button" data-theme-toggle hidden>Dark mode</button></div></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav class="desktop-nav" aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><button type="button" data-theme-toggle hidden>Dark mode</button></div><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}<a href="/contact/">Contact</a><a href="/index/">Search</a></nav></details></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
     ["Christmas ’93 Arcade", "https://devonakins.com/christmas/"],
     ["About", "/about/"],
     ["Live", "/live/"],

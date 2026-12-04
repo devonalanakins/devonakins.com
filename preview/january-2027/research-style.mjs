@@ -52,4 +52,57 @@ html[data-theme=dark]{color-scheme:dark;--paper:#101e2b;--ink:#f2f0e6;--muted:#b
 @media(max-width:640px){.station-map{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding:1.2rem .8rem}.station-stop{position:relative;transform:none;left:auto;top:auto;display:grid;align-items:center;text-align:center;min-height:44px}.mast-tools{gap:.45rem}.mast .brand{font-size:1.13rem}}
 .integration{max-width:72ch;margin:1.4rem 0;padding-block:1rem;border-block:1px solid var(--line)}.integration summary{cursor:pointer;font-weight:650}.integration table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.integration td,.integration th{border-bottom:1px solid var(--line);padding:.4rem;text-align:right}.integration caption{text-align:left;color:var(--muted)}
 @media print{@page{size:letter;margin:16mm}body{background:white;color:#111;font-size:10pt}.skip,.mast,footer,.screen,script{display:none}main{width:100%}.page-head{padding:0}.page-head h1{font-size:26pt}.kicker,.lede{color:#222}.item{break-inside:avoid;padding:6pt 0;gap:10pt}.item p{margin:2pt 0}.item h3{font-size:13pt}h2{font-size:17pt;break-after:avoid}.lede{font-size:12pt}}
+
+/* Identity revision: system typography, restrained surfaces, native disclosure navigation. */
+@media screen {
+  :root{--paper:#f5f5f7;--ink:#1d1d1f;--muted:#515154;--line:#d1d1d6;--accent:#0066cc;--surface:#fff;--action:#0066cc;--action-ink:#fff;--navy:#202124;--ivory:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  html[data-theme=dark]{--paper:#101012;--ink:#f5f5f7;--muted:#b7b7bf;--line:#39393f;--accent:#78b8ff;--surface:#1c1c1e;--action:#0a66c2;--action-ink:#fff}
+  @media(prefers-color-scheme:dark){html:not([data-theme]){--paper:#101012;--ink:#f5f5f7;--muted:#b7b7bf;--line:#39393f;--accent:#78b8ff;--surface:#1c1c1e;--action:#0a66c2;--action-ink:#fff}}
+  h1,h2,h3,.role,.brand,.rooms summary{font-family:inherit;font-weight:650;letter-spacing:-.035em}
+  h1,h2,h3{text-wrap:balance}h2{font-size:clamp(1.85rem,4vw,3.1rem);line-height:1.12}h3{line-height:1.2}
+  a{color:var(--accent)}.mast a,.mast-tools a,footer a{color:var(--ink)}
+  .mast{padding:.4rem 0;gap:.9rem}.mast .brand{font-size:1.1rem;white-space:nowrap;font-weight:700}
+  .brand .seal{display:none}.mast-tools{gap:.65rem}.mast button{min-height:44px}
+  .mast .mobile-menu{display:none}.mast .desktop-nav{gap:clamp(.6rem,1.5vw,1.25rem)}
+  .hero{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:clamp(1.3rem,3vw,2.5rem);padding:clamp(1.5rem,5vw,4.5rem);margin-top:clamp(1rem,3vw,2rem);gap:clamp(1rem,4vw,4rem);overflow:hidden}
+  .hero h1{font-size:clamp(2.5rem,6.5vw,5.7rem);line-height:1.01;letter-spacing:-.065em;margin:.2em 0}
+  .hero h1 .identity-name,.hero h1 span{color:var(--ink)}
+  .hero .kicker{color:var(--accent);letter-spacing:.02em;text-transform:none}
+  .hero .role{font-size:clamp(1.2rem,2.2vw,1.75rem);line-height:1.28;max-width:32ch;margin:.6em 0}
+  .hero p:not([class]){color:var(--muted)}
+  .hero .portrait{background:transparent;padding:0;box-shadow:none;width:100%;max-width:100%;margin:0}
+  .hero .portrait:before{display:none}.hero .portrait img{border-radius:clamp(1rem,2.5vw,1.8rem);aspect-ratio:1;object-fit:cover;object-position:center}
+  .actions a,.button,.mast button{border-radius:999px;min-height:44px}
+  .hero .actions a,.actions a{display:inline-flex;align-items:center;justify-content:center;color:var(--accent);border:1px solid var(--line);font-weight:600;background:transparent}
+  .hero .actions a:first-child,.actions a:first-child{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+  .hero .actions a:hover{background:var(--surface);color:var(--accent);border-color:var(--accent)}
+  .presets a[aria-current]{background:var(--ink);color:var(--paper)}
+  .identity-section{padding:clamp(2rem,5vw,4.5rem) 0 1rem}.identity-section h2{margin:.2em 0 .8em}
+  .identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .identity-tile,.apple-practice{background:var(--surface);border:1px solid var(--line);border-radius:1.45rem;padding:clamp(1.2rem,3vw,2.2rem);min-width:0}
+  .identity-tile{display:flex;flex-direction:column;align-items:flex-start}.tile-index{color:var(--muted);font-size:.83rem;font-weight:600;margin-bottom:.8rem}
+  .identity-tile h3{font-size:clamp(1.35rem,2.2vw,1.8rem);margin:0}.identity-tile p{color:var(--muted);margin:.6rem 0 1rem}.identity-tile a{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+  .apple-practice{margin-bottom:2rem}.apple-practice h2{margin:.3em 0}.apple-practice p{color:var(--muted)}
+  .feature{border:none;background:var(--surface);border-radius:1.5rem;padding:clamp(1.3rem,3.5vw,3rem)}
+  .feature .plot,.plot{border-radius:1rem}.selected .item a{display:inline-flex;align-items:center;min-height:44px}
+  a:focus-visible,button:focus-visible,summary:focus-visible,.hero a:focus-visible,.actions a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  @media(max-width:1000px){
+    .mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.45rem}
+    .mast .desktop-nav,.mast-tools>a{display:none}
+    .mast .mobile-menu{display:block;position:static}
+    .mobile-menu summary{display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;padding:.45rem .75rem;border:1px solid var(--line);border-radius:999px;font-size:.85rem;list-style:none}
+    .mobile-menu summary::-webkit-details-marker{display:none}
+    .mobile-menu[open]{display:contents}
+    .mobile-menu[open]>summary{grid-column:3;grid-row:1}
+    .mobile-menu[open]>nav{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem;padding:.65rem 0 .5rem;border-top:1px solid var(--line)}
+    .mobile-menu nav a{font-size:.92rem;min-height:44px;padding:.25rem .4rem}.mobile-menu nav a[aria-current]{color:var(--accent);font-weight:700}
+  }
+  @media(max-width:640px){
+    .mast .brand{font-size:.95rem}.mast button,.mobile-menu summary{font-size:.78rem;padding:.35rem .55rem}
+    .hero{grid-template-columns:1fr;padding:1.2rem;gap:1rem}
+    .hero .portrait{max-width:100%}.hero .portrait img{aspect-ratio:1.25;object-position:50% 38%}
+    .hero .actions{margin:.8rem 0 0;gap:.5rem}.hero .actions a{font-size:.86rem;padding:.55rem .8rem}
+    .identity-grid{grid-template-columns:1fr;gap:.7rem}
+  }
+}
 `;

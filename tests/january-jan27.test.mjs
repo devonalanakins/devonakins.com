@@ -117,3 +117,17 @@ test("public activity drops unapproved authors and private metadata", async () =
     /Inspect commit/,
   );
 });
+
+test("identity revision retains accessible routes and evidence-qualified Apple work", () => {
+  const html = renderJanuary("/", true);
+  assert.match(html, /Full-stack software developer/);
+  assert.match(html, /Independent Apple product testing/);
+  assert.match(html, /class="mobile-menu"><summary>Menu<\/summary>/);
+  assert.match(html, /aria-label="Mobile primary"/);
+  assert.match(html, /Fatherhood, writing, Formula 1/);
+  const work = renderJanuary("/work/", true);
+  assert.match(work, /archived IREN iOS source/);
+  assert.match(work, /not a current App Store release/);
+  assert.match(work, /developer-program enrollment and product-review arrangements are not asserted/);
+  assert.match(css, /\.mobile-menu\[open\]/);
+});

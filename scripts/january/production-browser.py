@@ -48,6 +48,17 @@ try:
                         page.screenshot(path=out/f"{engine}-{width}-{theme}.png",full_page=True)
                     values=page.evaluate("""() => {const n=performance.getEntriesByType('navigation')[0];return {domMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,n.transferSize)}}""")
                     metrics.append(dict(engine=engine,width=width,theme=theme,**values))
+            # Native disclosure must work on phone widths without a JavaScript menu.
+            page.set_viewport_size({"width":390,"height":844})
+            page.goto(origin)
+            menu=page.locator(".mobile-menu summary")
+            assert menu.is_visible()
+            assert not page.locator(".mobile-menu nav").is_visible()
+            menu.focus();page.keyboard.press("Enter")
+            assert page.locator(".mobile-menu nav").is_visible()
+            page.locator(".mobile-menu nav").get_by_role("link",name="Engineering").click()
+            assert page.url.endswith("/work/")
+            assert page.locator("#apple-development").is_visible()
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
             page.get_by_role("link",name="Open the model").click()
@@ -71,7 +82,12 @@ try:
                 assert not violations,(path,violations)
             offline=browser.new_page(java_script_enabled=False,ignore_https_errors=not live)
             offline.route("**/portrait.webp",lambda route:route.abort())
-            offline.goto(origin);offline.get_by_role("link",name="Open the model").click()
+            offline.set_viewport_size({"width":390,"height":844})
+            offline.goto(origin)
+            offline.locator(".mobile-menu summary").click()
+            assert offline.locator(".mobile-menu nav").is_visible()
+            offline.locator(".mobile-menu summary").click()
+            offline.get_by_role("link",name="Open the model").click()
             offline.get_by_role("link",name="Half-life 2",exact=True).click()
             assert "25.00%" in offline.locator("main").inner_text()
             assert not errors,errors
