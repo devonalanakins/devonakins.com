@@ -144,7 +144,9 @@ export function renderResearchFacilityHome({initialView='home',canonicalPath='/'
   if(typeof portraitAvailable!=='boolean')throw new TypeError('Portrait publication gate must be a boolean');
   if(!Object.hasOwn(LABORATORY_ROUTES,initialView))throw new Error('Unknown cinematic view');
   const fieldnote=Object.hasOwn(FIELDNOTES,canonicalPath)?FIELDNOTES[canonicalPath]:null;
-  const view=(key,content)=>renderView(key,content,initialView);
+  // Unified legacy URLs navigate as separate documents. Emitting their inactive
+  // panels would start unrelated public feed requests on reading pages.
+  const view=(key,content)=>unified && key!==initialView?'':renderView(key,content,initialView);
   const nativePage=Boolean(unified||project||fieldnote||listening||notFound);
   const panels=nativePage?{}:Object.fromEntries(Object.entries(LABORATORY_ROUTES).map(([key,path])=>[path,key]));
   const pageTitle=fieldnote?fieldnote.title+' — Devon Alan Akins':project?project.title+' — Devon Alan Akins':notFound?'Page not found — Devon Alan Akins':listening?'Listening — Devon Alan Akins':initialView==='home'?LABORATORY_HOME_TITLE:sections.find(([key])=>key===initialView)[1]+' — Devon Alan Akins';

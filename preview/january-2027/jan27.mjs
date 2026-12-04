@@ -597,7 +597,8 @@ export function renderJanuary(
     ? `<link rel="canonical" href="${esc(canonical)}"><meta name="description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)} · Devon Alan Akins"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="https://devonakins.com/social-card.jpg"><link rel="icon" href="/favicon.svg" type="image/svg+xml">`
     : '<meta name="robots" content="noindex,nofollow">';
   if (production) {
-    const pageClass = path === "/" ? "pf-home" : "pf-inner";
+    const programDetail = path.startsWith("/research/") && path !== "/research/";
+    const pageClass = path === "/" ? "pf-home" : programDetail ? "pf-inner pf-program-page" : "pf-inner";
     return `<!doctype html><html lang="en" data-appearance-family="portfolio"><head>
       <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
       <meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">

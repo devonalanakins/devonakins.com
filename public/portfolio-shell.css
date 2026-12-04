@@ -113,6 +113,9 @@
   .pf-page .skip:focus { left: var(--pf-gutter) }
   .pf-page .page-head { padding: clamp(1.75rem, 5vw, 4rem) 0 .9rem }
   .pf-page .page-head h1 { margin: .16em 0; font-size: clamp(2.1rem, 6vw, 4.35rem) }
+  @media (max-width: 480px) {
+    .pf-program-page .page-head h1 { font-size: clamp(1.4rem, 6.4vw, 2rem); }
+  }
   .pf-page .page-head .lede { max-width: 54ch; margin: .6em 0; font-size: clamp(1rem, 2vw, 1.25rem) }
   .pf-page .item {
     margin-block: .65rem; border: 1px solid var(--pf-line); border-radius: 12px;
@@ -304,6 +307,9 @@
     html[data-appearance-family="portfolio"] .lab-body .lab-secondary {
       grid-template-columns: minmax(0, .8fr) minmax(0,1.5fr); gap: clamp(1rem,3vw,2rem);
     }
+    html[data-appearance-family="portfolio"] .lab-body .lab-systems {
+      grid-template-columns: minmax(0,1fr);
+    }
     html[data-appearance-family="portfolio"] .lab-body .lab-system-grid { min-width: 0; }
   }
   .pf-home-hero::after { background: linear-gradient(180deg,#09152835,#0c17264d 30%,#0a1425 57%,var(--pf-background)); }
@@ -364,6 +370,37 @@
   .pf-creator .pc-hero h1, .pf-creator .pc-setup-hero h1, .pf-creator .pc-episode-detail h1 {
     font-size: clamp(2.1rem,5vw,4.6rem);
   }
+  .pf-creator :is(.pc-about-hero h1,.pc-lesson-hero h1) {
+    font: 700 clamp(2.25rem,6vw,4.75rem)/1.04 var(--pf-font);
+  }
+  .pf-creator :is(.pc-about-lede,.pc-lesson-deck) {
+    font: 500 clamp(1.07rem,2.1vw,1.45rem)/1.48 var(--pf-font);
+  }
+  .pf-creator :is(.pc-about-grid,.pc-about-principles,.pc-about-contact,.pc-lesson-reading) h2 {
+    font-family: var(--pf-font);
+  }
+  .pf-creator .pc-live {
+    --live-paper: #f5f7fc; --live-muted: #c5d2e5; --live-brass: #a9c5ed;
+    background: #0b1525;
+  }
+  .pf-creator .pc-live::before {
+    background: radial-gradient(ellipse at 82% 0%,#71605859,transparent 52%),
+      radial-gradient(ellipse at 12% 45%,#234d8277,transparent 60%);
+  }
+  .pf-creator .pc-live-intro h1 { font: 700 clamp(2.4rem,6vw,5rem)/1.04 var(--pf-font); }
+  .pf-creator .pc-live-intro h1 em { color: #b7d0f5; font-style: normal; }
+  .pf-creator .pc-live-stage {
+    background: radial-gradient(ellipse at 75% 100%,#463a6c70,transparent 58%),linear-gradient(145deg,#142843,#0a1423 70%);
+    border-color: #8197bb;
+  }
+  .pf-creator .pc-live-atmosphere span { background: #4777b8; }
+  .pf-creator .pc-live-atmosphere span:nth-child(2) { background: #856291; }
+  .pf-creator .pc-live-stage-footer { background: #182840; color: #d3e0f1; }
+  .pf-creator :is(.pc-live-offline,.pc-live-below-heading,.pc-live-library) h2,
+  .pf-creator .pc-live-tiles h3 { font-family: var(--pf-font); }
+  .pf-creator .pc-live-link-primary { background: #205bb1; border-color: #8dbefe; color: #fff; }
+  .pf-creator .pc-live-link-primary span { color: #e7f1ff; }
+  .pf-creator .pc-live-link-primary:hover { background: #194784; color: #fff; }
   .pf-creator .pc-hero-art { padding: clamp(1rem,4vw,2.75rem); }
   .pf-creator .pc-hero-art img { max-height: 360px; object-fit: contain; }
   html[data-appearance-family="portfolio"] .lab-body {
@@ -375,6 +412,12 @@
   html[data-appearance-family="portfolio"] .lab-body .lab-study h2 {
     font-family: var(--pf-font); letter-spacing: -.045em;
   }
+  html[data-appearance-family="portfolio"] .lab-body .lab-systems .lab-section-intro h1 {
+    font-size: clamp(1.9rem,4.6vw,4.3rem); line-height: 1.04; text-wrap: balance;
+  }
+  html[data-appearance-family="portfolio"] .lab-body .lab-systems .lab-section-intro h1 em {
+    white-space: normal; overflow-wrap: anywhere;
+  }
   html[data-appearance-family="portfolio"] .lab-body .lab-study {
     background: var(--pf-surface); border: 1px solid var(--pf-line);
     border-radius: var(--pf-radius); padding: clamp(1rem,2.5vw,1.75rem);
@@ -382,6 +425,9 @@
   @media (min-width: 761px) and (max-width: 1000px) {
     html[data-appearance-family="portfolio"] .lab-body .lab-secondary {
       grid-template-columns: minmax(0, .8fr) minmax(0,1.5fr); gap: clamp(1rem,3vw,2rem);
+    }
+    html[data-appearance-family="portfolio"] .lab-body .lab-systems {
+      grid-template-columns: minmax(0,1fr);
     }
     html[data-appearance-family="portfolio"] .lab-body .lab-system-grid { min-width: 0; }
   }
@@ -391,6 +437,9 @@
     @media (min-width: 761px) and (max-width: 1000px) {
     html[data-appearance-family="portfolio"] .lab-body .lab-secondary {
       grid-template-columns: minmax(0, .8fr) minmax(0,1.5fr); gap: clamp(1rem,3vw,2rem);
+    }
+    html[data-appearance-family="portfolio"] .lab-body .lab-systems {
+      grid-template-columns: minmax(0,1fr);
     }
     html[data-appearance-family="portfolio"] .lab-body .lab-system-grid { min-width: 0; }
   }

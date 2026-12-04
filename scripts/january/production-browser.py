@@ -66,6 +66,9 @@ def verify_document(page, url, etags):
     assert page.locator("main").count()==1 and page.locator("main h1:visible").count()==1, (url,status)
     expected="https://devonakins.com"+urlsplit(url).path
     assert page.locator("link[rel=canonical]").get_attribute("href")==expected, (url,status)
+    if urlsplit(url).path=="/systems/":
+        assert page.locator("main h1").evaluate("(h)=>h.scrollWidth <= h.clientWidth + 1"), (url,status)
+        assert page.locator("main [data-public-github-feed]").count()==0
     if urlsplit(url).path=="/resume/":
         assert page.get_by_role("heading",name="Devon Alan Akins",exact=True).is_visible()
         assert page.locator("a[download]").first.get_attribute("href")=="/professional/devon-akins-resume.pdf"
