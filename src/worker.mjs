@@ -255,6 +255,10 @@ export function createHandler(assets, release, options = {}) {
             "Cache-Control": "no-store",
           },
         });
+      if (options.publicPortfolio) {
+        const response = await options.publicPortfolio(request);
+        if (response) return response;
+      }
       // Same-origin public projection; privacy OFF until the owner explicitly
       // opts in through server-side environment settings. Never cache in CDN.
       if(options.laboratoryCandidate===true){

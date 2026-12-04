@@ -37,6 +37,18 @@ if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
   await rm("dist/professional/cinematic",{recursive:true,force:true});
   execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
 }
+const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
+if (computational) {
+  const { publicPages } = await import("../src/public-portfolio.mjs");
+  const { css, script } = await import("../preview/january-2027/jan27.mjs");
+  await writeFile("dist/portfolio.css",css);
+  await writeFile("dist/portfolio-theme.js",script);
+  await writeFile("dist/portrait.webp",await readFile("preview/january-2027/portrait.webp"));
+  await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
+  const sitemap = await readFile("dist/sitemap.xml","utf8");
+  const additions = [...publicPages].map(path=>"<loc>https://devonakins.com"+path+"</loc>").filter(loc=>!sitemap.includes(loc));
+  await writeFile("dist/sitemap.xml",sitemap.replace("</urlset>",additions.map(loc=>"<url>"+loc+"</url>").join("")+"</urlset>"));
+}
 const files = await walk("dist");
 const assets = {};
 let original = 0,
@@ -65,7 +77,7 @@ const release = {
   version: process.env.LABORATORY_SITE_CANDIDATE === "1"?"1.4.0":"1.3.0",
   session: "DEVONAKINS.BUILD.2026-10-29.001",
   commit,
-  ...(process.env.LABORATORY_SITE_CANDIDATE === "1"?{variant:"laboratory"}:{}),
+  ...(process.env.LABORATORY_SITE_CANDIDATE === "1"?{variant:computational?"computational":"laboratory"}:{}),
 };
 await mkdir(".release", { recursive: true });
 await writeFile(
@@ -101,7 +113,7 @@ await writeFile(".release/content.mjs",await readFile("src/content.mjs"));
 await writeFile(".release/publication-manifest.mjs",await readFile("src/publication-manifest.mjs"));
 await writeFile(
   ".release/worker.mjs",
-  `import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
+  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?"publicPortfolio,":""}professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
 );
 await writeFile(
   ".release/release.json",

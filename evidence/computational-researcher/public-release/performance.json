@@ -1,0 +1,240 @@
+[
+  {
+    "engine": "chromium",
+    "sample": "cold",
+    "domMs": 114,
+    "loadMs": 118.30000000074506,
+    "transferBytes": 61178
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "domMs": 17.100000001490116,
+    "loadMs": 18.400000002235174,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "domMs": 22.199999999254942,
+    "loadMs": 23.699999999254942,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "domMs": 18.399999998509884,
+    "loadMs": 19.5,
+    "transferBytes": 3567
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "domMs": 17.800000000745058,
+    "loadMs": 19.099999997764826,
+    "transferBytes": 3567
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "theme": "light",
+    "domMs": 15,
+    "loadMs": 16.099999997764826,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "theme": "dark",
+    "domMs": 16.400000002235174,
+    "loadMs": 17.400000002235174,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 768,
+    "theme": "light",
+    "domMs": 16.699999999254942,
+    "loadMs": 18.100000001490116,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 768,
+    "theme": "dark",
+    "domMs": 15.900000002235174,
+    "loadMs": 17,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 1024,
+    "theme": "light",
+    "domMs": 18.199999999254942,
+    "loadMs": 19.399999998509884,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 1024,
+    "theme": "dark",
+    "domMs": 21.300000000745058,
+    "loadMs": 22.899999998509884,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "domMs": 28.399999998509884,
+    "loadMs": 29.599999997764826,
+    "transferBytes": 3567
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "domMs": 25.099999997764826,
+    "loadMs": 26.699999999254942,
+    "transferBytes": 3567
+  },
+  {
+    "engine": "chromium",
+    "width": 1920,
+    "theme": "light",
+    "domMs": 20.099999997764826,
+    "loadMs": 21.599999997764826,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "chromium",
+    "width": 1920,
+    "theme": "dark",
+    "domMs": 34.600000001490116,
+    "loadMs": 38.30000000074506,
+    "transferBytes": 3012
+  },
+  {
+    "engine": "webkit",
+    "sample": "cold",
+    "domMs": 34,
+    "loadMs": 108,
+    "transferBytes": 60640
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "domMs": 15,
+    "loadMs": 17,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "domMs": 15,
+    "loadMs": 16,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "theme": "light",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "theme": "dark",
+    "domMs": 12,
+    "loadMs": 13,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 768,
+    "theme": "light",
+    "domMs": 12,
+    "loadMs": 13,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 768,
+    "theme": "dark",
+    "domMs": 12,
+    "loadMs": 13,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "theme": "light",
+    "domMs": 15,
+    "loadMs": 16,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "theme": "dark",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "domMs": 18,
+    "loadMs": 20,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1920,
+    "theme": "light",
+    "domMs": 17,
+    "loadMs": 18,
+    "transferBytes": 3029
+  },
+  {
+    "engine": "webkit",
+    "width": 1920,
+    "theme": "dark",
+    "domMs": 13,
+    "loadMs": 14,
+    "transferBytes": 3029
+  }
+]

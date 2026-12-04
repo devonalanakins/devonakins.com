@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { publicPages } from "../src/public-portfolio.mjs";
+import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
+import worker from "../.release/worker.mjs";
+
+const origin = process.env.VERIFY_ORIGIN;
+const release = JSON.parse(await readFile(".release/release.json", "utf8"));
+const expected = process.env.EXPECTED_COMMIT || release.commit;
+assert.equal(release.commit, expected);
+assert.equal(release.variant, "computational");
+const get = (path, init = {}) => {
+  const request = new Request((origin || "https://devonakins.com") + path, {
+    redirect: "manual",
+    ...init,
+  });
+  return origin
+    ? fetch(request, { signal: AbortSignal.timeout(20000) })
+    : worker.fetch(request, {}, {});
+};
+let serving = false;
+for (let i = 0; i < (origin ? 15 : 1); i++) {
+  const health = await (await get("/_health")).json();
+  if (health.commit === expected && health.variant === "computational") {
+    serving = true;
+    break;
+  }
+  if (origin) await new Promise((resolve) => setTimeout(resolve, 4000));
+}
+assert.ok(serving, "Exact computational release did not become active");
+for (const path of publicPages) {
+  const r = await get(path);
+  assert.equal(r.status, 200, path);
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+  assert.match(
+    r.headers.get("content-security-policy"),
+    /frame-ancestors 'none'/,
+  );
+  const html = await r.text();
+  assert.ok(
+    html.includes('rel="canonical" href="https://devonakins.com' + path + '"'),
+    path,
+  );
+  assert.doesNotMatch(html, /noindex|Portfolio design review/);
+}
+assert.match(
+  await (await get("/research/psychopharmacology/?h=2")).text(),
+  /25.00%/,
+);
+const resume = await (await get("/resume/")).text();
+assert.ok(
+  resume.includes('href="/professional/devon-akins-resume.pdf" download='),
+);
+const pdf = await get("/professional/devon-akins-resume.pdf");
+assert.deepEqual(
+  Buffer.from(await pdf.arrayBuffer()),
+  await readFile("dist/professional/devon-akins-resume.pdf"),
+);
+for (const path of [
+  "/theme-missing-check/",
+  "/family/adventure/",
+  "/christmas/photos/unapproved.webp",
+]) {
+  assert.equal((await get(path)).status, 404, path);
+}
+for (const path of [
+  "/live/",
+  "/podcast/",
+  "/watch/",
+  "/courses/man-of-the-house/start/",
+  "/about/",
+  "/fieldnotes/",
+  "/robots.txt",
+  "/favicon.svg",
+  "/social-card.jpg",
+  "/portfolio.css",
+  "/portfolio-theme.js",
+  "/portrait.webp",
+]) {
+  assert.equal((await get(path, { method: "HEAD" })).status, 200, path);
+}
+const home = await get("/");
+assert.match(await home.clone().text(), /Christmas ’93 Arcade/);
+await verifyChristmasArchive(get, {
+  requireApprovedPhotos: Boolean(origin),
+  home,
+});
+const sitemap = await (await get("/sitemap.xml")).text();
+for (const path of publicPages)
+  assert.ok(
+    sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"),
+    path,
+  );
+console.log(
+  "Verified public portfolio, metadata, résumé bytes, historical routes, protected exclusions and exact release " +
+    expected,
+);
