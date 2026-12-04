@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       laboratory_confirmation:
-        description: Cinematic site only - enter LABORATORY-CUTOVER-APPROVED after owner release authorization
+        description: Computational uses COMPUTATIONAL-CUTOVER-APPROVED; Laboratory uses LABORATORY-CUTOVER-APPROVED after owner authorization
         required: false
         type: string
       github_oidc_action:
