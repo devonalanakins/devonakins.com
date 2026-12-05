@@ -198,7 +198,7 @@ try:
                     violations=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
                     assert not violations,(engine,theme,path,violations)
             offline=browser.new_page(java_script_enabled=False,ignore_https_errors=not live)
-            offline.route("**/devon-portrait.avif",lambda route:route.abort())
+            offline.route("**/devon-portrait*.avif",lambda route:route.abort())
             offline.route("**/portfolio/*.webp",lambda route:route.abort())
             offline.set_viewport_size({"width":390,"height":844})
             offline.goto(origin)
