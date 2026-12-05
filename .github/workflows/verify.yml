@@ -372,3 +372,43 @@ jobs:
           path: browser-qa/computational/
           if-no-files-found: warn
           retention-days: 14
+
+
+  editorial_candidate:
+    if: github.head_ref == 'design/editorial-portfolio-20261205' || github.ref == 'refs/heads/design/editorial-portfolio-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      LABORATORY_SITE_CANDIDATE: '1'
+      COMPUTATIONAL_PORTFOLIO: '1'
+      EDITORIAL_PORTFOLIO: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/verify-computational-release.mjs
+      - name: Install pinned browser engines
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.57.0
+          timeout -k 60s 40m python3 -m playwright install --with-deps chromium webkit
+      - run: python3 tests/editorial_browser.py --engines chromium webkit
+      - name: Attach editorial screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-browser-review
+          path: browser-qa/editorial/
+          if-no-files-found: warn
+          retention-days: 14

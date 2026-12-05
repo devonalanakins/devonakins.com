@@ -9,7 +9,8 @@ const origin = process.env.VERIFY_ORIGIN;
 const release = JSON.parse(await readFile(".release/release.json", "utf8"));
 const expected = process.env.EXPECTED_COMMIT || release.commit;
 assert.equal(release.commit, expected);
-assert.equal(release.variant, "computational");
+const variant = process.env.EDITORIAL_PORTFOLIO === "1" ? "editorial" : "computational";
+assert.equal(release.variant, variant);
 const get = (path, init = {}) => {
   const request = new Request((origin || "https://devonakins.com") + path, {
     redirect: "manual",
@@ -22,7 +23,7 @@ const get = (path, init = {}) => {
 let serving = false;
 for (let i = 0; i < (origin ? 15 : 1); i++) {
   const health = await (await get("/_health")).json();
-  if (health.commit === expected && health.variant === "computational") {
+  if (health.commit === expected && health.variant === variant) {
     serving = true;
     break;
   }
@@ -98,7 +99,7 @@ for (const path of publicPages)
   );
 const finalHealth = await (await get("/_health")).json();
 assert.equal(finalHealth.commit, expected, "Release changed during acceptance");
-assert.equal(finalHealth.variant, "computational");
+assert.equal(finalHealth.variant, variant);
 console.log(
   "Verified public portfolio, metadata, résumé bytes, historical routes, protected exclusions and exact release " +
     expected,

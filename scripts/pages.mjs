@@ -1,3 +1,4 @@
+import { editorialPaths, renderEditorialPage } from "../src/editorial/pages.mjs";
 import {FIELDNOTES} from "../src/professional/fieldnotes.mjs";
 // Recreate the checked-in identity assets with the current site palette for every build.
 import "./assets.mjs";
@@ -43,6 +44,14 @@ const oneScreenCandidate = process.env.ONE_SCREEN_SITE_CANDIDATE === "1";
 // Review-only scientific identity. No change to the protected default V4.
 const laboratoryCandidate = process.env.LABORATORY_SITE_CANDIDATE === "1";
 const computational = laboratoryCandidate && process.env.COMPUTATIONAL_PORTFOLIO === "1";
+const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
+const editorialReview = process.env.EDITORIAL_REVIEW === "1";
+if (process.env.EDITORIAL_PORTFOLIO === "1" && !computational)
+  throw new Error("The editorial portfolio requires the computational release base");
+if (editorialReview && !editorial)
+  throw new Error("Editorial review requires the editorial portfolio build");
+const editorialPage = path => renderEditorialPage(path, { review: editorialReview });
+
 const projects = laboratoryCandidate ? approvedLaboratoryProjects : approvedPublicProjects;
 // A real, locally packaged owner photo is required; absent assets render no
 // portrait block and make no broken or third-party image requests.
@@ -101,7 +110,7 @@ if (existsSync("public/podcast-media")) {
 } else if (laboratoryCandidate && creatorMediaFiles.length) {
   throw new Error("Approved podcast assets directory is missing");
 }
-await writeFile("index.html", laboratoryCandidate ? renderResearchFacilityHome({portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}) : oneScreenCandidate ? renderOneScreenHome({datedCapture:datedGptCapture,motionAssetAvailable}) : professionalCandidate ? renderProfessionalPage("home",publicGptContext) : fullV5Candidate ? renderV5PublicPage("home") : v5Candidate ? renderV5PublicHomepage() : home);
+await writeFile("index.html", editorial ? editorialPage("/") : laboratoryCandidate ? renderResearchFacilityHome({portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}) : oneScreenCandidate ? renderOneScreenHome({datedCapture:datedGptCapture,motionAssetAvailable}) : professionalCandidate ? renderProfessionalPage("home",publicGptContext) : fullV5Candidate ? renderV5PublicPage("home") : v5Candidate ? renderV5PublicHomepage() : home);
 const all = [...new Set([
   ...pages.map(({ path }) => path),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
@@ -119,7 +128,7 @@ for (const path of all) {
   const project=projects.find(p=>path==="/work/"+p.slug+"/");
   const laboratoryPath=LABORATORY_REDIRECTS[path]||path;
   const laboratoryView=Object.hasOwn(FIELDNOTES,path)?'writing':laboratoryViewForPath(laboratoryPath)||'portfolio';
-  const html=laboratoryCandidate && creatorPaths.includes(path) ? renderCreatorPage(path, undefined, undefined, computational) : laboratoryCandidate?renderResearchFacilityHome({initialView:project?'portfolio':path==='/listening/'?'activity':path==='/404/'?'home':laboratoryView,canonicalPath:project?path:laboratoryPath,project,unified:computational,listening:path==='/listening/',notFound:path==='/404/',portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}):professionalCandidate && professionalPaths.has(path) ? renderProfessionalPage(professionalPaths.get(path),publicGptContext) :
+  const html = editorial && editorialPaths.has(path) ? editorialPage(path) : laboratoryCandidate && creatorPaths.includes(path) ? renderCreatorPage(path, undefined, undefined, computational) : laboratoryCandidate?renderResearchFacilityHome({initialView:project?'portfolio':path==='/listening/'?'activity':path==='/404/'?'home':laboratoryView,canonicalPath:project?path:laboratoryPath,project,unified:computational,listening:path==='/listening/',notFound:path==='/404/',portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}):professionalCandidate && professionalPaths.has(path) ? renderProfessionalPage(professionalPaths.get(path),publicGptContext) :
     fullV5Candidate && routeKey ? renderV5PublicPage(routeKey) :
     fullV5Candidate && topic ? renderV5PublicPage("knowledge",{topic:topic.slug,publicPath:path}) :
     professionalCandidate && project ? renderProfessionalProjectPage(project.slug) :

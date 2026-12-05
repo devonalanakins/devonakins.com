@@ -49,7 +49,7 @@ jobs:
           assert.match(health.commit, /^[a-f0-9]{40}$/);
           const expected = process.env.EXPECTED_RELEASE_COMMIT;
           if (expected) assert.equal(health.commit, expected, 'Active release differs from requested commit');
-          const variant = ['computational','laboratory'].includes(health.variant) ? health.variant : 'legacy';
+          const variant = ['computational','laboratory','editorial'].includes(health.variant) ? health.variant : 'legacy';
           appendFileSync(process.env.GITHUB_OUTPUT, 'commit=' + health.commit + '\nvariant=' + variant + '\n');
           console.log('Observed exact release ' + health.commit + ' (' + variant + ')');
           NODE
@@ -61,11 +61,12 @@ jobs:
           [[ "$OBSERVED_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$OBSERVED_COMMIT" refs/remotes/origin/main
       - name: Verify exact public computational release
-        if: steps.release.outputs.variant == 'computational'
+        if: steps.release.outputs.variant == 'computational' || steps.release.outputs.variant == 'editorial'
         env:
           EXPECTED_COMMIT: ${{ steps.release.outputs.commit }}
           LABORATORY_SITE_CANDIDATE: '1'
           COMPUTATIONAL_PORTFOLIO: '1'
+          EDITORIAL_PORTFOLIO: ${{ steps.release.outputs.variant == 'editorial' && '1' || '0' }}
           VERIFY_ORIGIN: 'https://devonakins.com'
         run: |
           git worktree add --detach "$RUNNER_TEMP/live-release" "$EXPECTED_COMMIT"
