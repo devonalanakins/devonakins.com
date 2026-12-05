@@ -140,8 +140,25 @@ try:
                     assert portrait.evaluate("async e => { await e.decode(); return e.complete && e.naturalWidth > 0 && e.naturalHeight > 0 }"), (engine,density)
                     selected=portrait.evaluate("(e)=>new URL(e.currentSrc).pathname")
                     assert selected in ("/professional/devon-portrait.avif","/professional/devon-portrait-hd.avif"), (engine,density,selected)
-                    if density==3:
-                        assert selected=="/professional/devon-portrait-hd.avif", (engine,density,selected)
+                    # HTML leaves srcset candidate selection to the browser.
+                    # Verify the declared sources, then decode both original assets
+                    # without srcset's density-corrected natural dimensions.
+                    assert portrait.get_attribute("srcset")=="/professional/devon-portrait.avif 540w, /professional/devon-portrait-hd.avif 1080w"
+                    if density==1:
+                        for asset,width,height in [
+                            ("/professional/devon-portrait.avif",540,720),
+                            ("/professional/devon-portrait-hd.avif",1080,1440),
+                        ]:
+                            response=photo.request.get(origin+asset)
+                            assert response.status==200 and response.headers.get("content-type","").split(";")[0]=="image/avif", (engine,asset,response.status)
+                            dimensions=photo.evaluate("""async url => {
+                                const img=new Image();
+                                img.src=url;
+                                await img.decode();
+                                return [img.naturalWidth,img.naturalHeight];
+                            }""",origin+asset)
+                            assert dimensions==[width,height], (engine,asset,dimensions)
+                    print(f"{engine}: portrait decoded at requested DPR {density}; actual DPR {photo.evaluate('devicePixelRatio')}; source {selected}",flush=True)
                     assert photo.goto(origin+"/resume/").status==200
                     headshot=photo.locator(".pc-resume-portrait")
                     expect(headshot).to_be_visible()
