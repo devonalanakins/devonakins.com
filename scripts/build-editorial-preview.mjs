@@ -31,8 +31,6 @@ const paths = new Set([
   ...pages,
   ...builtResources,
   ...Object.keys(assets).filter((path) => path.startsWith("/editorial/")),
-  "/professional/devon-portrait.avif",
-  "/professional/devon-portrait-hd.avif",
 ]);
 const previewAssets = Object.fromEntries(
   [...paths].map((path) => {

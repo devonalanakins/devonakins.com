@@ -443,7 +443,7 @@ a {
   aspect-ratio: 1 / 1.14;
   height: auto;
   object-fit: cover;
-  object-position: center 34%;
+  object-position: center 92%;
 }
 .professional-band {
   border-block: 1px solid var(--line);
@@ -800,7 +800,7 @@ a {
   }
   .hero-portrait img {
     aspect-ratio: 1.62;
-    object-position: center 30%;
+    object-position: center 42%;
   }
   .studio-layer {
     inset: 0 0 auto;

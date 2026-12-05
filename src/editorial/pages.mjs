@@ -4,7 +4,7 @@ const role = "Nonclinical Operations & Technology Lead";
 const practice = "Nona Neuropsychology";
 const contact = "hello@devonakins.com";
 const assets = "/editorial/";
-const photo = "/professional/devon-portrait";
+const photo = "/editorial/devon-portrait";
 const mission =
   "My work brings together business leadership, accessible technology, software engineering and scientific inquiry.";
 
@@ -214,9 +214,9 @@ function home() {
     </picture>
     <div class="frame hero-grid">
       <figure class="hero-portrait">
-        <img src="${photo}.avif" srcset="${photo}.avif 540w, ${photo}-hd.avif 1080w"
-          sizes="(max-width: 750px) min(73vw, 475px), (max-width: 1450px) 33vw, 475px" width="1080" height="1440"
-          fetchpriority="high" alt="Devon Alan Akins outdoors in a yellow hoodie">
+        <img src="${photo}-576.avif" srcset="${photo}-576.avif 576w, ${photo}-1152.avif 1152w"
+          sizes="(max-width: 750px) min(100vw, 475px), (max-width: 1320px) 37vw, 470px" width="1152" height="1536"
+          fetchpriority="high" alt="Devon Alan Akins wearing a green hoodie and a black cap">
       </figure>
       <div class="hero-copy">
         <h1 id="intro">${name}</h1>
