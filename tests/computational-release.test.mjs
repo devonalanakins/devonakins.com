@@ -90,6 +90,7 @@ test("professional introduction uses the approved portrait and public case studi
   const html = await (await publicPortfolio(new Request("https://devonakins.com/"))).text();
   assert.match(html, /Software Developer &amp; Independent Researcher/);
   assert.match(html, /src="\/professional\/devon-portrait.avif"/);
+  assert.ok(html.includes('srcset="/professional/devon-portrait.avif 540w, /professional/devon-portrait-hd.avif 1080w"'));
   for (const project of ["merit", "knowledge", "devonakins"]) {
     assert.ok(html.includes('href="/work/' + project + '/"'));
   }

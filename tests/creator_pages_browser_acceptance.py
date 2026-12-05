@@ -107,7 +107,8 @@ try:
                             assert page.locator('.pc-about-actions a[href="/resume/"]').count()==1
                         elif path=="/resume/":
                             assert page.locator("h1").inner_text()=="Devon Alan Akins"
-                            assert page.locator(".pc-resume-portrait").evaluate("(image) => image.complete && image.naturalWidth === 480")
+                            assert page.locator(".pc-resume-portrait").is_visible()
+                            assert page.locator(".pc-resume-portrait").evaluate("async (image) => { await image.decode(); return image.complete && image.naturalWidth === 660 && image.naturalHeight === 660; }")
                             assert page.locator('.pc-resume a[href="mailto:hello@devonakins.com"]').count()==1
                             assert page.locator('.pc-resume a[href^="tel:"]').count()==0
                             if width==390:

@@ -73,6 +73,7 @@ def verify_document(page, url, etags):
     if urlsplit(url).path=="/resume/":
         assert page.get_by_role("heading",name="Devon Alan Akins",exact=True).is_visible()
         assert page.locator("a[download]").first.get_attribute("href")=="/professional/devon-akins-resume.pdf"
+        expect(page.locator(".pc-resume-portrait")).to_be_visible()
     return status
 
 try:
@@ -129,6 +130,42 @@ try:
             assert page.locator(".pf-primary a:visible").count()==4
             assert page.locator(".pf-primary a:visible").all_text_contents()==["Work","Research","Writing","Résumé"]
             assert page.locator(".pf-portrait").evaluate("(el)=>getComputedStyle(el).clipPath===\"none\"")
+            # Validate actual image decoding and density-selected first-party sources.
+            for density in (1, 3):
+                photo=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=density,ignore_https_errors=not live)
+                try:
+                    assert photo.goto(origin+"/").status==200
+                    portrait=photo.locator(".pf-portrait")
+                    expect(portrait).to_be_visible()
+                    assert portrait.evaluate("async e => { await e.decode(); return e.complete && e.naturalWidth > 0 && e.naturalHeight > 0 }"), (engine,density)
+                    selected=portrait.evaluate("(e)=>new URL(e.currentSrc).pathname")
+                    assert selected in ("/professional/devon-portrait.avif","/professional/devon-portrait-hd.avif"), (engine,density,selected)
+                    # HTML leaves srcset candidate selection to the browser.
+                    # Verify the declared sources, then decode both original assets
+                    # without srcset's density-corrected natural dimensions.
+                    assert portrait.get_attribute("srcset")=="/professional/devon-portrait.avif 540w, /professional/devon-portrait-hd.avif 1080w"
+                    if density==1:
+                        for asset,width,height in [
+                            ("/professional/devon-portrait.avif",540,720),
+                            ("/professional/devon-portrait-hd.avif",1080,1440),
+                        ]:
+                            response=photo.request.get(origin+asset)
+                            assert response.status==200 and response.headers.get("content-type","").split(";")[0]=="image/avif", (engine,asset,response.status)
+                            dimensions=photo.evaluate("""async url => {
+                                const img=new Image();
+                                img.src=url;
+                                await img.decode();
+                                return [img.naturalWidth,img.naturalHeight];
+                            }""",origin+asset)
+                            assert dimensions==[width,height], (engine,asset,dimensions)
+                    print(f"{engine}: portrait decoded at requested DPR {density}; actual DPR {photo.evaluate('devicePixelRatio')}; source {selected}",flush=True)
+                    assert photo.goto(origin+"/resume/").status==200
+                    headshot=photo.locator(".pc-resume-portrait")
+                    expect(headshot).to_be_visible()
+                    assert headshot.get_attribute("src")=="/professional/devon-resume-headshot.webp"
+                    assert headshot.evaluate("async e => { await e.decode(); return e.naturalWidth === 660 && e.naturalHeight === 660 }"), (engine,density)
+                finally:
+                    photo.close()
             # Large text must reflow without pushing controls beyond the viewport.
             for enlarged_width in (320,390,768,1440):
                 page.set_viewport_size({"width":enlarged_width,"height":900})
@@ -149,15 +186,16 @@ try:
             page.keyboard.press("Enter")
             assert page.locator(".mobile-menu nav").is_visible()
             page.locator(".mobile-menu nav").get_by_role("link",name="Work",exact=True).click()
-            assert page.url.endswith("/work/")
-            assert page.locator("#apple-development").is_visible()
+            expect(page).to_have_url(origin+"/work/")
+            expect(page.locator("#apple-development")).to_be_visible()
+            expect(page.locator("#apple-development").get_by_role("link",name="Developer & product lab",exact=True)).to_be_visible()
             page.go_back()
             assert page.url==origin+"/"
             page.go_forward()
             assert page.url==origin+"/work/"
             page.get_by_role("link",name="Developer & product lab",exact=True).click()
-            assert page.url.endswith("/developer/")
-            assert page.get_by_role("heading",name="Developer ecosystem.").is_visible()
+            expect(page).to_have_url(origin+"/developer/")
+            expect(page.get_by_role("heading",name="Developer ecosystem.")).to_be_visible()
             assert page.locator('a[href="https://developer.apple.com/programs/"]').count()==1
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
@@ -198,7 +236,7 @@ try:
                     violations=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
                     assert not violations,(engine,theme,path,violations)
             offline=browser.new_page(java_script_enabled=False,ignore_https_errors=not live)
-            offline.route("**/devon-portrait.avif",lambda route:route.abort())
+            offline.route("**/devon-portrait*.avif",lambda route:route.abort())
             offline.route("**/portfolio/*.webp",lambda route:route.abort())
             offline.set_viewport_size({"width":390,"height":844})
             offline.goto(origin)
