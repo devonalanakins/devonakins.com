@@ -315,7 +315,7 @@
     .pf-creator .pc-resume-jump { display: grid; grid-template-columns: minmax(0,1fr); }
     .pf-creator .pc-resume-jump a { width: 100%; justify-content: flex-start; border-radius: 9px; }
     .pf-creator .pc-resume-jump a::after { content: ""; width: 6px; height: 6px; margin-left: auto; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
-    .pf-creator .pc-resume-portrait { display: none; }
+    .pf-creator .pc-resume-portrait { display: block; float: none; width: 112px; max-width: 100%; margin: 0 0 1rem; }
   }
 }
 

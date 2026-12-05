@@ -70,7 +70,7 @@ export function renderResume(unified = false) {
   const summary = "I build web applications and backend services in TypeScript and Python, with a focus on access boundaries and testing. My background in mathematics, biophysics research and nonclinical operations helps me turn ambiguous requirements into software people can use.";
   return `<article class="pc-wrap pc-resume" aria-labelledby="resume-title">
     <header class="pc-resume-hero">
-      <img class="pc-resume-portrait" src="${RESUME_PORTRAIT}" width="480" height="480" alt="Devon Alan Akins outdoors" decoding="async">
+      <img class="pc-resume-portrait" src="${RESUME_PORTRAIT}" width="660" height="660" alt="Devon Alan Akins outdoors" decoding="async">
       <p class="pc-eyebrow">Résumé</p>
       <h1 id="resume-title">Devon Alan Akins</h1>
       <p class="pc-resume-lede">Full-Stack Software Developer</p>

@@ -8,7 +8,7 @@ The Worker dispatches through the existing explicit public page set, approved la
 
 ## Design decisions
 
-The opening spread puts the name, role and two employment-oriented actions together. The portrait uses the approved 420 × 560 AVIF. Earlier scenic compositions, four illustrated destination tiles, device mockups and the decorative waveform no longer appear on the professional homepage. The wide project index becomes three ruled entries on a narrow screen. The Open Lab introduces the research question before the list of exploratory programs.
+The opening spread puts the name, role and two employment-oriented actions together. The homepage uses 540 × 720 and 1080 × 1440 AVIF crops of the owner-supplied yellow-hoodie photograph. The browser selects a source for the display density. The web résumé uses a square crop from the same original. Earlier scenic compositions, four illustrated destination tiles, device mockups and the decorative waveform no longer appear on the professional homepage. The wide project index becomes three ruled entries on a narrow screen. The Open Lab introduces the research question before the list of exploratory programs.
 
 - Apple’s Human Interface Guidelines informed native disclosure, visible focus, system appearance and controls that can be operated with a keyboard. [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
 - Bret Victor’s project index informed the short path from a work title to the artifact. [Bret Victor](https://worrydream.com/)
@@ -37,6 +37,6 @@ node scripts/verify-computational-release.mjs
 python scripts/january/production-browser.py --engines chromium webkit
 ```
 
-The browser suite exercises the packaged HTTPS Worker. Keep its build directory stable throughout the run. Captures and route measurements are written to `browser-qa/computational`. The homepage HTML budget is 32 KiB before compression. The candidate reuses a 12,272-byte portrait and requires no client-side plotting library.
+The browser suite exercises the packaged HTTPS Worker. Keep its build directory stable throughout the run. Captures and route measurements are written to `browser-qa/computational`. The homepage HTML budget is 32 KiB before compression. The analytical figure requires no client-side plotting library.
 
 Review both stacked PRs, run the required checks on the integrated revision, obtain owner approval and record the current Cloudflare Worker version ID before release. Use the existing protected manual workflow on the tested main SHA with the computational variant and its dedicated confirmation. Preserve the publication settings. Verify the live health SHA, public routes, résumé bytes and private route isolation. If acceptance fails, restore the recorded previous Worker version using the existing Cloudflare rollback control, then repeat live verification. The source rollback is a reviewed revert. Consult [Release controls](RELEASE.md) for the repository procedure.
