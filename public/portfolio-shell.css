@@ -1,22 +1,24 @@
-/* Experience 2: shared semantic design system for the public portfolio. */
+/* Personal Study: shared semantic design system for the public portfolio. */
 @media screen {
   html[data-appearance-family="portfolio"] {
     color-scheme: light;
-    --pf-background: light-dark(#f5f5f7, #080e19);
-    --pf-surface: light-dark(#ffffff, #151c28);
-    --pf-raised: light-dark(#edf0f4, #202b3b);
-    --pf-ink: light-dark(#141d2d, #f5f7fc);
-    --pf-muted: light-dark(#46556a, #b8c7db);
+    --pf-background: light-dark(#f8f7f4, #10151d);
+    --pf-surface: light-dark(#ffffff, #171e28);
+    --pf-raised: light-dark(#f0f1f3, #202936);
+    --pf-ink: light-dark(#18212c, #f3f3ef);
+    --pf-muted: light-dark(#535d68, #b0bac7);
     --pf-line: light-dark(#d5dce5, #465469);
     --pf-control-line: light-dark(#8493a5, #77869b);
-    --pf-accent: light-dark(#145aa1, #a6ceff);
+    --pf-accent: light-dark(#245b91, #8bb9e9);
     --pf-fog: light-dark(#f8fafdf5, #131c2af5);
     --pf-shadow: 0 12px 32px light-dark(#192d4210, #0003);
-    --pf-action: #205bb1;
+    --pf-action: #142b46;
+    --study-green: light-dark(#365c49,#86ac98);
+    --study-serif: Georgia, "Times New Roman", serif;
     --pf-gutter: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left), env(safe-area-inset-right));
     --pf-width: min(1240px, calc(100% - 2 * var(--pf-gutter)));
     --pf-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --pf-radius: 22px;
+    --pf-radius: 8px;
     --pf-display: clamp(2.15rem, 5vw, 4.4rem);
     --pf-title: clamp(1.6rem, 3.1vw, 2.65rem);
     --pf-card-title: clamp(1.12rem, 1.7vw, 1.5rem);
@@ -136,46 +138,6 @@
   .pf-page .presets a[aria-current] { background: var(--pf-action); color: white; border-color: var(--pf-action); }
   .pf-page .plot, .pf-page .feature .plot { background: #12223a; border-color: #597ca4 }
 
-  /* A real portrait remains a photograph, not a cut-out. Artwork is confined
-     to an independent visual pane; identity and controls use semantic colors. */
-  .pf-home .pf-home-hero { padding-block: clamp(.85rem,2vw,1.8rem) 0; }
-  .pf-home-heading {
-    display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr);
-    align-items: center; gap: clamp(1.2rem,4vw,3.5rem);
-    padding: clamp(1.25rem,4vw,3.5rem);
-    border-radius: clamp(22px,3vw,32px); background: var(--pf-surface);
-    border: 1px solid var(--pf-line); box-shadow: var(--pf-shadow);
-  }
-  .pf-home-copy { min-width: 0; }
-  .pf-home-copy .pf-intro-label {
-    color: var(--pf-accent); font-size: .86rem; font-weight: 650;
-    letter-spacing: .025em; margin: 0 0 .85rem;
-  }
-  .pf-home-copy h1 {
-    margin: 0; font-size: clamp(2.45rem,5.2vw,4.9rem);
-    line-height: .99; letter-spacing: -.06em; text-wrap: balance;
-    color: var(--pf-ink);
-  }
-  .pf-home-copy h1 span { color: inherit }
-  .pf-home-copy .pf-role {
-    color: var(--pf-ink); font-size: clamp(1.15rem,2.25vw,1.65rem);
-    font-weight: 620; line-height: 1.27; letter-spacing: -.025em; margin: .8rem 0 .65rem;
-  }
-  .pf-home-copy .pf-bio { color: var(--pf-muted); font-size: 1.06rem; line-height: 1.55; max-width: 48ch; margin: 0; }
-  .pf-portrait-area {
-    position: relative; isolation: isolate; display: grid; place-items: center;
-    min-width: 0; aspect-ratio: 1.15; overflow: hidden;
-    background: #142238; border-radius: clamp(17px,2.6vw,26px);
-    padding: clamp(1rem,2.8vw,2rem);
-  }
-  .pf-observatory { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
-  .pf-portrait-area::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(130deg,#101a2b22,#101a2b88); }
-  .pf-portrait {
-    position: relative; display: block; width: min(100%, 218px); height: auto;
-    aspect-ratio: 4 / 5; object-fit: cover; object-position: center 33%;
-    border-radius: 20px; border: 1px solid #ffffff80;
-    box-shadow: 0 16px 40px #0008;
-  }
   .pf-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
   .pf-actions .pf-action {
     display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
@@ -186,33 +148,6 @@
   .pf-actions .pf-action-primary { background: var(--pf-action); border-color: var(--pf-action); color: #fff; }
   .pf-actions .pf-action:hover { background: var(--pf-raised); color: var(--pf-accent); }
   .pf-actions .pf-action-primary:hover { background: #184b95; color: #fff; }
-  .pf-destinations-heading { margin: clamp(1.7rem,4vw,3rem) 0 .85rem; }
-  .pf-destinations-heading h2 { font-size: var(--pf-title); margin: 0; }
-  .pf-destinations-heading p { color: var(--pf-muted); margin: .35rem 0 0; }
-  .pf-feature-strip {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-    list-style: none; margin: 0; padding: 0; gap: .85rem;
-  }
-  .pf-feature-strip li { min-width: 0; }
-  .pf-tile {
-    display: grid; position: relative; grid-template-columns: clamp(76px,9vw,120px) minmax(0,1fr) 20px;
-    align-items: center; gap: clamp(.65rem,1.6vw,1.1rem); min-height: 112px;
-    padding: .7rem .9rem .7rem .7rem; background: var(--pf-surface); color: var(--pf-ink);
-    border: 1px solid var(--pf-line); border-radius: 18px; text-decoration: none;
-  }
-  .pf-tile img { display: block; width: 100%; aspect-ratio: 1.22; height: auto; object-fit: cover; border-radius: 12px; background: var(--pf-raised); }
-  .pf-tile-icon { display: none; }
-  .pf-tile-copy { display: grid; gap: .25rem; line-height: 1.35; min-width: 0; }
-  .pf-tile-copy strong { font-size: var(--pf-card-title); letter-spacing: -.025em; }
-  .pf-tile-copy > span { font-size: .94rem; color: var(--pf-muted); }
-  .pf-tile-next { color: var(--pf-accent); display: block; }
-  .pf-tile:hover { background: var(--pf-raised); border-color: var(--pf-control-line); }
-  .pf-tile:hover strong { color: var(--pf-accent); }
-  .pf-detail-badge { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--pf-raised); color: var(--pf-accent); }
-  .pf-home .showcase { padding-top: clamp(1.3rem,4vw,3rem); margin-top: 0; border-top: 0 }
-  .pf-home .openlab-showcase { background: var(--pf-surface); color: var(--pf-ink); }
-  .pf-home .openlab-showcase :is(.kicker,.showcase-copy p,.showcase-disclosure) { color: var(--pf-muted); }
-  .pf-home .openlab-showcase :is(.showcase-links a,.broadcast-wave) { color: var(--pf-accent); }
   .pf-home .feature, .pf-page .developer-card {
     background: var(--pf-surface); border-color: var(--pf-line);
   }
@@ -486,3 +421,59 @@
     .pf-page .pf-detail-banner { padding: 1.25rem; }
   }
 }
+
+@media screen {
+  .pf-header {border-bottom:1px solid var(--pf-line)}
+  .pf-header .pf-brand {font: 600 1.24rem var(--study-serif);letter-spacing:-.04em}
+  .pf-header .pf-primary {background:transparent;border-color:transparent}
+  .pf-header .pf-primary svg {display:none}
+  .pf-page :is(.page-head,.study-note header) h1, .pf-creator .pc-about-hero h1 {
+    font:400 var(--pf-display)/1.04 var(--study-serif);letter-spacing:-.045em;text-wrap:balance;
+  }
+  .pf-page .item {background:transparent;border:0;border-top:1px solid var(--pf-line);border-radius:0;padding-inline:0}
+  .pf-page .study-intro {
+    display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;
+    column-gap:clamp(2rem,7vw,8rem);padding:clamp(2rem,5vw,5rem) 0;
+  }
+  .pf-page .study-label,.study-projects small {
+    color:var(--study-green);font:650 .78rem/1.5 var(--pf-font);letter-spacing:.09em;text-transform:uppercase;
+  }
+  .pf-page .study-intro h1 {font:400 clamp(3rem,7vw,5.5rem)/.94 var(--study-serif);letter-spacing:-.055em;margin:.24em 0}
+  .study-intro h1 span {color:var(--study-green)}
+  .pf-page .study-role {font-weight:650;font-size:clamp(1.05rem,2vw,1.4rem);margin:.8em 0 .4em}
+  .pf-page .study-bio,.pf-page .study-section>p,.study-note p {max-width:68ch;line-height:1.65}
+  .study-intro figure {margin:0;justify-self:center;width:min(100%,360px)}
+  .study-intro .pf-portrait {width:100%;height:auto;display:block;border-radius:2px}
+  .pf-page .study-contact {font-size:.9rem;margin-bottom:0}
+  .study-contact a {display:inline-flex;align-items:center;min-height:44px}
+  .pf-page .study-section,.pf-page .study-research {padding:clamp(1.6rem,4vw,3rem) 0;border-top:1px solid var(--pf-line)}
+  .pf-page :is(.study-section,.study-research,.study-note) h2 {font:400 clamp(1.65rem,3vw,2.5rem)/1.12 var(--study-serif);letter-spacing:-.035em;margin:.25em 0 .65em}
+  .study-projects {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,4vw,3rem)}
+  .study-projects article {border-top:2px solid var(--study-green);padding:1.1rem 0}
+  .study-projects h3 {margin:.4rem 0}.study-projects h3 a {display:inline-block;min-height:36px;color:var(--pf-ink)}
+  .study-projects h3 span {font:400 1rem var(--pf-font);color:var(--study-green)}
+  .study-projects p {margin:.35rem 0;color:var(--pf-muted)}
+  .pf-page .study-research {background:var(--pf-raised);padding-inline:clamp(1rem,4vw,3rem);display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,5vw,4rem)}
+  .study-note {max-width:70ch;margin:auto;padding-block:clamp(2rem,5vw,4rem)}
+  .study-note header {padding-block:2rem;border-bottom:1px solid var(--pf-line)}
+  .study-note header h1 {margin:.25em 0}
+  .study-note .byline {color:var(--pf-muted);font-size:.9rem}
+  .study-note section {margin-top:2.5rem}
+  .study-note math {padding-block:1rem;background:var(--pf-raised);font-size:1.4rem}
+  .pf-actions .pf-action {border-radius:5px}
+  @media(max-width:760px) {
+    .pf-header .pf-primary {background:var(--pf-surface);border-top:1px solid var(--pf-line)}
+    .pf-primary a {min-height:44px}
+  }
+  @media(max-width:679px) {
+    .pf-page .study-intro,.study-projects,.pf-page .study-research {grid-template-columns:1fr}
+    .study-intro figure {width:min(100%,300px);justify-self:start;margin-top:1rem}
+    .study-intro .pf-portrait {aspect-ratio:4/3;object-fit:cover;object-position:50% 35%}
+    .study-intro .pf-actions {display:flex}
+    .study-projects {gap:.3rem}
+  }
+}
+.study-figure {margin:1.6rem 0;color:var(--pf-ink)}
+.study-figure svg {display:block;width:100%;height:auto;background:var(--pf-raised);padding:1rem}
+.study-figure text {fill:currentColor;font:13px system-ui,sans-serif}
+.study-figure figcaption {font-size:.9rem;margin-top:.6rem;color:var(--pf-muted)}

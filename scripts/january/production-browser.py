@@ -28,6 +28,7 @@ screens={
     "/fieldnotes/public-evidence/":"fieldnote", "/systems/":"systems", "/live/":"live",
     "/watch/":"watch", "/courses/":"courses", "/setup/":"setup", "/index/":"index",
 }
+screens.update({"/writing/":"library","/work/":"work","/research/criticality/":"criticality","/research/mathematics/":"proof"})
 sizes={390:844,768:1024,1440:900}
 required=[*screens,"/work/","/contact/"]
 published=subprocess.check_output(["node","--input-type=module","-e", """
@@ -126,7 +127,7 @@ try:
             page.goto(origin)
             # Compact tab navigation keeps four readable destinations; all others remain in Browse.
             assert page.locator(".pf-primary a:visible").count()==4
-            assert page.locator(".pf-primary a:visible").all_text_contents()==["Home","Work","Research","Studio"]
+            assert page.locator(".pf-primary a:visible").all_text_contents()==["Work","Research","Writing","Résumé"]
             assert page.locator(".pf-portrait").evaluate("(el)=>getComputedStyle(el).clipPath===\"none\"")
             menu=page.locator(".mobile-menu summary")
             assert menu.is_visible()
@@ -153,18 +154,10 @@ try:
             assert page.locator('a[href="https://developer.apple.com/programs/"]').count()==1
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
-            assert page.get_by_role("heading",name="Open Lab Live.").is_visible()
-            for name,route in [("Podcast","/podcast/"),("Live channel","/live/"),("Watch","/watch/")]:
-                assert page.locator(".showcase-links").get_by_role("link",name=name,exact=True).get_attribute("href")==route
-            preview_slider=page.get_by_role("slider")
-            preview_slider.focus();preview_slider.press("End")
-            assert "6.25%" in preview_slider.get_attribute("aria-valuetext")
-            page.get_by_role("button",name="Reset time").click()
-            assert "50.00%" in preview_slider.get_attribute("aria-valuetext")
-            page.get_by_role("link",name="Explore Merit",exact=False).click()
+            assert page.get_by_text("Software Developer & Independent Researcher",exact=True).is_visible()
+            page.get_by_role("link",name="Merit",exact=True).click()
             assert page.url.endswith("/work/merit/")
-            page.goto(origin)
-            page.get_by_role("link",name="Open the model").click()
+            page.goto(origin+"/research/psychopharmacology/")
             page.get_by_role("link",name="Half-life 2",exact=True).click()
             current_preset=page.locator('.presets [aria-current="true"]')
             expect(current_preset).to_have_text("Half-life 2")
@@ -208,8 +201,8 @@ try:
             assert offline.locator(".mobile-menu nav").is_visible()
             offline.locator(".mobile-menu summary").click()
             assert not offline.get_by_role("slider").is_visible()
-            assert offline.get_by_role("heading",name="Open Lab Live.").is_visible()
-            offline.get_by_role("link",name="Open the model").click()
+            assert offline.get_by_role("heading",name="Selected work").is_visible()
+            offline.goto(origin+"/research/psychopharmacology/")
             offline.get_by_role("link",name="Half-life 2",exact=True).click()
             assert "25.00%" in offline.locator("main").inner_text()
             for alias,canonical in [("/resume","/resume/"),("/work/aiei/","/work/merit/"),("/work/isl/","/work/rhen-language/")]:
@@ -237,11 +230,11 @@ try:
                         })""")
                         assert dimensions["scrollWidth"]<=width, (engine,width,theme,path,dimensions)
                         assert dimensions["appearance"]==theme, (engine,width,theme,path,dimensions)
-                        assert page.locator(".pf-primary a:visible").count()==(4 if width<=760 else 6), (engine,width,theme,path)
+                        assert page.locator(".pf-primary a:visible").count()==(4 if width<=760 else 5), (engine,width,theme,path)
                         if path=="/":
                             assert page.locator(".pf-portrait").evaluate("(e)=>getComputedStyle(e).clipPath===\"none\" && getComputedStyle(e).position!==\"absolute\"")
-                            assert page.locator(".pf-feature-strip a:visible").count()==4
-                            assert page.locator(".pf-home-heading").evaluate("(e)=>e.scrollWidth <= e.clientWidth + 1")
+                            assert page.locator(".study-projects a:visible").count()==3
+                            assert page.locator(".study-intro").evaluate("(e)=>e.scrollWidth <= e.clientWidth + 1")
                         record=dict(engine=engine,width=width,height=height,theme=theme,path=path,status=status,commit=release["commit"],**{k:v for k,v in dimensions.items() if k!="width"})
                         if not args.skip_screenshots and width in sizes and path in screens:
                             # Async image decoding can outlast navigation even when bytes are cached.

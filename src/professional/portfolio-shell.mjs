@@ -24,20 +24,20 @@ export function portfolioIcon(name) {
 }
 
 const primary = [
-  ["/", "Home", "home"], ["/work/", "Work", "layers"], ["/research/", "Research", "flask"],
-  ["/developer/", "Developer", "code"], ["/studio/", "Studio", "audio"], ["/about/", "About", "person"],
+  ["/work/", "Work", "layers"], ["/research/", "Research", "flask"], ["/writing/", "Writing", "document"],
+  ["/about/", "About", "person"], ["/resume/", "Résumé", "document"],
 ];
-const compactPrimary = new Set(["/", "/work/", "/research/", "/studio/"]);
+const compactPrimary = new Set(["/work/", "/research/", "/writing/", "/resume/"]);
 const extra = [
-  ["/resume/", "Résumé"], ["/watch/", "Watch"], ["/podcast/", "Podcast"], ["/live/", "Live"],
-  ["/setup/", "Studio setup"], ["/learn/", "Learn"], ["/courses/", "Courses"], ["/writing/", "Writing"],
+  ["/developer/", "Developer"], ["/studio/", "Studio"], ["/watch/", "Watch"], ["/podcast/", "Podcast"], ["/live/", "Live"],
+  ["/setup/", "Studio setup"], ["/learn/", "Learn"], ["/courses/", "Courses"],
   ["/activity/", "Activity"], ["/systems/", "Systems"], ["/fieldnotes/", "Fieldnotes"],
   ["/listening/", "Listening"], ["/index/", "Search"], ["/contact/", "Contact"], ["/christmas/", "Christmas ’93 Arcade"],
 ];
 const studioPaths = ["/watch/", "/podcast/", "/live/", "/setup/", "/workshop/"];
 
 function currentSection(path) {
-  if (path === "/resume/" || path === "/portfolio/" || path === "/systems/") return "/work/";
+  if (path === "/portfolio/" || path === "/systems/") return "/work/";
   if (studioPaths.some(route => path.startsWith(route))) return "/studio/";
   return primary.find(([route]) => route === path || (route !== "/" && path.startsWith(route)))?.[0];
 }
@@ -57,7 +57,7 @@ export function renderPortfolioHeader(path, {settings = ""} = {}) {
       '>' + (icons ? portfolioIcon(icon) : '') + '<span>' + label + '</span></a>').join("");
   }
   return '<header class="pf-header"><a class="pf-brand" href="/" aria-label="DevonAkins.com home">' +
-    portfolioIcon("orbit") + '<span>DevonAkins.com</span></a><nav class="pf-primary" aria-label="Primary navigation">' +
+    '<span>Devon Alan Akins</span></a><nav class="pf-primary" aria-label="Primary navigation">' +
     links(primary,true) + '</nav>' + portfolioAppearance() +
     '<details class="pf-menu mobile-menu"><summary>' + portfolioIcon("menu") +
     '<span class="pf-visually-hidden">Menu</span></summary><nav aria-label="Site menu">' +
