@@ -457,3 +457,16 @@
   .pf-page .pf-learning-panel ol {display:flex;flex-direction:column}
   .pf-page .pf-learning-panel a {border-bottom:1px solid var(--pf-control-line);border-radius:0;min-height:44px}
 }
+@media screen {
+  .pf-brand {min-width:0;white-space:normal;line-height:1.15}
+  .pf-header .pf-brand {overflow-wrap:anywhere}
+  .pf-appearance,.pf-menu {flex-shrink:0}
+  .pf-page main,.pf-footer {overflow-wrap:anywhere}
+  .study-intro>div,.study-projects article,.study-research>div {min-width:0}
+  .pf-actions .pf-action {max-width:100%}
+  .pf-primary a {white-space:normal;min-width:0;overflow-wrap:anywhere}
+  @media(max-width:679px) {
+    .study-intro .pf-portrait {object-position:50% 8%}
+    .pf-page .study-intro,.study-projects,.pf-page .study-research {grid-template-columns:minmax(0,1fr)}
+  }
+}

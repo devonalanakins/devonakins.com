@@ -129,6 +129,13 @@ try:
             assert page.locator(".pf-primary a:visible").count()==4
             assert page.locator(".pf-primary a:visible").all_text_contents()==["Work","Research","Writing","Résumé"]
             assert page.locator(".pf-portrait").evaluate("(el)=>getComputedStyle(el).clipPath===\"none\"")
+            # Large text must reflow without pushing controls beyond the viewport.
+            for enlarged_width in (320,390,768,1440):
+                page.set_viewport_size({"width":enlarged_width,"height":900})
+                page.evaluate('document.documentElement.style.fontSize="200%"')
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (engine,enlarged_width)
+            page.evaluate('document.documentElement.style.removeProperty("font-size")')
+            page.set_viewport_size({"width":390,"height":844})
             menu=page.locator(".mobile-menu summary")
             assert menu.is_visible()
             assert not page.locator(".mobile-menu nav").is_visible()
