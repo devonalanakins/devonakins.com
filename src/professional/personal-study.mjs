@@ -70,6 +70,7 @@ export function proofNote() {
     ["Proposition", meanExpression],
     ["Proof by induction", "<p>At generation zero the population is fixed, so its expectation equals Z₀. Given Zₙ = <i>k</i>, the next population is a sum of <i>k</i> offspring counts. By linearity, its conditional expectation is <i>km</i>, including zero when the population is empty.</p><p>Averaging over the possible values of Zₙ gives E[Zₙ₊₁] = <i>m</i> E[Zₙ]. Substituting the induction hypothesis yields Z₀ <i>m</i><sup>n+1</sup>, completing the step.</p>"],
     ["Counterexample", "<p>Suppose one individual has either zero or two offspring with equal probability. The mean is one, yet half the first-generation populations are empty. A stable expectation therefore gives no guarantee that a particular population survives.</p>"],
+    ["Related study", '<p>My other mathematical interests include algebra and cryptography. A question I’m studying is how the structure of a finite group constrains computation. <a href="https://ocw.mit.edu/courses/18-701-algebra-i-fall-2010/">MIT OpenCourseWare, Algebra I</a> provides background for this separate line of study.</p>'],
     ["Further reading", '<p>Harris, T. E. (1963). <cite>The Theory of Branching Processes</cite>, chapter I. For the associated modeling question, see <a href="/research/criticality/">neural criticality</a>.</p>'],
     ["Revision history", "<p>5 December 2026 · Initial derivation and counterexample.</p>"],
   ]);

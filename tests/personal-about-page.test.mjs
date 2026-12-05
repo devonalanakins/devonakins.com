@@ -23,8 +23,8 @@ test("About has its own canonical, source-generated destination without losing P
 });
 
 test("About tells a human, truthful story without leaking private identity systems or pretending releases", () => {
-  for(const s of ["independent full-stack software developer", "writer, interviewer and lifelong student",
-    "I am also a father", "not represented as a current App Store release",
+  for(const s of ["Software developer and independent researcher", "scientific software roles",
+    "I’m a father", "not represented as a current App Store release",
     "Episodes will appear only after real recording",
     "still taking shape", "clinical judgments remain with licensed professionals",
     "Dadog is my developing private AI counterpart"]) assert.ok(page.includes(s),s);

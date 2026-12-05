@@ -223,7 +223,7 @@ catalog.set("/research/", [
     (production ? detailBanner({
       title: "The Open Lab", label: "Research", description: "Independent inquiry into brains, behavior and computation.",
       artwork: "research", icon: "flask",
-    }) + jumpLinks("Open Lab sections", [["#research-programs","Programs"],["#research-method","Methods"],["#learning-model","Learning model"]]) +
+    }) + jumpLinks("Open Lab sections", [["#research-programs","Programs"],["#research-method","Methods"],["#learning-model","Current research"]]) +
     `<section class="pf-learning-panel" id="learning-model" aria-labelledby="learning-model-title">
       <div><h2 id="learning-model-title">Computational modeling of neural criticality</h2>
       <p>From a single spike to activity across a network.</p></div>
@@ -233,10 +233,10 @@ catalog.set("/research/", [
     </section>` :
     heading("Independent laboratory", "Research programs", "Questions about brains, behavior and computation, with room for uncertain answers.")) +
     '<section id="research-programs" class="pf-programs" aria-label="Research programs">' + rows(
-      programs.map(([slug, title, status, q]) => [
+      programs.filter(([slug]) => !production || !["criticality","mathematics"].includes(slug)).map(([slug, title, status, q]) => [
         status,
-        slug === "criticality" ? "Neural criticality" : slug === "mathematics" ? "Mathematical proof notebook" : title,
-        slug === "mathematics" ? "Derive the expected population in a branching process." : q,
+        title,
+        q,
         researchPath(slug),
         "Read program",
       ]),
@@ -307,28 +307,13 @@ catalog.set("/writing/", [
   "Writing",
   () =>
     heading("Personal library", "Writing", "Manuscripts, mathematical notes and stories in progress.") + link("/research/mathematics/", "Read the mathematical proof notebook") +
-    rows([
-      [
-        "Manuscript · proofreading",
-        "The Genius Idiot",
-        "Autobiographical nonfiction about intelligence, judgment and learning how to live. Final publication review is ahead.",
-        "/writing/the-genius-idiot/",
-        "Read the author note",
-      ],
-      [
-        "Fiction · in development",
-        "Trans Cosmic",
-        "An original fictional universe. The manuscript remains private.",
-        "/writing/trans-cosmic/",
-        "Explore the book",
-      ],
-      [
-        "Manuscript",
-        "The Reply",
-        "A writing project in development. Publication details have not been announced.",
-      ],
-      ...pages["/writing/"].items.slice(1),
-    ]),
+    `<section class="study-books" aria-label="Manuscripts"><article><small class="study-label">Nonfiction · proofreading</small>
+      <h2>The Genius Idiot</h2><p>A manuscript about intelligence, judgment and the distance between understanding something and knowing how to live with it.</p>
+      ${link("/writing/the-genius-idiot/", "Read the author note")}</article>
+      <article><small class="study-label">Speculative fiction · in development</small><h2>Trans Cosmic</h2>
+      <p>A fictional universe taking shape through worldbuilding and storytelling.</p>${link("/writing/trans-cosmic/", "About the manuscript")}</article></section>
+      <h2>Notes and other writing</h2>` +
+    rows([["Manuscript", "The Reply", "A writing project in development."], ...pages["/writing/"].items.slice(1)]),
 ]);
 catalog.set("/studio/", [
   "Living workshop",
@@ -539,6 +524,7 @@ export function renderJanuary(
       ),
   ];
   const canonical = "https://devonakins.com" + path;
+  const reading = path.startsWith("/writing/") && path !== "/writing/";
   const description =
     path === "/"
       ? "Software development, technology implementation and independent study of mathematical systems and neural criticality."
@@ -559,7 +545,7 @@ export function renderJanuary(
       <link rel="stylesheet" href="/portfolio.css"><link rel="stylesheet" href="/portfolio-shell.css">
       <script defer src="/portfolio-theme.js"></script></head>
       <body class="pf-page ${pageClass}"><a class="skip pf-skip" href="#main">Skip to content</a>${renderPortfolioHeader(path)}
-      <main id="main" tabindex="-1">${render(portrait,h,activity,true)}</main>${renderPortfolioFooter()}</body></html>`;
+      <main id="main" tabindex="-1">${reading ? '<article class="study-reading">' : ""}${render(portrait,h,activity,true)}${reading ? "</article>" : ""}</main>${renderPortfolioFooter()}</body></html>`;
   }
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav class="desktop-nav" aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><select class="mast-appearance" data-portfolio-appearance aria-label="Appearance" hidden><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}<a href="/contact/">Contact</a><a href="/index/">Search</a></nav></details></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
     ["Christmas ’93 Arcade", "https://devonakins.com/christmas/"],

@@ -85,3 +85,14 @@ test("public readiness returns a persistent failure and never retries authorizat
     assert.equal(calls, 1);
   }
 });
+
+test("professional introduction uses the approved portrait and public case studies", async () => {
+  const html = await (await publicPortfolio(new Request("https://devonakins.com/"))).text();
+  assert.match(html, /Software Developer &amp; Independent Researcher/);
+  assert.match(html, /src="\/professional\/devon-portrait.avif"/);
+  for (const project of ["merit", "knowledge", "devonakins"]) {
+    assert.ok(html.includes('href="/work/' + project + '/"'));
+  }
+  assert.doesNotMatch(html, /observatory-1920|class="device-study"/);
+  assert.ok(Buffer.byteLength(html) < 32 * 1024, "Homepage HTML budget is 32 KiB before compression");
+});
