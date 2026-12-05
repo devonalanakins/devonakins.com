@@ -112,16 +112,17 @@ function publicHome(portrait) {
       <span class="pf-tile-next">${portfolioIcon("chevron")}</span>
     </a></li>`).join("");
   return `<section class="pf-home-hero" aria-labelledby="homepage-title">
-    <img class="pf-observatory" src="/portfolio/observatory-1920.webp" srcset="/portfolio/observatory-960.webp 960w, /portfolio/observatory-1920.webp 1920w" sizes="100vw" width="1920" height="739" alt="" fetchpriority="high">
     <div class="pf-home-heading" itemscope itemtype="https://schema.org/Person">
-      <div class="pf-portrait-area">${photo}</div>
       <div class="pf-home-copy">
-        <h1 id="homepage-title"><span itemprop="name">Devon Alan Akins</span><span aria-hidden="true">.</span></h1>
+        <p class="pf-intro-label">Independent research &amp; engineering</p>
+        <h1 id="homepage-title"><span itemprop="name">Devon Alan Akins</span></h1>
         <p class="pf-role">Developer. Researcher. Creator.</p>
         <p class="pf-bio" itemprop="description">Independent full-stack development, product testing and computational research. I build tools and test ideas in software and science.</p>
         <div class="pf-actions"><a class="pf-action pf-action-primary" href="/work/">${portfolioIcon("arrow")}Explore work</a><a class="pf-action" href="/resume/">${portfolioIcon("document")}View résumé</a></div>
       </div>
+      <div class="pf-portrait-area"><img class="pf-observatory" src="/portfolio/observatory-1920.webp" srcset="/portfolio/observatory-960.webp 960w, /portfolio/observatory-1920.webp 1920w" sizes="(max-width: 679px) 90vw, 45vw" width="1920" height="739" alt="" decoding="async">${photo}</div>
     </div>
+    <header class="pf-destinations-heading"><h2>Explore the work.</h2><p>Research, software, experiments and conversations.</p></header>
     <ul class="pf-feature-strip" aria-label="Featured destinations">${destinations}</ul>
   </section>`;
 }

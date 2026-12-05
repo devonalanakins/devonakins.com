@@ -124,11 +124,17 @@ try:
             # Native disclosure must work on phone widths without a JavaScript menu.
             page.set_viewport_size({"width":390,"height":844})
             page.goto(origin)
+            # Compact tab navigation keeps four readable destinations; all others remain in Browse.
+            assert page.locator(".pf-primary a:visible").count()==4
+            assert page.locator(".pf-primary a:visible").all_text_contents()==["Home","Work","Research","Studio"]
+            assert page.locator(".pf-portrait").evaluate("(el)=>getComputedStyle(el).clipPath===\"none\"")
             menu=page.locator(".mobile-menu summary")
             assert menu.is_visible()
             assert not page.locator(".mobile-menu nav").is_visible()
             menu.focus();page.keyboard.press("Enter")
             assert page.locator(".mobile-menu nav").is_visible()
+            assert page.locator(".mobile-menu nav").get_by_role("link",name="Developer",exact=True).is_visible()
+            assert page.locator(".mobile-menu nav").get_by_role("link",name="About",exact=True).is_visible()
             page.keyboard.press("Escape")
             assert menu.evaluate("(el)=>el===document.activeElement")
             assert not page.locator(".mobile-menu nav").is_visible()
@@ -231,6 +237,11 @@ try:
                         })""")
                         assert dimensions["scrollWidth"]<=width, (engine,width,theme,path,dimensions)
                         assert dimensions["appearance"]==theme, (engine,width,theme,path,dimensions)
+                        assert page.locator(".pf-primary a:visible").count()==(4 if width<=760 else 6), (engine,width,theme,path)
+                        if path=="/":
+                            assert page.locator(".pf-portrait").evaluate("(e)=>getComputedStyle(e).clipPath===\"none\" && getComputedStyle(e).position!==\"absolute\"")
+                            assert page.locator(".pf-feature-strip a:visible").count()==4
+                            assert page.locator(".pf-home-heading").evaluate("(e)=>e.scrollWidth <= e.clientWidth + 1")
                         record=dict(engine=engine,width=width,height=height,theme=theme,path=path,status=status,commit=release["commit"],**{k:v for k,v in dimensions.items() if k!="width"})
                         if not args.skip_screenshots and width in sizes and path in screens:
                             # Async image decoding can outlast navigation even when bytes are cached.

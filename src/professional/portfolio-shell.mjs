@@ -27,6 +27,7 @@ const primary = [
   ["/", "Home", "home"], ["/work/", "Work", "layers"], ["/research/", "Research", "flask"],
   ["/developer/", "Developer", "code"], ["/studio/", "Studio", "audio"], ["/about/", "About", "person"],
 ];
+const compactPrimary = new Set(["/", "/work/", "/research/", "/studio/"]);
 const extra = [
   ["/resume/", "Résumé"], ["/watch/", "Watch"], ["/podcast/", "Podcast"], ["/live/", "Live"],
   ["/setup/", "Studio setup"], ["/learn/", "Learn"], ["/courses/", "Courses"], ["/writing/", "Writing"],
@@ -51,6 +52,7 @@ export function renderPortfolioHeader(path, {settings = ""} = {}) {
   const current = currentSection(path);
   function links(items, icons) {
     return items.map(([href,label,icon]) => '<a href="' + href + '"' +
+      (icons && compactPrimary.has(href) ? ' data-pf-compact' : '') +
       (href === path ? ' aria-current="page"' : icons && href === current ? ' aria-current="location"' : '') +
       '>' + (icons ? portfolioIcon(icon) : '') + '<span>' + label + '</span></a>').join("");
   }
