@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "status": "development-only",
+  "displayName": "Peanutbean Trading Co.",
+  "shortName": "peanutbean.",
+  "formerWorkingName": "The Good Cycle",
+  "tagline": "Good finds for good living.",
+  "philosophy": [
+    "Reuse",
+    "Rebuild",
+    "Reinvest"
+  ],
+  "intendedStorefront": "https://peanutbean.devonakins.com",
+  "supersededProposedHost": "https://shop.devonakins.com",
+  "intendedRepository": "devonalanakins/peanutbean-commerce",
+  "clearance": {
+    "status": "pending",
+    "knownSimilarUse": "https://peanutbean.com/",
+    "publicLaunchApproved": false,
+    "mascotDesign": "hold"
+  },
+  "palette": {
+    "forest": "#233B32",
+    "midnight": "#142435",
+    "brass": "#B59B70",
+    "ivory": "#F3EFE5",
+    "stone": "#DED9CF",
+    "ink": "#233B32",
+    "mutedInk": "#61513B"
+  },
+  "typography": {
+    "heading": "Source Serif 4",
+    "body": "Inter",
+    "fallbackHeading": "Georgia, serif",
+    "fallbackBody": "system-ui, sans-serif",
+    "licenseReviewRequired": true
+  },
+  "categories": [
+    {
+      "id": "clothing",
+      "label": "Wardrobe"
+    },
+    {
+      "id": "footwear",
+      "label": "Footwear"
+    },
+    {
+      "id": "jewelry",
+      "label": "Jewelry"
+    },
+    {
+      "id": "watches",
+      "label": "Watches"
+    },
+    {
+      "id": "accessories",
+      "label": "Accessories"
+    }
+  ],
+  "collections": [
+    "New arrivals",
+    "Everyday essentials",
+    "Family finds",
+    "Vintage archive",
+    "Under $25"
+  ],
+  "disabledFutureDivisions": [
+    "Workshop",
+    "Technology",
+    "Motors",
+    "Collectibles",
+    "Consignment",
+    "Livestream"
+  ],
+  "commerce": {
+    "currency": "USD",
+    "moneyRepresentation": "integer minor units",
+    "initialMode": "single-channel manual allocation",
+    "legacySkuPrefix": "TGC-",
+    "directCheckoutEnabled": false
+  },
+  "note": "Design inputs only. These values are not runtime access controls or evidence of legal clearance, provisioning or launch."
+}
