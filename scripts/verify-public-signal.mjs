@@ -5,7 +5,7 @@
  * Does not assume someone must be listening or coding during each CI check.
  */
 import assert from "node:assert/strict";
-import {validatePublicAnalytics} from './validate-public-analytics.mjs';
+import {omitsPublicAnalytics, validatePublicAnalytics} from './validate-public-analytics.mjs';
 
 const origin = "https://devonakins.com";
 const forbidden = /(?:^|_)(?:refresh_cipher|access_cipher|access_token|refresh_token|client_secret|email|oauth|private_text|session_id|task_token|source_token|prompt|command_output|file_path|file_name|connection_key)(?:$|_)/i;
@@ -75,7 +75,7 @@ if (signal.remote?.visibility === "public") {
 assert.ok(typeof listening.mode === "string" && listening.mode.length <= 40);
 assert.ok(!("audio" in listening), "No audio broadcast");
 console.log("Anonymous public V4 check passed: health, release schema, bounded sources, and no private fields.");
-console.log("Observed modes: " + (health.variant === "laboratory" ? "" : "GPT=" + signal.gpt?.state + ", ") +
+console.log("Observed modes: " + (omitsPublicAnalytics(health) ? "" : "GPT=" + signal.gpt?.state + ", ") +
   "Spotify=" + listening.mode +
   ", work=" + signal.work.visibility +
   ", remote=" + signal.remote.visibility +

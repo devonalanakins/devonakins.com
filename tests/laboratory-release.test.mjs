@@ -14,9 +14,15 @@ const get=(site,path)=>site.fetch(new Request('https://devonakins.com'+path));
 
 test('ongoing anonymous smoke requires retired analytics absent only on the serving cinematic variant',()=>{
  const snapshot={state:'snapshot',metric:'profile_7d_tokens',count:12,asOf:'2026-11-10T00:00:00Z',sourceUpdatedAt:null,freshness:'historical'};
- assert.doesNotThrow(()=>validatePublicAnalytics({}, {variant:'laboratory'}));
- for(const gpt of [null,{state:'disconnected',count:null},snapshot])
-  assert.throws(()=>validatePublicAnalytics({gpt},{variant:'laboratory'}),/omit retired analytics/);
+ for(const variant of ['laboratory','computational']) {
+  assert.doesNotThrow(()=>validatePublicAnalytics({}, {variant}));
+  for(const gpt of [null,undefined,{state:'disconnected',count:null},snapshot])
+   assert.throws(()=>validatePublicAnalytics({gpt},{variant}),/omit retired analytics/);
+ }
+ for(const variant of ['v4','unknown']) {
+  assert.throws(()=>validatePublicAnalytics({}, {variant}));
+  assert.doesNotThrow(()=>validatePublicAnalytics({gpt:snapshot},{variant}));
+ }
  assert.doesNotThrow(()=>validatePublicAnalytics({gpt:snapshot},{}));
  assert.doesNotThrow(()=>validatePublicAnalytics({gpt:{state:'disconnected',count:null}},{}));
  assert.throws(()=>validatePublicAnalytics({},{}));
