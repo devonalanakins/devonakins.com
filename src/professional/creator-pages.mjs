@@ -5,6 +5,7 @@ import {WATCH_KINDS, watchPublication} from "./watch-publication.mjs";
 import {PRACTICAL_START_ROUTE, renderPracticalStartLesson} from "./first-practical-lesson.mjs";
 import {PERSONAL_ABOUT_ROUTE, renderPersonalAbout} from "./about-page.mjs";
 import {RESUME_ROUTE, renderResume} from "./resume-page.mjs";
+import {renderPortfolioHeader, renderPortfolioFooter} from "./portfolio-shell.mjs";
 import {renderSiteHeader} from "./site-navigation.mjs";
 
 export const CREATOR_ROUTES = Object.freeze({watch: "/watch/", podcast: "/podcast/", courses: "/courses/", setup: "/setup/", live: "/live/"});
@@ -72,15 +73,15 @@ function button(path, label, primary = false) {
 function themeControl() {
   return '<label class="pc-appearance"><span>Appearance</span><select data-lab-theme-select><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>';
 }
-function shell({path, title, description, rss, image}, main) {
+function shell({path, title, description, rss, image, unified}, main) {
   const canonical = 'https://devonakins.com' + path;
   const socialImage = 'https://devonakins.com' + (image || '/social-card.jpg');
   const isPodcastCard = image === PODCAST_SHARE_IMAGE;
   const isLive = path === CREATOR_ROUTES.live;
   const isPodcast = path === CREATOR_ROUTES.podcast || path.startsWith(CREATOR_ROUTES.podcast);
-  return '<!doctype html><html lang="en" class="lab-html"><head>' +
+  return '<!doctype html><html lang="en" class="lab-html" data-appearance-family="portfolio"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<meta name="theme-color" content="#f3f1e9"><meta name="color-scheme" content="light dark">' +
+    '<meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">' +
     '<script src="/laboratory-theme.js"></script>' +
     '<meta name="description" content="' + escapeHtml(description) + '"><title>' + escapeHtml(title) + '</title>' +
     '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
@@ -97,13 +98,13 @@ function shell({path, title, description, rss, image}, main) {
     '<link rel="stylesheet" href="/src/professional/site-navigation.css">' +
     (isLive ? '<link rel="stylesheet" href="/src/professional/mobile-live.css"><script type="module" src="/src/professional/mobile-live-client.ts"></script>' : '') +
     (isPodcast ? '<script type="module" src="/src/professional/podcast-chapters.mjs"></script>' : '') +
-    winterHead() +
+    (unified ? '<link rel="stylesheet" href="/portfolio-shell.css">' : '') + winterHead() +
     '<noscript><style>.pc-appearance{display:none}</style></noscript></head>' +
-    '<body class="creator-body"><a class="pc-skip" href="#pc-main">Skip to content</a>' +
-    renderSiteHeader(path) + winterBar() + '<main id="pc-main" tabindex="-1">' + main + '</main>' +
-    '<footer class="pc-footer pc-wrap"><div><a href="/" aria-label="da. Devon Alan Akins home">da.</a><p>Devon Alan Akins</p></div>' +
+    '<body class="creator-body'+(unified ? ' pf-creator' : '')+'"><a class="pc-skip" href="#pc-main">Skip to content</a>' +
+    (unified ? renderPortfolioHeader(path) : renderSiteHeader(path)) + (unified ? "" : winterBar()) + '<main id="pc-main" tabindex="-1">' + main + '</main>' +
+    (unified ? winterBar() + renderPortfolioFooter() : '<footer class="pc-footer pc-wrap"><div><a href="/" aria-label="da. Devon Alan Akins home">da.</a><p>Devon Alan Akins</p></div>' +
     '<nav aria-label="Footer navigation"><a href="/watch/">Watch</a><a href="/live/">Live</a><a href="/fieldnotes/">Writing</a><a href="/courses/">Learn</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>' +
-    themeControl() + '</footer></body></html>';
+    themeControl() + '</footer>') + '</body></html>';
 }
 function episodeMeta(episode) {
   return '<p class="pc-episode-meta">' + podcastFormats[episode.format] +
@@ -287,39 +288,39 @@ function renderCourses() {
     '<p>No purchase buttons, prices, or member-only video files are published here before those services and lessons are ready.</p>' +
     button("/podcast/", "Back to the podcast") + '</div></section></div>';
 }
-export function renderCreatorPage(path, publication = configuredPodcast, watch = configuredWatch) {
+export function renderCreatorPage(path, publication = configuredPodcast, watch = configuredWatch, unified = false) {
   const rss = publication.outlets.find(outlet => outlet.key === "rss");
   if (path === CREATOR_ROUTES.watch) {
-    return shell({path, title: "Watch — " + PODCAST_TITLE, description: "Original video, conversations, classes and replays on Devon Alan Akins’s own website."}, renderWatch(watch, publication));
+    return shell({path, unified, title: "Watch — " + PODCAST_TITLE, description: "Original video, conversations, classes and replays on Devon Alan Akins’s own website."}, renderWatch(watch, publication));
   }
   const watchVideo = watch.videos.find(entry => entry.route === path);
   if (watchVideo) {
-    return shell({path, title: watchVideo.title + " — Watch — " + PODCAST_TITLE, description: watchVideo.summary}, renderWatchVideo(watchVideo));
+    return shell({path, unified, title: watchVideo.title + " — Watch — " + PODCAST_TITLE, description: watchVideo.summary}, renderWatchVideo(watchVideo));
   }
   if (path === CREATOR_ROUTES.podcast) {
-    return shell({path, title: PODCAST_TITLE + " — Podcast", description: PODCAST_DESCRIPTION, rss, image: PODCAST_SHARE_IMAGE}, renderPodcast(publication));
+    return shell({path, unified, title: PODCAST_TITLE + " — Podcast", description: PODCAST_DESCRIPTION, rss, image: PODCAST_SHARE_IMAGE}, renderPodcast(publication));
   }
   if (path === CREATOR_ROUTES.courses) {
-    return shell({path, title: "Courses — " + PODCAST_TITLE, description: "Practical life lessons with Devon Alan Akins, starting with a free Before I Change the World home walk-through. Future mathematics and scientific computing courses are in development."}, renderCourses());
+    return shell({path, unified, title: "Courses — " + PODCAST_TITLE, description: "Practical life lessons with Devon Alan Akins, starting with a free Before I Change the World home walk-through. Future mathematics and scientific computing courses are in development."}, renderCourses());
   }
   if (path === RESUME_ROUTE) {
-    return shell({path, title: "Résumé — Devon Alan Akins", description: "Full-stack software developer: web applications, backend systems, engineering outcomes, skills and professional background."}, renderResume());
+    return shell({path, unified, title: "Résumé — Devon Alan Akins", description: "Full-stack software developer: web applications, backend systems, engineering outcomes, skills and professional background."}, renderResume(unified));
   }
   if (path === PERSONAL_ABOUT_ROUTE) {
-    return shell({path, title: "About — " + PODCAST_TITLE,
+    return shell({path, unified, title: "About — " + PODCAST_TITLE,
       description: "Meet Devon Alan Akins, independent software developer, writer, interviewer, creator and father. Learn what he builds, publishes and values."}, renderPersonalAbout());
   }
   if (path === PRACTICAL_START_ROUTE) {
-    return shell({path, title: "Start with a walk-through — Before I Change the World — " + PODCAST_TITLE,
+    return shell({path, unified, title: "Start with a walk-through — Before I Change the World — " + PODCAST_TITLE,
       description: "A free, practical 15-minute home walk-through lesson about safe observation, useful action and shared household responsibility."}, renderPracticalStartLesson());
   }
   if (path === CREATOR_ROUTES.live) {
-    return shell({path, title: "Live — " + PODCAST_TITLE, description: "Live conversations, building sessions and narrated screen lessons with Devon Alan Akins."}, renderMobileLive());
+    return shell({path, unified, title: "Live — " + PODCAST_TITLE, description: "Live conversations, building sessions and narrated screen lessons with Devon Alan Akins."}, renderMobileLive());
   }
   if (path === CREATOR_ROUTES.setup) {
-    return shell({path, title: "My Setup — " + PODCAST_TITLE, description: "Devon Alan Akins’s studio build journal. Gear for interviews, editing and future independent AI computing."}, renderSetup());
+    return shell({path, unified, title: "My Setup — " + PODCAST_TITLE, description: "Devon Alan Akins’s studio build journal. Gear for interviews, editing and future independent AI computing."}, renderSetup());
   }
   const episode = publication.episodes.find(entry => entry.route === path);
   if (!episode) throw new RangeError("Unknown creator path");
-  return shell({path, title: episode.title + " — " + PODCAST_TITLE, description: episode.summary, image: episode.thumbnail || PODCAST_SHARE_IMAGE, rss}, renderEpisode(episode));
+  return shell({path, unified, title: episode.title + " — " + PODCAST_TITLE, description: episode.summary, image: episode.thumbnail || PODCAST_SHARE_IMAGE, rss}, renderEpisode(episode));
 }

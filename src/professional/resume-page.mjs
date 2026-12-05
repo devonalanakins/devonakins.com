@@ -66,11 +66,12 @@ function section(id, title, content) {
   return `<section class="pc-resume-section" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(title)}</h2>${content}</section>`;
 }
 
-export function renderResume() {
+export function renderResume(unified = false) {
+  const summary = "I build web applications and backend services in TypeScript and Python, with a focus on access boundaries and testing. My background in mathematics, biophysics research and nonclinical operations helps me turn ambiguous requirements into software people can use.";
   return `<article class="pc-wrap pc-resume" aria-labelledby="resume-title">
     <header class="pc-resume-hero">
       <img class="pc-resume-portrait" src="${RESUME_PORTRAIT}" width="480" height="480" alt="Devon Alan Akins outdoors" decoding="async">
-      <p class="pc-eyebrow">Professional résumé</p>
+      <p class="pc-eyebrow">Résumé</p>
       <h1 id="resume-title">Devon Alan Akins</h1>
       <p class="pc-resume-lede">Full-Stack Software Developer</p>
       <p>Web Applications · Backend Systems · Reliable Engineering Delivery</p>
@@ -80,15 +81,16 @@ export function renderResume() {
         <li><a href="https://devonakins.com/">DevonAkins.com</a></li>
         <li><a href="https://github.com/devonalanakins">GitHub</a></li>
       </ul>
-      <p>I build web applications and backend services in TypeScript and Python, with a focus on access boundaries and testing. My background in mathematics, biophysics research and nonclinical operations helps me turn ambiguous requirements into software people can use.</p>
+      ${unified ? "" : `<p>${summary}</p>`}
       <div class="pc-resume-actions">
         <a class="pc-button pc-button-primary" href="${RESUME_PDF}" download="Devon_Akins_Resume.pdf">Download résumé (PDF)</a>
-        <a class="pc-button" href="/work/">Explore my work</a>
+        <a class="pc-button" href="${unified ? "#resume-details" : "/work/"}">${unified ? "View online" : "Explore my work"}</a>
       </div>
     </header>
-    <nav class="pc-jump pc-resume-jump" aria-label="Résumé sections">
-      <a href="#resume-skills">Skills</a><a href="#resume-experience">Experience</a><a href="#resume-work">Engineering projects</a><a href="#resume-background">Research &amp; teaching</a><a href="#resume-education">Education</a>
+    <nav id="resume-details" class="pc-jump pc-resume-jump" aria-label="Résumé sections">
+      ${unified ? '<a href="#resume-summary">Summary</a>' : ""}<a href="#resume-experience">Experience</a><a href="#resume-education">Education</a><a href="#resume-background">Research &amp; teaching</a><a href="#resume-work">Engineering projects</a><a href="#resume-skills">Core skills</a>
     </nav>
+    ${unified ? section("resume-summary", "Summary", `<p>${summary}</p>`) : ""}
     ${section("resume-skills", "Technical skills", '<dl class="pc-resume-skills">' +
       skills.map(([name, body]) => `<dt>${escapeHtml(name)}</dt><dd>${escapeHtml(body)}</dd>`).join("") + "</dl>")}
     ${section("resume-experience", "Professional experience", entries(experience))}
