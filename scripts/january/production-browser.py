@@ -129,6 +129,25 @@ try:
             assert page.locator(".pf-primary a:visible").count()==4
             assert page.locator(".pf-primary a:visible").all_text_contents()==["Work","Research","Writing","Résumé"]
             assert page.locator(".pf-portrait").evaluate("(el)=>getComputedStyle(el).clipPath===\"none\"")
+            # Validate actual image decoding and density-selected first-party sources.
+            for density in (1, 3):
+                photo=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=density,ignore_https_errors=not live)
+                try:
+                    assert photo.goto(origin+"/").status==200
+                    portrait=photo.locator(".pf-portrait")
+                    expect(portrait).to_be_visible()
+                    assert portrait.evaluate("async e => { await e.decode(); return e.complete && e.naturalWidth > 0 && e.naturalHeight > 0 }"), (engine,density)
+                    selected=portrait.evaluate("(e)=>new URL(e.currentSrc).pathname")
+                    assert selected in ("/professional/devon-portrait.avif","/professional/devon-portrait-hd.avif"), (engine,density,selected)
+                    if density==3:
+                        assert selected=="/professional/devon-portrait-hd.avif", (engine,density,selected)
+                    assert photo.goto(origin+"/resume/").status==200
+                    headshot=photo.locator(".pc-resume-portrait")
+                    expect(headshot).to_be_visible()
+                    assert headshot.get_attribute("src")=="/professional/devon-resume-headshot.webp"
+                    assert headshot.evaluate("async e => { await e.decode(); return e.naturalWidth > 0 && e.naturalHeight > 0 }"), (engine,density)
+                finally:
+                    photo.close()
             # Large text must reflow without pushing controls beyond the viewport.
             for enlarged_width in (320,390,768,1440):
                 page.set_viewport_size({"width":enlarged_width,"height":900})
@@ -149,15 +168,16 @@ try:
             page.keyboard.press("Enter")
             assert page.locator(".mobile-menu nav").is_visible()
             page.locator(".mobile-menu nav").get_by_role("link",name="Work",exact=True).click()
-            assert page.url.endswith("/work/")
-            assert page.locator("#apple-development").is_visible()
+            expect(page).to_have_url(origin+"/work/")
+            expect(page.locator("#apple-development")).to_be_visible()
+            expect(page.locator("#apple-development").get_by_role("link",name="Developer & product lab",exact=True)).to_be_visible()
             page.go_back()
             assert page.url==origin+"/"
             page.go_forward()
             assert page.url==origin+"/work/"
             page.get_by_role("link",name="Developer & product lab",exact=True).click()
-            assert page.url.endswith("/developer/")
-            assert page.get_by_role("heading",name="Developer ecosystem.").is_visible()
+            expect(page).to_have_url(origin+"/developer/")
+            expect(page.get_by_role("heading",name="Developer ecosystem.")).to_be_visible()
             assert page.locator('a[href="https://developer.apple.com/programs/"]').count()==1
             page.goto(origin);page.keyboard.press("Tab");assert page.locator(":focus").inner_text()=="Skip to content"
             page.keyboard.press("Enter");assert page.locator(":focus").get_attribute("id")=="main"
