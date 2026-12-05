@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 
+/** Both cinematic builds deliberately omit retired public GPT analytics. */
+export function omitsPublicAnalytics(health) {
+  return health.variant === 'laboratory' || health.variant === 'computational';
+}
+
 /** The ongoing smoke check must enforce the actually serving variant's contract. */
 export function validatePublicAnalytics(signal, health) {
-  if (health.variant === 'laboratory') {
+  if (omitsPublicAnalytics(health)) {
     assert.equal(Object.hasOwn(signal, 'gpt'), false,
       'The cinematic public signal must omit retired analytics');
     return;
