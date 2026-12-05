@@ -73,6 +73,7 @@ def verify_document(page, url, etags):
     if urlsplit(url).path=="/resume/":
         assert page.get_by_role("heading",name="Devon Alan Akins",exact=True).is_visible()
         assert page.locator("a[download]").first.get_attribute("href")=="/professional/devon-akins-resume.pdf"
+        expect(page.locator(".pc-resume-portrait")).to_be_visible()
     return status
 
 try:
@@ -145,7 +146,7 @@ try:
                     headshot=photo.locator(".pc-resume-portrait")
                     expect(headshot).to_be_visible()
                     assert headshot.get_attribute("src")=="/professional/devon-resume-headshot.webp"
-                    assert headshot.evaluate("async e => { await e.decode(); return e.naturalWidth > 0 && e.naturalHeight > 0 }"), (engine,density)
+                    assert headshot.evaluate("async e => { await e.decode(); return e.naturalWidth === 660 && e.naturalHeight === 660 }"), (engine,density)
                 finally:
                     photo.close()
             # Large text must reflow without pushing controls beyond the viewport.
