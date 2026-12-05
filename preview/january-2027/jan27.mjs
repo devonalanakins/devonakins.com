@@ -1,3 +1,4 @@
+import { studyHome, projectIndex, proofNote, criticalityNote } from "../../src/professional/personal-study.mjs";
 import { portfolioIcon, renderPortfolioHeader, renderPortfolioFooter } from "../../src/professional/portfolio-shell.mjs";
 import { notes } from "./program-notes.mjs";
 import { station } from "./station.mjs";
@@ -59,14 +60,10 @@ const nav = [
 const link = (href, title) => `<a href="${esc(href)}">${esc(title)}</a>`;
 const heading = (label, title, description) =>
   `<header class="page-head"><p class="kicker">${esc(label)}</p><h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></header>`;
-function detailBanner({title, description, artwork, icon, label = "", back}) {
-  return `<header class="pf-detail-banner pf-detail-${artwork}">
-    ${artwork === "merit" ? `<div class="pf-detail-emblem">${portfolioIcon("layers")}</div>` : `<img src="/portfolio/${artwork}.webp" alt="" width="640" height="425" decoding="async">`}
-    ${back ? `<a class="pf-detail-back" href="${back[0]}">${portfolioIcon("back")}${back[1]}</a>` : ""}
-    <span class="pf-detail-badge">${portfolioIcon(icon)}</span>
-    ${label ? `<span class="kicker">${label}</span>` : ""}
-    <h1>${title}</h1><p>${description}</p>
-  </header>`;
+function detailBanner({title, description, label = "", back}) {
+  return `<header class="page-head">${back ? link(back[0], "← " + back[1]) : ""}
+    ${label ? `<p class="kicker">${esc(label)}</p>` : ""}
+    <h1>${esc(title)}</h1><p class="lede">${esc(description)}</p></header>`;
 }
 function jumpLinks(label, items, destinations = false) {
   return `<nav class="pf-local-nav${destinations ? " pf-destination-nav" : ""}" aria-label="${label}">${items.map(([href,title]) =>
@@ -95,39 +92,9 @@ function showcase() {
     <article class="showcase-card openlab-showcase"><div class="showcase-copy"><p class="kicker">Show in development · working title</p><h3>Open Lab Live.</h3><p>Science, engineering, building things and conversations with curious people. Follow the studio as I prepare the show.</p><div class="showcase-links">${link("/podcast/", "Podcast")}${link("/live/", "Live channel")}${link("/watch/", "Watch")}</div></div><svg class="broadcast-wave" viewBox="0 0 360 100" aria-hidden="true" focusable="false"><path d="M0 50H360" stroke="currentColor" opacity=".25"/><path d="M0 50H25L32 40L40 61L48 30L58 73L67 18L77 82L86 36L95 58L110 50H139L147 42L155 67L164 22L176 78L188 34L200 57L211 50H235L242 39L253 67L266 25L278 74L290 35L302 61L313 50H360" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="showcase-disclosure">Visit the existing channels for actual publication and broadcast status.</p></article>
   </div></section>`;
 }
-const featureDestinations = [
-  ["/work/merit/", "Engineering / Merit", "Software and verifiable systems.", "code", "merit"],
-  ["/research/", "The Open Lab", "Independent research, modeling and computation.", "flask", "research"],
-  ["/developer/", "Developer Lab", "Apps, platforms and independent product testing.", "phone", "developer"],
-  ["/studio/#open-lab-live", "Open Lab Live", "A show in development.", "audio", "studio"],
-];
-
-function publicHome(portrait) {
-  const photo = portrait ? `<img class="pf-portrait" src="/professional/devon-portrait.avif" width="420" height="560" alt="Devon Alan Akins" fetchpriority="high">` : "";
-  const destinations = featureDestinations.map(([href,title,description,icon,art]) =>
-    `<li><a class="pf-tile" href="${href}">
-      <img src="/portfolio/${art}.webp" alt="" width="640" height="425" decoding="async">
-      <span class="pf-tile-icon pf-tile-${art}">${portfolioIcon(icon)}</span>
-      <span class="pf-tile-copy"><strong>${title}</strong><span>${description}</span></span>
-      <span class="pf-tile-next">${portfolioIcon("chevron")}</span>
-    </a></li>`).join("");
-  return `<section class="pf-home-hero" aria-labelledby="homepage-title">
-    <img class="pf-observatory" src="/portfolio/observatory-1920.webp" srcset="/portfolio/observatory-960.webp 960w, /portfolio/observatory-1920.webp 1920w" sizes="100vw" width="1920" height="739" alt="" fetchpriority="high">
-    <div class="pf-home-heading" itemscope itemtype="https://schema.org/Person">
-      <div class="pf-portrait-area">${photo}</div>
-      <div class="pf-home-copy">
-        <h1 id="homepage-title"><span itemprop="name">Devon Alan Akins</span><span aria-hidden="true">.</span></h1>
-        <p class="pf-role">Developer. Researcher. Creator.</p>
-        <p class="pf-bio" itemprop="description">Independent full-stack development, product testing and computational research. I build tools and test ideas in software and science.</p>
-        <div class="pf-actions"><a class="pf-action pf-action-primary" href="/work/">${portfolioIcon("arrow")}Explore work</a><a class="pf-action" href="/resume/">${portfolioIcon("document")}View résumé</a></div>
-      </div>
-    </div>
-    <ul class="pf-feature-strip" aria-label="Featured destinations">${destinations}</ul>
-  </section>`;
-}
-
 function home(portrait, _halfLife, _activity, production) {
-  return (production ? publicHome(portrait) : `<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>`) + `
+  if (production) return studyHome(portrait);
+  return (`<section class="hero" itemscope itemtype="https://schema.org/Person"><div class="hero-copy"><p class="kicker">Independent developer · Product testing · Research</p><h1><span class="identity-name" itemprop="name">Devon Alan Akins</span></h1><p class="role" itemprop="description">Full-stack software developer. Apple-platform builder. Independent researcher.</p><p>I build, test and improve the tools I use. From accessible web interfaces and Apple-platform software to computational experiments, books and things I make by hand.</p><div class="actions">${link("/work/", "Explore my work")}${link("/resume/", "Experience & résumé")}</div></div>${portrait ? '<figure class="portrait"><img fetchpriority="high" width="480" height="480" src="/portrait.webp" alt="Devon Alan Akins"></figure>' : chart()}</section>`) + `
   ${showcase()}
   <section class="feature homepage-experiment"><div><p class="kicker">Try an experiment from the Open Lab</p><h2>Where does a model stop explaining?</h2><p>Move through four time units in an idealized elimination model. This teaching instrument makes no clinical predictions.</p>${link("/research/psychopharmacology/", "Open the model →")}</div>${chart(1, true)}</section>
   <section class="identity-section" aria-labelledby="identity-heading"><p class="kicker">What I do</p><h2 id="identity-heading">Build. Test. Learn. Share.</h2><div class="identity-grid">
@@ -248,7 +215,7 @@ const catalog = new Map(
     [page.heading, () => sectionHTML(page)],
   ]),
 );
-catalog.set("/", ["Full-stack developer, product tester & researcher", home]);
+catalog.set("/", ["Software Developer & Independent Researcher", home]);
 catalog.set("/resume/", ["Experience & credentials", resume]);
 catalog.set("/research/", [
   "Research",
@@ -256,20 +223,17 @@ catalog.set("/research/", [
     (production ? detailBanner({
       title: "The Open Lab", label: "Research", description: "Independent inquiry into brains, behavior and computation.",
       artwork: "research", icon: "flask",
-    }) + jumpLinks("Open Lab sections", [["#research-programs","Programs"],["#research-method","Methods"],["#learning-model","Learning model"]]) +
+    }) + jumpLinks("Open Lab sections", [["#research-programs","Programs"],["#research-method","Methods"],["#learning-model","Current research"]]) +
     `<section class="pf-learning-panel" id="learning-model" aria-labelledby="learning-model-title">
-      <div><h2 id="learning-model-title">Computational psychopharmacology</h2>
-      <p>Work through the assumptions and calculations of a simple elimination model.</p></div>
-      <ol>${[
-        ["/research/psychopharmacology/", "Foundations", "Read the model and its assumptions."],
-        ["/research/psychopharmacology/?h=2", "Computation", "Change the half-life and inspect the curve."],
-        ["/research/criticality/", "Neural systems", "Explore the criticality literature study."],
-        ["/research/mathematics/", "Mathematics", "See how calculations and limitations are recorded."],
-      ].map(([href,title,description]) => `<li><a href="${href}"><strong>${title}</strong><span>${description}</span></a></li>`).join("")}</ol>
+      <div><h2 id="learning-model-title">Computational modeling of neural criticality</h2>
+      <p>From a single spike to activity across a network.</p></div>
+      <ol><li>${link("/research/criticality/", "Research question and assumptions")}</li>
+      <li>${link("/research/mathematics/", "Proof notebook")}</li>
+      <li>${link("/research/psychopharmacology/", "Longer-term study · elimination model")}</li></ol>
     </section>` :
     heading("Independent laboratory", "Research programs", "Questions about brains, behavior and computation, with room for uncertain answers.")) +
     '<section id="research-programs" class="pf-programs" aria-label="Research programs">' + rows(
-      programs.map(([slug, title, status, q]) => [
+      programs.filter(([slug]) => !production || !["criticality","mathematics"].includes(slug)).map(([slug, title, status, q]) => [
         status,
         title,
         q,
@@ -283,6 +247,8 @@ catalog.set("/research/", [
 ]);
 for (const p of programs)
   catalog.set(researchPath(p[0]), [p[1], (_portrait, h) => programPage(p, h)]);
+catalog.set("/research/criticality/", ["Computational modeling of neural criticality", criticalityNote]);
+catalog.set("/research/mathematics/", ["Mathematical proof notebook", proofNote]);
 catalog.set("/work/merit/", ["Merit", merit]);
 catalog.set("/work/", [
   "Engineering",
@@ -292,15 +258,9 @@ catalog.set("/work/", [
       "Engineering",
       "Source, decisions and evidence from my software projects.",
     ) +
+    projectIndex() +
     `<section class="apple-practice" id="apple-development"><p class="kicker">Apple platforms</p><h2>Developing and testing products.</h2><p>My work includes independent Apple product testing and Apple-platform development. I care about responsive, accessible interfaces, privacy, useful feedback and the details that make software feel natural to use.</p><p>Explore my archived IREN iOS source for SwiftUI, WidgetKit and ActivityKit experiments. It is historical source work, not a current App Store release. Apple employment, formal certification, developer-program enrollment and product-review arrangements are not asserted here.</p><div class="actions">${link("https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios", "Explore archived iOS source")}${link("/developer/", "Developer & product lab")}</div></section>` +
     rows([
-      [
-        "Case study",
-        "Merit",
-        "An offline requirements checker with a read-only GitHub adapter.",
-        "/work/merit/",
-        "Read the case study",
-      ],
       [
         "Public repository",
         "Rhen",
@@ -318,13 +278,6 @@ catalog.set("/work/", [
       ...pages["/work/"].items.filter(
         (row) => !["Merit", "Rhen", "DevonAkins.com"].includes(row[1]),
       ),
-      [
-        "Web engineering",
-        "DevonAkins.com",
-        "A Cloudflare Worker serves a public portfolio alongside separately controlled private routes.",
-        "https://github.com/devonalanakins/devonakins.com",
-        "Inspect website source",
-      ],
     ]),
 ]);
 
@@ -353,29 +306,14 @@ catalog.set("/developer/", [
 catalog.set("/writing/", [
   "Writing",
   () =>
-    heading("Library", "Writing", "Books in progress and public fieldnotes.") +
-    rows([
-      [
-        "Manuscript · proofreading",
-        "The Genius Idiot",
-        "Autobiographical nonfiction about intelligence, judgment and learning how to live. Final publication review is ahead.",
-        "/writing/the-genius-idiot/",
-        "Read the author note",
-      ],
-      [
-        "Fiction · in development",
-        "Trans Cosmic",
-        "An original fictional universe. The manuscript remains private.",
-        "/writing/trans-cosmic/",
-        "Explore the book",
-      ],
-      [
-        "Manuscript",
-        "The Reply",
-        "A writing project in development. Publication details have not been announced.",
-      ],
-      ...pages["/writing/"].items.slice(1),
-    ]),
+    heading("Personal library", "Writing", "Manuscripts, mathematical notes and stories in progress.") + link("/research/mathematics/", "Read the mathematical proof notebook") +
+    `<section class="study-books" aria-label="Manuscripts"><article><small class="study-label">Nonfiction · proofreading</small>
+      <h2>The Genius Idiot</h2><p>A manuscript about intelligence, judgment and the distance between understanding something and knowing how to live with it.</p>
+      ${link("/writing/the-genius-idiot/", "Read the author note")}</article>
+      <article><small class="study-label">Speculative fiction · in development</small><h2>Trans Cosmic</h2>
+      <p>A fictional universe taking shape through worldbuilding and storytelling.</p>${link("/writing/trans-cosmic/", "About the manuscript")}</article></section>
+      <h2>Notes and other writing</h2>` +
+    rows([["Manuscript", "The Reply", "A writing project in development."], ...pages["/writing/"].items.slice(1)]),
 ]);
 catalog.set("/studio/", [
   "Living workshop",
@@ -586,9 +524,10 @@ export function renderJanuary(
       ),
   ];
   const canonical = "https://devonakins.com" + path;
+  const reading = path.startsWith("/writing/") && path !== "/writing/";
   const description =
     path === "/"
-      ? "Independent full-stack software developer, Apple-platform builder, product tester, writer and computational researcher."
+      ? "Software development, technology implementation and independent study of mathematical systems and neural criticality."
       : pages[path]?.intro ||
         programs.find((p) => researchPath(p[0]) === path)?.[3] ||
         title +
@@ -606,7 +545,7 @@ export function renderJanuary(
       <link rel="stylesheet" href="/portfolio.css"><link rel="stylesheet" href="/portfolio-shell.css">
       <script defer src="/portfolio-theme.js"></script></head>
       <body class="pf-page ${pageClass}"><a class="skip pf-skip" href="#main">Skip to content</a>${renderPortfolioHeader(path)}
-      <main id="main" tabindex="-1">${render(portrait,h,activity,true)}</main>${renderPortfolioFooter()}</body></html>`;
+      <main id="main" tabindex="-1">${reading ? '<article class="study-reading">' : ""}${render(portrait,h,activity,true)}${reading ? "</article>" : ""}</main>${renderPortfolioFooter()}</body></html>`;
   }
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">${metadata}<title>${esc(title)} · Devon Alan Akins</title><link rel="stylesheet" href="/portfolio.css"><script defer src="${production ? "/portfolio-theme.js" : "/theme.js"}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="brand" href="/" aria-label="Devon Alan Akins, home"><span class="seal" aria-hidden="true">DA</span> Devon Akins</a><nav class="desktop-nav" aria-label="Primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}</nav><div class="mast-tools"><a href="/contact/">Contact</a><a href="/index/">Search</a><select class="mast-appearance" data-portfolio-appearance aria-label="Appearance" hidden><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile primary">${nav.map(([name, url]) => `<a href="${url}"${path === url ? ' aria-current="page"' : path.startsWith(url) ? ' aria-current="location"' : ""}>${esc(name)}</a>`).join("")}<a href="/contact/">Contact</a><a href="/index/">Search</a></nav></details></header><main id="main" tabindex="-1">${render(portrait, h, activity)}</main><footer>${production ? "Devon Alan Akins" : "January 2027 · Portfolio design review"}<nav aria-label="More">${[
     ["Christmas ’93 Arcade", "https://devonakins.com/christmas/"],
