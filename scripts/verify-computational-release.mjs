@@ -90,7 +90,7 @@ if (isEditorial) {
   for (const [path, source] of [[printPath, "dist" + printPath], ["/resume.pdf", "dist/professional/devon-akins-resume.pdf"]]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
-    assert.match(response.headers.get("content-type"), /^application\\/pdf/);
+    assert.ok(response.headers.get("content-type")?.startsWith("application/pdf"), path);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(source), path);
   }
 }

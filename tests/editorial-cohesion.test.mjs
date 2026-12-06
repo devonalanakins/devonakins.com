@@ -32,7 +32,7 @@ test("credentials keep the approved title and live download path while About use
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
   assert.match(resume, /href="\/professional\/devon-akins-resume\.pdf" download=/);
   assert.doesNotMatch(resume, /<img|Chief Executive Officer/);
-  assert.match(resume, /href="\\/professional\\/devon-akins-resume-print\\.pdf" download=/);
+  assert.ok(resume.includes('href="/professional/devon-akins-resume-print.pdf" download='));
   for (const text of ["Internally appointed CEO (formal corporate records pending)", "Undergraduate Research Assistant, Biophysics", "Independent Mathematics Tutor", "credential expired 2022", "Technical capabilities"]) assert.ok(resume.includes(text), text);
   assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
