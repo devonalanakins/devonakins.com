@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
-PAGES = {"home": "/", "journal": "/work/"}
+PAGES = {"home": "/", "journal": "/work/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
 WIDTHS = {320: 680, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
           1440: 970, 1920: 1080, 2560: 1440}
 

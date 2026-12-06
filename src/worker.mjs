@@ -460,7 +460,7 @@ export function createHandler(assets, release, options = {}) {
           headers.get("Content-Security-Policy") + "; frame-src https://iframe.videodelivery.net");
       }
       if (release.variant === "editorial" && isHtml &&
-          (status === 404 || ["/", "/work/", "/404/"].includes(path))) {
+          (status === 404 || ["/", "/work/", "/404/", "/resume/", "/about/", "/research/"].includes(path))) {
         headers.set("Content-Security-Policy",
           "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         if (status === 404 || path === "/404/") headers.set("X-Robots-Tag", "noindex, nofollow");

@@ -1,3 +1,6 @@
+import { renderResume } from "../professional/resume-page.mjs";
+import { renderPersonalAbout } from "../professional/about-page.mjs";
+
 const origin = "https://devonakins.com";
 const name = "Devon Alan Akins";
 const role = "Nonclinical Operations & Technology Lead";
@@ -55,6 +58,7 @@ const portfolio = {
       height: 450,
       summary:
         "Mathematical and computational study of cryptographic methods, with an initial focus on elliptic curves, hashing and reproducible experiments.",
+      links: [{ href: "/research/", label: "Current research direction" }],
     },
     {
       title: "GRAINIT",
@@ -153,9 +157,11 @@ const html = (value) =>
       })[char],
   );
 
-function navigation(work) {
+function navigation(path) {
+  const work = path === "/work/";
+  const home = path === "/";
   const items = [
-    { label: "Professional", href: work ? "/#professional" : "#professional" },
+    { label: "Professional", href: home ? "#professional" : "/#professional" },
     ...sections.map(({ id, label }) => ({
       label,
       href: (work ? "" : "/work/") + "#" + id,
@@ -165,10 +171,10 @@ function navigation(work) {
     items
       .map(
         ({ label, href }, index) =>
-          `<a href="${href}"${index === 0 && !work ? ' aria-current="page"' : ""}>${label}</a>`,
+          `<a href="${href}"${index === 0 && home ? ' aria-current="page"' : ""}>${label}</a>`,
       )
       .join("") +
-    `<a class="nav-contact" href="${work ? "/" : ""}#contact">Contact</a>`;
+    `<a class="nav-contact" href="${home ? "" : "/"}#contact">Contact</a>`;
   return `<header class="site-header"><div class="frame header-inner">
     <a class="brand" href="/"><span class="monogram" aria-hidden="true">DAA</span><span class="brand-name">${name}</span></a>
     <nav class="main-nav desktop-nav" aria-label="Main navigation">${links}</nav>
@@ -308,20 +314,56 @@ function journal() {
   </section>`;
 }
 
-export const editorialPaths = new Set(["/", "/work/", "/404/"]);
+const detailPages = {
+  "/resume/": {
+    title: "Résumé",
+    description: "Devon Alan Akins’s professional experience, engineering projects, research, education and credentials.",
+    body: () => renderResume(true, { editorial: true }),
+  },
+  "/about/": {
+    title: "About",
+    description: "Meet Devon Alan Akins, a nonclinical operations and technology lead, independent researcher, developer and creator.",
+    body: () => renderPersonalAbout({ editorial: true }),
+  },
+  "/research/": {
+    title: "Research",
+    description: "Current independent research in computational cryptography, long-term GRAINIT inquiry, and archived research notes.",
+    body: () => `<header class="detail-intro">
+      <p class="eyebrow">Independent research</p><h1>The Open Lab</h1>
+      <p>Mathematical reasoning, computational experiments and reproducible research.</p>
+      </header>
+      <section class="journal-section" aria-labelledby="current-research">
+        <h2 id="current-research">Current research direction</h2>
+        <div class="project-grid">${portfolio.research.map(projectCard).join("")}</div>
+      </section>
+      <section class="detail-archive" aria-labelledby="research-archive">
+        <p class="eyebrow">Research archive</p><h2 id="research-archive">Earlier studies and notes</h2>
+        <p>These records document previous questions and exploratory work, not the current research priority or established results.</p>
+        <ul>
+          <li><a class="text-link" href="/research/criticality/">Neural criticality — parked research notes</a></li>
+          <li><a class="text-link" href="/research/psychopharmacology/">Psychopharmacology — illustrative mathematical model</a></li>
+          <li><a class="text-link" href="/research/mathematics/">Mathematics — foundational notes</a></li>
+        </ul>
+        <p><a class="text-link" href="/work/#research">Return to Projects &amp; Research ${arrow}</a></p>
+      </section>`,
+  },
+};
+
+export const editorialPaths = new Set(["/", "/work/", "/404/", ...Object.keys(detailPages)]);
 
 export function renderEditorialPage(path, { review = false } = {}) {
   const work = path === "/work/";
   const missing = path === "/404/";
+  const detail = Object.hasOwn(detailPages, path) ? detailPages[path] : null;
   const title =
-    (missing
+    (detail ? detail.title : missing
       ? "Page not found"
       : work
         ? "Projects & Research"
         : "Professional Portfolio") +
     " · " +
     name;
-  const description = work
+  const description = detail ? detail.description : work
     ? "Devon Alan Akins’s work in accessible technology, software development, computational cryptography, science communication and writing."
     : "Devon Alan Akins’s professional portfolio, spanning operations and technology leadership, accessible software and independent research.";
   return `<!doctype html>
@@ -345,8 +387,8 @@ export function renderEditorialPage(path, { review = false } = {}) {
 </head>
 <body${work ? " data-journal" : ""}>
   <a class="skip" href="#main-content">Skip to content</a>
-  ${navigation(work || missing)}
-  <main id="main-content" tabindex="-1">${missing ? `<div class="frame missing"><h1>Page not found</h1><p>This address may have moved. You can return to the portfolio or browse the work journal.</p><div class="actions"><a class="button primary" href="/">Home ${arrow}</a><a class="button secondary" href="/work/">Projects &amp; Research</a></div></div>` : work ? journal() : home()}</main>
+  ${navigation(path)}
+  <main id="main-content" tabindex="-1">${missing ? `<div class="frame missing"><h1>Page not found</h1><p>This address may have moved. You can return to the portfolio or browse the work journal.</p><div class="actions"><a class="button primary" href="/">Home ${arrow}</a><a class="button secondary" href="/work/">Projects &amp; Research</a></div></div>` : detail ? `<div class="paper"><div class="frame detail-content">${detail.body()}</div></div>` : work ? journal() : home()}</main>
   ${footer()}
 </body></html>`;
 }

@@ -5,7 +5,8 @@ import assets from "../.release/assets.mjs";
 
 const release = JSON.parse(await readFile(".release/release.json", "utf8"));
 assert.equal(release.variant, "editorial");
-const pages = ["/index.html", "/work/index.html", "/404/index.html"];
+const pages = ["/index.html", "/work/index.html", "/404/index.html", "/resume/index.html", "/about/index.html", "/research/index.html"];
+const localPages = new Set(pages.map(path => path.replace(/index\.html$/, "")));
 const decoded = (path) =>
   gunzipSync(Buffer.from(assets[path].gzip, "base64")).toString();
 const html = pages.map(decoded).join("\n");
@@ -18,14 +19,13 @@ const publicDestinations = [
       .map((match) => match[1])
       .filter(
         (path) =>
-          path !== "/" &&
-          path !== "/work/" &&
+          !localPages.has(path) &&
           !path.startsWith("/editorial/") &&
           !path.startsWith("/assets/"),
       ),
   ),
 ];
-// The preview has only the two editorial routes, 404, and their first-party assets.
+// The preview has the editorial routes, 404, and their first-party assets.
 // Existing public links in those documents resolve to the production site.
 const paths = new Set([
   ...pages,
@@ -60,7 +60,7 @@ export default {
     if (!head && request.method !== "GET") return reply("Method not allowed", {Allow:"GET, HEAD"}, 405);
     if (path === "/_health") return reply(JSON.stringify(release), {"Content-Type":"application/json"});
     if (path === "/robots.txt") return reply("User-agent: *\\nDisallow: /\\n", {"Content-Type":"text/plain"});
-    const aliases = new Map([["/index.html","/"],["/work","/work/"],["/work/index.html","/work/"]]);
+    const aliases = new Map(${JSON.stringify([...localPages].flatMap(path => path === "/" ? [["/index.html", "/"]] : [[path.slice(0,-1),path],[path+"index.html",path]]))});
     if (aliases.has(path)) {
       url.pathname = aliases.get(path);
       return reply(null, {Location:url.href}, 308);

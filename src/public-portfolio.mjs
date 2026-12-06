@@ -30,7 +30,7 @@ export async function publicPortfolio(request, {editorial = false} = {}) {
     return null;
   const candidate = url.pathname.replace(/\/index\.html$/, "/");
   const path = candidate.endsWith("/") ? candidate : candidate + "/";
-  if (!publicPages.has(path) || (editorial && (path === "/" || path === "/work/")))
+  if (!publicPages.has(path) || (editorial && ["/", "/work/", "/research/"].includes(path)))
     return null;
   if (path !== url.pathname) {
     url.pathname = path;

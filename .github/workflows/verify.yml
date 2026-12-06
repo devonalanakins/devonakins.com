@@ -375,7 +375,7 @@ jobs:
 
 
   editorial_candidate:
-    if: github.head_ref == 'design/editorial-portfolio-20261205' || github.ref == 'refs/heads/design/editorial-portfolio-20261205'
+    if: startsWith(github.head_ref, 'design/editorial-') || startsWith(github.ref, 'refs/heads/design/editorial-')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     permissions:
