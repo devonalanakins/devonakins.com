@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { publicPages } from "../src/public-portfolio.mjs";
+import { editorialPaths } from "../src/editorial/pages.mjs";
+import { editorialRedirects, editorialRuntimePaths } from "../src/editorial/routes.mjs";
 import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
 import worker from "../.release/worker.mjs";
 import { readPublicPage } from "./read-public-release-page.mjs";
@@ -11,6 +13,10 @@ const expected = process.env.EXPECTED_COMMIT || release.commit;
 assert.equal(release.commit, expected);
 const variant = process.env.EDITORIAL_PORTFOLIO === "1" ? "editorial" : "computational";
 assert.equal(release.variant, variant);
+const isEditorial = variant === "editorial";
+const retained = isEditorial
+  ? new Set([...editorialPaths, ...editorialRuntimePaths].filter(path => path !== "/404/"))
+  : publicPages;
 const get = (path, init = {}) => {
   const request = new Request((origin || "https://devonakins.com") + path, {
     redirect: "manual",
@@ -30,7 +36,7 @@ for (let i = 0; i < (origin ? 15 : 1); i++) {
   if (origin) await new Promise((resolve) => setTimeout(resolve, 4000));
 }
 assert.ok(serving, "Exact computational release did not become active");
-for (const path of publicPages) {
+for (const path of retained) {
   const r = origin
     ? await readPublicPage(get, path, {
         onRetry: (path, status, attempt) => console.log(`Public route ${path}: HTTP ${status}; readiness retry ${attempt}/4`),
@@ -48,6 +54,10 @@ for (const path of publicPages) {
     path,
   );
   assert.doesNotMatch(html, /noindex|Portfolio design review/);
+  if (isEditorial) {
+    assert.match(html, /class="site-header"/, path);
+    assert.doesNotMatch(html, /(?:devon-resume-headshot|\/portrait\.webp|pf-header)/, path);
+  }
 }
 assert.match(
   await (await get("/research/psychopharmacology/?h=2")).text(),
@@ -75,7 +85,7 @@ for (const path of [
   "/watch/",
   "/courses/man-of-the-house/start/",
   "/about/",
-  "/fieldnotes/",
+  isEditorial ? "/writing/" : "/fieldnotes/",
   "/robots.txt",
   "/favicon.svg",
   "/social-card.jpg",
@@ -92,11 +102,24 @@ await verifyChristmasArchive(get, {
   home,
 });
 const sitemap = await (await get("/sitemap.xml")).text();
-for (const path of publicPages)
+for (const path of retained)
   assert.ok(
     sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"),
     path,
   );
+if (isEditorial) {
+  for (const [path, destination] of Object.entries(editorialRedirects)) {
+    assert.ok(!sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"), path);
+    for (const form of [path, path.slice(0, -1), path + "index.html"]) {
+      const response = await get(form + "?check=1");
+      assert.equal(response.status, 308, form);
+      const link = new URL(response.headers.get("location"));
+      const target = new URL(destination, origin || "https://devonakins.com");
+      assert.equal(link.pathname + link.hash, target.pathname + target.hash);
+      assert.equal(link.search, "?check=1");
+    }
+  }
+}
 const finalHealth = await (await get("/_health")).json();
 assert.equal(finalHealth.commit, expected, "Release changed during acceptance");
 assert.equal(finalHealth.variant, variant);

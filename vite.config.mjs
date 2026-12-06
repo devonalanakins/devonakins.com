@@ -1,3 +1,4 @@
+import { editorialPaths } from "./src/editorial/pages.mjs";
 import {FIELDNOTES} from "./src/professional/fieldnotes.mjs";
 import {LABORATORY_ROUTES,LABORATORY_REDIRECTS} from "./src/professional/laboratory-routes.mjs";
 import {creatorPaths} from "./src/professional/creator-pages.mjs";
@@ -15,6 +16,7 @@ const laboratoryCandidate = process.env.LABORATORY_SITE_CANDIDATE === "1";
 const projects = laboratoryCandidate ? approvedLaboratoryProjects : approvedPublicProjects;
 const paths = [...new Set([
   ...pages.map((p) => p.path),
+  ...(process.env.EDITORIAL_PORTFOLIO === "1" ? editorialPaths : []),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
   ...(process.env.PROFESSIONAL_SITE_CANDIDATE === "1" ? Object.values(PROFESSIONAL_ROUTES) : []),
   ...projects.map((p) => `/work/${p.slug}/`),

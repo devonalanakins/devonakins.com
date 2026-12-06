@@ -35,7 +35,7 @@ export function renderNonaOperatingBrief() {
     <div class="da-nona-intro">
       <span class="da-nona-kicker">PUBLIC OPERATING BRIEF / NONCLINICAL</span>
       <h2 id="da-nona-brief-title">The work behind<br>a reliable practice.</h2>
-      <p>My executive responsibility is to improve the administrative systems around professional care. These are current priorities, not claims of measured improvement or completed software.</p>
+      <p>My nonclinical responsibility is to improve the administrative systems around professional care. These are current priorities, not claims of measured improvement or completed software.</p>
     </div>
     <ol class="da-nona-streams" aria-label="Nonclinical operating priorities">
       ${workstreams.map(item=>`<li>
@@ -45,7 +45,7 @@ export function renderNonaOperatingBrief() {
       </li>`).join("")}
     </ol>
     <div class="da-nona-evidence" aria-label="Evidence and professional boundaries">
-      <div><span>ESTABLISHED</span><strong>Role &amp; scope</strong><p>Executive responsibility for nonclinical operations and technology.</p></div>
+      <div><span>ESTABLISHED</span><strong>Role &amp; scope</strong><p>Nonclinical operations and technology leadership.</p></div>
       <div><span>MEASUREMENT IN PROGRESS</span><strong>Administrative baselines</strong><p>Intake response, handoff reliability, coordination queues and scheduling capacity require first-hand measurements before publishing results.</p></div>
       <div><span>PROTECTED</span><strong>Clinical authority &amp; privacy</strong><p>Licensed clinicians control evaluations, interpretation, diagnoses and reports. No patient, referral, employee or financial records are published here.</p></div>
     </div>

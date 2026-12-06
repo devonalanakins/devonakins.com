@@ -93,7 +93,7 @@ export function renderResume(unified = false, { editorial = false } = {}) {
     ${unified ? section("resume-summary", "Summary", `<p>${summary}</p>`) : ""}
     ${section("resume-skills", "Technical skills", '<dl class="pc-resume-skills">' +
       skills.map(([name, body]) => `<dt>${escapeHtml(name)}</dt><dd>${escapeHtml(body)}</dd>`).join("") + "</dl>")}
-    ${section("resume-experience", "Professional experience", entries(experience))}
+    ${section("resume-experience", "Professional experience", entries(editorial ? [...experience].reverse() : experience))}
     ${section("resume-work", "Selected engineering projects", `<div class="pc-resume-grid">${entries(work)}</div>`)}
     ${section("resume-background", "Research & teaching", entries(background))}
     ${section("resume-education", "Education & credentials", entries(education))}

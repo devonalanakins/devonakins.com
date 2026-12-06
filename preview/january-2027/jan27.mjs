@@ -507,6 +507,13 @@ catalog.set("/learn/", [
     ]),
 ]);
 export const routes = [...catalog.keys()];
+export function renderJanuaryEntry(path, h = 1, activity = []) {
+  const [title, render] = catalog.get(path);
+  const description = pages[path]?.intro ??
+    programs.find((program) => researchPath(program[0]) === path)?.[3] ??
+    title + " from Devon Alan Akins’s portfolio.";
+  return { title, description, body: render(true, h, activity, true) };
+}
 export function renderJanuary(
   path,
   portrait = false,

@@ -31,7 +31,9 @@ test("research index uses the editorial build and older models remain available"
   assert.match(html, /Neural criticality — parked research notes/);
   const get = (path) => publicPortfolio(new Request("https://devonakins.com" + path), { editorial:true });
   assert.equal(await get("/research/"), null);
-  assert.equal((await get("/research/criticality/")).status, 200);
+  const archive = await get("/research/criticality/");
+  assert.equal(archive.status, 200);
+  assert.match(await archive.text(), /class="site-header"/);
   assert.equal(await get("/owner/"), null);
 });
 test("the public biography uses the current planned show name", () => {

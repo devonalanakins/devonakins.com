@@ -1,3 +1,10 @@
+import { approvedLaboratoryProjects } from "../publication-manifest.mjs";
+import { FIELDNOTES } from "../professional/fieldnotes.mjs";
+import { creatorPaths, renderCreatorPage } from "../professional/creator-pages.mjs";
+import { renderNonaOperatingBrief } from "../professional/nona-operating-brief.mjs";
+import { spotifyCard, listeningCollections } from "../professional/signal-cards.mjs";
+import { editorialRedirects } from "./routes.mjs";
+import { signalStudy } from "./studies.mjs";
 import { renderResume } from "../professional/resume-page.mjs";
 import { renderPersonalAbout } from "../professional/about-page.mjs";
 
@@ -45,7 +52,7 @@ const portfolio = {
         "Apple applications, full-stack engineering and open-source systems. My published work includes Merit, a toolkit for tracing review decisions back to requirements and evidence.",
       links: [
         { href: "/work/merit/", label: "Explore Merit" },
-        { href: "/developer/", label: "Development archive" },
+        { href: "/work/#project-index", label: "Browse the project index" },
       ],
     },
   ],
@@ -82,7 +89,7 @@ const portfolio = {
       height: 425,
       summary:
         "A planned podcast and livestream about science, research and engineering, with demonstrations, builds and conversations with the people doing the work.",
-      links: [{ href: "/watch/", label: "Browse the existing video archive" }],
+      links: [{ href: "/podcast/", label: "Visit Open Lab Live" }, { href: "/watch/", label: "Browse public video" }],
     },
   ],
   personal: [
@@ -93,7 +100,8 @@ const portfolio = {
       width: 758,
       height: 502,
       summary:
-        "An original science-fiction universe for stories, visual worldbuilding and creative experiments.",
+        "My family creative studio and original science-fiction universe for stories, visual worldbuilding and creative experiments.",
+      links: [{ href: "/work/anevum/", label: "Explore ANEVUM" }],
     },
     {
       title: "Books",
@@ -112,7 +120,7 @@ const portfolio = {
       width: 758,
       height: 502,
       summary:
-        "Family is my foundation. Away from the desk, I spend time on bonsai, fitness, gaming and hands-on projects.",
+        "Family comes first. I make time for bonsai and gardening, chess, fitness, and learning how things move and fit together.",
       links: [{ href: "/about/", label: "Read more about Devon" }],
     },
   ],
@@ -245,7 +253,7 @@ function home() {
       <div><p class="eyebrow">Current focus</p><h2 id="focus-heading">Making complex systems easier to use.</h2></div>
       <div class="prose" id="experience">
         <h3>${practice}</h3><p>I translate practice needs into administrative workflows and technical requirements. Licensed clinicians direct clinical care and make clinical decisions.</p>
-        <div class="actions"><a class="text-link" href="/resume/">View experience and résumé ${arrow}</a><a class="text-link" href="/professional/devon-akins-resume.pdf" download>Download résumé (PDF)</a></div>
+        <div class="actions"><a class="text-link" href="/resume/">View experience and résumé ${arrow}</a><a class="text-link" href="/professional/devon-akins-resume.pdf" download>Download résumé (PDF)</a><a class="text-link" href="/work/operations/">Nonclinical operations overview ${arrow}</a></div>
       </div>
     </div>
   </section>
@@ -258,7 +266,7 @@ function home() {
   <section id="contact" class="editorial-section paper" aria-labelledby="contact-heading">
     <div class="frame editorial-grid" data-reveal>
       <div><h2 id="contact-heading">Contact</h2></div>
-      <div class="prose"><p>For professional inquiries about software, research or collaboration, reach me at <a class="text-link" href="mailto:${contact}">${contact}</a>.</p>
+      <div class="prose"><p>For professional inquiries about software, research or collaboration, reach me at <a class="text-link" href="mailto:${contact}">${contact}</a>.</p><p>For appointments or referrals, use the practice’s contact channels. Please keep medical records and other confidential material out of this inbox.</p>
         <a class="text-link" href="https://github.com/devonalanakins">GitHub profile ${arrow}</a>
       </div>
     </div>
@@ -283,6 +291,69 @@ function projectCard({
   </article>`;
 }
 
+function workbench() {
+  return `<figure class="workbench">
+    <picture>
+      <source type="image/avif" srcset="${assets}workbench-640.avif 640w, ${assets}workbench-1120.avif 1120w, ${assets}workbench-1760.avif 1760w" sizes="(max-width: 750px) 90vw, (max-width: 1488px) 85vw, 1320px">
+      <img src="${assets}workbench.webp" alt="A machined suspension damper, caliper and circuit board on an imagined workbench" width="1120" height="560" loading="lazy" decoding="async">
+    </picture>
+    <figcaption>Illustrated workbench inspired by motorsport engineering and electronics.</figcaption>
+  </figure>`;
+}
+
+const caseStudies = new Map(approvedLaboratoryProjects.map((project) => ["/work/" + project.slug + "/", project]));
+const retainedProjects = approvedLaboratoryProjects.filter(({ slug }) => !Object.hasOwn(editorialRedirects, "/work/" + slug + "/"));
+
+function linkTo(path, label) {
+  return `<a class="text-link" href="${html(path)}">${html(label)} ${arrow}</a>`;
+}
+
+function detailIntro(title, summary, label = "") {
+  return `<header class="detail-intro">${label ? `<p class="eyebrow">${html(label)}</p>` : ""}
+    <h1>${html(title)}</h1><p>${html(summary)}</p></header>`;
+}
+
+function notesList(entries) {
+  return `<ul class="reading-list">${entries.map(([path, title, description]) =>
+    `<li>${linkTo(path, title)}<p>${html(description)}</p></li>`).join("")}</ul>`;
+}
+
+function projectIndex() {
+  return `<section id="project-index" class="journal-section" aria-labelledby="project-index-title">
+    <h2 id="project-index-title">Project index</h2>
+    <div class="index-filter" data-project-filter hidden><label>Find a project <input type="search"></label>
+      <p role="status">${retainedProjects.length} projects</p></div>
+    <ul class="reading-list project-index">
+      ${retainedProjects.map((project) => `<li data-index-project>
+        ${linkTo("/work/" + project.slug + "/", project.title)}
+        <p class="project-status">${html(project.status)}</p><p>${html(project.summary)}</p>
+      </li>`).join("")}
+    </ul>
+  </section>`;
+}
+
+function renderCase(project) {
+  const evidence = project.publication.sourceLinkApproved && project.url &&
+    /^\/(?:tree\/main\/tests|pull\/\d+|actions\/runs\/\d+)$/.test(project.evidencePath ?? "");
+  const label = project.slug === "operations" ? "Nonclinical leadership" : project.label;
+  return `<article class="case-study">
+    <p>${linkTo("/work/#project-index", "Project index")}</p>
+    ${detailIntro(project.title, project.summary, label)}
+    <dl class="case-facts"><div><dt>Role</dt><dd>${html(project.role)}</dd></div>
+      <div><dt>Stage</dt><dd>${html(project.status)}</dd></div></dl>
+    <div class="case-sections">
+      ${[["Purpose & context", project.description], ["Implementation & evidence", project.detail],
+        ["Public scope", project.boundary], ["Next step", project.next]].map(([heading, copy]) =>
+        `<section><h2>${html(heading)}</h2><p>${html(copy)}</p></section>`).join("")}
+    </div>
+    <div class="actions">
+      ${project.url ? linkTo(project.url, project.urlLabel || "Visit the public project") : ""}
+      ${evidence ? linkTo(project.url + project.evidencePath, project.evidenceLabel) : ""}
+    </div>
+    ${project.slug === "operations" ? renderNonaOperatingBrief() : ""}
+  </article>`;
+}
+
 function journal() {
   return `<section class="scene journal-hero" aria-labelledby="journal-title">
     ${sky({ landing: true })}<div class="frame scene-copy">
@@ -300,18 +371,13 @@ function journal() {
           }) => `<section class="journal-section" id="${id}" aria-labelledby="${id}-heading">
         <h2 id="${id}-heading">${label}</h2>
         <div class="project-grid">${portfolio[id].map(projectCard).join("")}</div>
+        ${id === "development" ? `<p class="development-note">I also build and test Apple-platform interfaces. The <a class="text-link" href="https://github.com/devonalanakins/anevum-web/tree/main/native/iren-ios">archived IREN iOS source</a> shows an earlier SwiftUI experiment.</p>` + workbench() + `<p>${linkTo("/workshop/", "Read the workshop roadmap")} · ${linkTo("/systems/", "Explore the site architecture")}</p>` : ""}
       </section>`,
         )
         .join("")}
+      ${projectIndex()}
     </div>
-  </div>
-  <section class="scene closing-scene" aria-labelledby="closing-title">
-    ${sky()}<div class="frame scene-copy" data-reveal>
-      <h2 id="closing-title">Ongoing Work</h2>
-      <p>A continuous exploration of ideas, tools and questions across science, technology, creativity and life.</p>
-      <a class="text-link" href="/#contact">Get in touch ${arrow}</a>
-    </div>
-  </section>`;
+  </div>`;
 }
 
 const detailPages = {
@@ -334,8 +400,11 @@ const detailPages = {
       </header>
       <section class="journal-section" aria-labelledby="current-research">
         <h2 id="current-research">Current research direction</h2>
-        <div class="project-grid">${portfolio.research.map(projectCard).join("")}</div>
+        <div class="project-grid">${portfolio.research.map((project) => projectCard({
+          ...project, links: project.links.filter(({ href }) => href !== "/research/"),
+        })).join("")}</div>
       </section>
+      ${signalStudy()}
       <section class="detail-archive" aria-labelledby="research-archive">
         <p class="eyebrow">Research archive</p><h2 id="research-archive">Earlier studies and notes</h2>
         <p>These records document previous questions and exploratory work, not the current research priority or established results.</p>
@@ -343,52 +412,127 @@ const detailPages = {
           <li><a class="text-link" href="/research/criticality/">Neural criticality — parked research notes</a></li>
           <li><a class="text-link" href="/research/psychopharmacology/">Psychopharmacology — illustrative mathematical model</a></li>
           <li><a class="text-link" href="/research/mathematics/">Mathematics — foundational notes</a></li>
+          <li><a class="text-link" href="/research/biocomputing/">Biocomputing — exploratory notes</a></li>
+          <li><a class="text-link" href="/research/quantum/">Quantum systems — study notes</a></li>
         </ul>
         <p><a class="text-link" href="/work/#research">Return to Projects &amp; Research ${arrow}</a></p>
       </section>`,
   },
+  "/writing/": {
+    title: "Writing",
+    description: "Technical fieldnotes, nonfiction manuscripts and original fiction by Devon Alan Akins.",
+    body: () => `${detailIntro("Writing", "Mathematical fieldnotes, engineering essays and books in development.")}
+      <section class="journal-section" aria-labelledby="books-title"><h2 id="books-title">Books & manuscripts</h2>
+        ${notesList([
+          ["/writing/the-genius-idiot/", "The Genius Idiot", "Nonfiction manuscript in revision."],
+          ["/writing/trans-cosmic/", "Trans Cosmic", "Science fiction in development."],
+        ])}
+        <p><strong>The Reply</strong> · Manuscript in development.</p>
+      </section>
+      <section class="journal-section" id="fieldnotes" aria-labelledby="fieldnotes-title"><h2 id="fieldnotes-title">Fieldnotes</h2>
+        ${notesList(Object.entries(FIELDNOTES).map(([path, note]) => [path, note.title, note.summary]))}
+      </section>`,
+  },
+  "/systems/": {
+    title: "Systems",
+    description: "The publishing architecture, public data boundaries and engineering evidence behind DevonAkins.com.",
+    body: () => `${detailIntro("Systems", "How this website publishes work while keeping private services separate.")}
+      <div class="case-sections">
+        <section><h2>Public pages</h2><p>The build renders the portfolio ahead of time. The Cloudflare Worker serves pages, applies canonical redirects and reports the deployed revision.</p></section>
+        <section><h2>Publication boundaries</h2><p>Project overviews appear through an explicit publication manifest. Owner tools and private application data use separate access controls.</p></section>
+        <section><h2>Release evidence</h2><p>GitHub Actions checks the exact release candidate. The deployed revision can be checked independently on the public Worker.</p>
+          <p>${linkTo("/_health", "Deployed revision")} · ${linkTo("/work/devonakins/", "Website case study")} · ${linkTo("/activity/", "Public development activity")}</p></section>
+      </div>`,
+  },
+  "/listening/": {
+    title: "Listening",
+    description: "Selected public listening and explicitly shared playback, when available.",
+    body: () => `${detailIntro("Listening", "Playlists and playback I choose to share.")}
+      ${spotifyCard("feature")}${listeningCollections()}`,
+  },
+  ...Object.fromEntries(Object.entries(FIELDNOTES).map(([path, note]) => [path, {
+    title: note.title, description: note.summary,
+    body: () => `<article class="reading-note"><p>${linkTo("/writing/#fieldnotes", "Fieldnotes")}</p>
+      ${detailIntro(note.title, note.summary, note.kind)}
+      ${note.body.map(([heading, copy]) => `<section><h2>${html(heading)}</h2><p>${html(copy)}</p></section>`).join("")}
+      <ul>${note.links.map(([path, label]) => `<li>${linkTo(label === "Try the interactive sketch" ? "/research/#signal-study" : path, label)}</li>`).join("")}</ul>
+    </article>`,
+  }])),
 };
 
-export const editorialPaths = new Set(["/", "/work/", "/404/", ...Object.keys(detailPages)]);
+const additionalCreatorPaths = new Set(creatorPaths.filter((path) => !Object.hasOwn(detailPages, path)));
+export const editorialPaths = new Set([
+  "/", "/work/", "/404/", ...Object.keys(detailPages),
+  ...retainedProjects.map(({ slug }) => "/work/" + slug + "/"), ...additionalCreatorPaths,
+]);
 
 export function renderEditorialPage(path, { review = false } = {}) {
+  if (additionalCreatorPaths.has(path))
+    return renderCreatorPage(path, undefined, undefined, true,
+      (entry, body) => renderEditorialDocument(path, { ...entry, body, review, creator: true }));
   const work = path === "/work/";
   const missing = path === "/404/";
   const detail = Object.hasOwn(detailPages, path) ? detailPages[path] : null;
-  const title =
-    (detail ? detail.title : missing
-      ? "Page not found"
-      : work
-        ? "Projects & Research"
-        : "Professional Portfolio") +
-    " · " +
-    name;
-  const description = detail ? detail.description : work
+  const project = caseStudies.get(path);
+  const title = detail?.title ?? project?.title ?? (missing ? "Page not found" : work ? "Projects & Research" : "Professional Portfolio");
+  const description = detail?.description ?? project?.summary ?? (work
     ? "Devon Alan Akins’s work in accessible technology, software development, computational cryptography, science communication and writing."
-    : "Devon Alan Akins’s professional portfolio, spanning operations and technology leadership, accessible software and independent research.";
+    : "Devon Alan Akins’s professional portfolio, spanning operations and technology leadership, accessible software and independent research.");
+  const body = missing
+    ? `<div class="frame missing"><h1>Page not found</h1><p>This address may have moved. You can return to the portfolio or browse the work journal.</p><div class="actions"><a class="button primary" href="/">Home ${arrow}</a><a class="button secondary" href="/work/">Projects &amp; Research</a></div></div>`
+    : detail || project
+      ? `<div class="paper"><div class="frame detail-content">${detail ? detail.body() : renderCase(project)}</div></div>`
+      : work ? journal() : home();
+  return renderEditorialDocument(path, { title, description, body, review });
+}
+
+export function renderEditorialArchive(path, entry, resources) {
+  const art = path === "/workshop/" ? workbench() : "";
+  return renderEditorialDocument(path, {
+    ...entry, resources, archive: true,
+    body: `<div class="paper"><article class="frame detail-content archive-content">${art}${entry.body}</article></div>`,
+  });
+}
+
+function renderEditorialDocument(path, {
+  title, description, body, review, creator, rss, archive, resources,
+}) {
+  const fullTitle = title.includes("Devon Alan Akins") ? title : title + " · " + name;
+  const missing = path === "/404/";
+  const work = path === "/work/";
+  const isPodcast = path.startsWith("/podcast/");
+  const isLive = path === "/live/";
   return `<!doctype html>
 <html lang="en" id="top">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${html(title)}</title><meta name="description" content="${html(description)}">
+  <title>${html(fullTitle)}</title><meta name="description" content="${html(description)}">
   ${review || missing ? '<meta name="robots" content="noindex,nofollow">' : ""}
-  ${
-    missing
-      ? ""
-      : `<link rel="canonical" href="${origin + path}"><meta property="og:type" content="website">
-  <meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(description)}">
-  <meta property="og:url" content="${origin + path}"><meta property="og:image" content="${origin}${assets}social-card.jpg">`
-  }
+  ${missing ? "" : `<link rel="canonical" href="${origin + path}"><meta property="og:type" content="website">
+  <meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
+  <meta property="og:url" content="${origin + path}"><meta property="og:image" content="${origin}${assets}social-card.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">`}
+  ${rss ? `<link rel="alternate" type="application/rss+xml" title="Open Lab Live" href="${html(rss.href)}">` : ""}
   <link rel="icon" href="${assets}favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="${assets}apple-touch-icon.png">
+  <link rel="manifest" href="${assets}manifest.webmanifest">
   <link rel="preload" as="font" type="font/woff2" href="${assets}source-serif-4.woff2" crossorigin>
   <script src="${assets}appearance.js"></script>
-  <link rel="stylesheet" href="/src/editorial/style.css">
-  <script type="module" src="/src/editorial/browser.js"></script>
+  ${creator ? '<link rel="stylesheet" href="/src/professional/creator-pages.css">' : ""}
+  ${isLive ? '<link rel="stylesheet" href="/src/professional/mobile-live.css"><script type="module" src="/src/professional/mobile-live-client.ts"></script>' : ""}
+  ${isPodcast ? '<script type="module" src="/src/professional/podcast-chapters.mjs"></script>' : ""}
+  <link rel="stylesheet" href="${resources?.style ?? "/src/editorial/style.css"}">
+  <script type="module" src="${resources?.script ?? "/src/editorial/browser.js"}"></script>
+  ${work || path === "/research/" ? '<script type="module" src="/src/editorial/interactive.js"></script>' : ""}
+  ${archive && path === "/research/psychopharmacology/" ? '<script defer src="/portfolio-theme.js"></script>' : ""}
+  ${path === "/listening/" ? '<script type="module" src="/src/professional/client.ts"></script>' : ""}
 </head>
-<body${work ? " data-journal" : ""}>
+<body${work ? " data-journal" : ""}${creator ? ' class="creator-body editorial-creator"' : ""}>
   <a class="skip" href="#main-content">Skip to content</a>
   ${navigation(path)}
-  <main id="main-content" tabindex="-1">${missing ? `<div class="frame missing"><h1>Page not found</h1><p>This address may have moved. You can return to the portfolio or browse the work journal.</p><div class="actions"><a class="button primary" href="/">Home ${arrow}</a><a class="button secondary" href="/work/">Projects &amp; Research</a></div></div>` : detail ? `<div class="paper"><div class="frame detail-content">${detail.body()}</div></div>` : work ? journal() : home()}</main>
+  <main id="main-content" tabindex="-1">${body}</main>
   ${footer()}
-</body></html>`;
+</body>
+</html>`;
 }

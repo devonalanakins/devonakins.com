@@ -1,3 +1,5 @@
+import { lissajousPath } from './lissajous.mjs';
+export { lissajousPath };
 /**
  * The Computational Laboratory — a source-honest, opt-in personal site candidate.
  * Deliberately separate from the production V4 and approved one-screen builds.
@@ -20,19 +22,6 @@ const sections=Object.freeze([
   ['home','Home'],['experience','Research'],['systems','Systems'],['work','Work'],['portfolio','Portfolio'],
   ['activity','Activity'],['writing','Fieldnotes'],['contact','Contact'],
 ]);
-/** Actual analytic Lissajous curve: x=sin(a*t), y=sin(b*t+phase).
- * Validated integer frequencies; no random data, inferred experiment or API.
- */
-export function lissajousPath(a=3,b=4,phase=Math.PI/2) {
-  if(!Number.isInteger(a)||a<1||a>6||!Number.isInteger(b)||b<1||b>6||
-    !Number.isFinite(phase))throw new RangeError('Invalid Lissajous parameters');
-  const points=Array.from({length:301},(_,i)=>{
-    const t=i/300*Math.PI*2;
-    return (i?'L':'M')+(320+166*Math.sin(a*t)).toFixed(2)+' '+
-      (230-145*Math.sin(b*t+phase)).toFixed(2);
-  });
-  return points.join(' ');
-}
 function renderView(key,content,activeView){
   return '<section class="one-view lab-view lab-view-'+key+'" id="one-panel-'+key+
     '" data-one-view="'+key+'" aria-label="'+sections.find(([id])=>id===key)[1]+

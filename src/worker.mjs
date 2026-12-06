@@ -266,7 +266,8 @@ export function createHandler(assets, release, options = {}) {
         try{decodedPath=decodeURIComponent(url.pathname)}catch{return new Response('Bad request',{status:400,headers:securityHeaders})}
         const normalized=decodedPath.replace(/\/index\.html$/,'/');
         const alias=normalized.endsWith('/')?normalized:normalized+'/';
-        if(Object.hasOwn(LABORATORY_REDIRECTS,alias)){
+        // The editorial writing index owns the canonical /writing/ destination.
+        if(Object.hasOwn(LABORATORY_REDIRECTS,alias) && !(release.variant === "editorial" && alias === "/writing/")){
           url.pathname=LABORATORY_REDIRECTS[alias];
           const response=redirect(url.href);
           response.headers.set('Cache-Control','no-store');
@@ -347,7 +348,7 @@ export function createHandler(assets, release, options = {}) {
           });
         }
       }
-      if (url.pathname === "/favicon.ico") return redirect("/favicon-32.png");
+      if (url.pathname === "/favicon.ico") return redirect(release.variant === "editorial" ? "/editorial/favicon-32.png" : "/favicon-32.png");
       let path;
       try {
         path = decodeURIComponent(url.pathname);
@@ -460,9 +461,10 @@ export function createHandler(assets, release, options = {}) {
           headers.get("Content-Security-Policy") + "; frame-src https://iframe.videodelivery.net");
       }
       if (release.variant === "editorial" && isHtml &&
-          (status === 404 || ["/", "/work/", "/404/", "/resume/", "/about/", "/research/"].includes(path))) {
+          (status === 404 || (options.editorialPaths?.includes(path) &&
+            !/^\/(?:listening|live|podcast|watch)(?:\/|$)/.test(path)))) {
         headers.set("Content-Security-Policy",
-          "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+          "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         if (status === 404 || path === "/404/") headers.set("X-Robots-Tag", "noindex, nofollow");
       }
       if (status === 404) headers.set("Cache-Control", "no-store");

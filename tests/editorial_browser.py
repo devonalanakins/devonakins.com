@@ -5,13 +5,15 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
 PAGES = {"home": "/", "journal": "/work/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
-WIDTHS = {320: 680, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
+WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
           1440: 970, 1920: 1080, 2560: 1440}
 
 
@@ -34,7 +36,7 @@ def inspect_page(page, origin, path, width):
 
 
 def inspect_media(page):
-    images = page.locator("main img")
+    images = page.locator("main img:visible")
     for image in images.all():
         image.scroll_into_view_if_needed()
         image.evaluate("image => image.decode()")
@@ -83,6 +85,18 @@ def visitor_journey(context, origin):
     select.select_option("system")
     assert page.locator("html").get_attribute("data-appearance") is None
     expect(page.locator(".hero-copy")).to_have_css("animation-name", "none")
+    page.goto(origin + "/research/#signal-study")
+    horizontal = page.get_by_role("slider", name="Horizontal", exact=False)
+    curve = page.locator("[data-signal-curve]")
+    previous = curve.get_attribute("d")
+    horizontal.press("ArrowRight")
+    assert curve.get_attribute("d") != previous
+    expect(page.locator("output[for=signal-a]")).to_have_text("4")
+    page.goto(origin + "/work/#project-index")
+    page.get_by_role("searchbox", name="Find a project").fill("Mizvo")
+    expect(page.locator("[data-index-project]:visible")).to_have_count(1)
+    page.get_by_role("link", name="Mizvo", exact=False).click()
+    expect(page.locator("main h1")).to_have_text("Mizvo")
     page.close()
 
 
@@ -130,8 +144,15 @@ def run(origin, engines, output):
             if executable:
                 options["executable_path"] = executable
             browser = getattr(playwright, engine).launch(**options)
+            discovery = browser.new_context(ignore_https_errors=True)
+            sitemap = discovery.request.get(origin + "/sitemap.xml")
+            assert sitemap.ok, sitemap.status
+            root = ElementTree.fromstring(sitemap.text())
+            routes = {urlsplit(element.text).path for element in root.findall(".//{*}loc")}
+            detail_routes = sorted(routes.difference(PAGES.values(), {"/christmas/"}))
+            discovery.close()
             for width, height in WIDTHS.items():
-                themes = ["light", "dark"] if width in (390, 1440) else ["light"]
+                themes = ["light", "dark"] if width in (390, 768, 1440) else ["light"]
                 for theme in themes:
                     context = browser.new_context(viewport={"width": width, "height": height},
                                                   color_scheme=theme, ignore_https_errors=True,
@@ -143,13 +164,19 @@ def run(origin, engines, output):
                     page.on("response", lambda res: failures.append(f"{res.status} {res.url}") if res.status >= 400 else None)
                     for name, path in PAGES.items():
                         inspect_page(page, origin, path, width)
-                        if width in (390, 1440):
+                        if width in (390, 768, 1440):
                             inspect_media(page)
+
+                    if width in (390, 1440):
+                        for path in detail_routes:
+                            inspect_page(page, origin, path, width)
+                            inspect_media(page)
+
                     assert not failures, failures
                     context.close()
-                    if width in (390, 1440):
-                        # Axe injects its own inline analysis styles in WebKit.
-                        # Keep that instrumentation apart from CSP/console checks above.
+                    if width in (390, 768, 1440):
+                        # Axe and Playwright's screenshot preparation use inline styles in WebKit.
+                        # Keep both apart from the real site's CSP check above.
                         audit = browser.new_context(viewport={"width": width, "height": height},
                                                     color_scheme=theme, ignore_https_errors=True,
                                                     reduced_motion="reduce", bypass_csp=True)
@@ -160,6 +187,14 @@ def run(origin, engines, output):
                             inspect_media(audit_page)
                             audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.png", full_page=True)
                             axe(audit_page)
+                        if width in (390, 1440):
+                            for path in detail_routes:
+                                inspect_page(audit_page, origin, path, width)
+                                inspect_media(audit_page)
+                                name = path.strip("/").replace("/", "-")
+                                audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.jpg", quality=78)
+                                if theme == "light":
+                                    axe(audit_page)
                         audit.close()
             context = browser.new_context(viewport={"width":390, "height":844}, reduced_motion="reduce", ignore_https_errors=True)
             visitor_journey(context, origin)
@@ -167,7 +202,7 @@ def run(origin, engines, output):
 
             context = browser.new_context(java_script_enabled=False, viewport={"width":320, "height":680}, ignore_https_errors=True)
             page = context.new_page()
-            for path in PAGES.values():
+            for path in [*PAGES.values(), "/work/merit/", "/writing/", "/research/psychopharmacology/"]:
                 inspect_page(page, origin, path, 320)
                 page.locator(".menu-toggle").click()
                 expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
@@ -194,7 +229,7 @@ def run(origin, engines, output):
                 (output / "chromium-throttled.json").write_text(json.dumps(metrics, indent=2) + "\n")
                 context.close()
             browser.close()
-            print(f"{engine}: editorial routes, nine viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
+            print(f"{engine}: editorial routes, ten viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 
 
 if __name__ == "__main__":

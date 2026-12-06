@@ -57,13 +57,18 @@ const activeScenes = new Set();
 const journal = [...document.querySelectorAll(".journal-section")];
 const journalLinks = [...header.querySelectorAll('.main-nav a[href^="#"]')];
 const progress = document.querySelector(".progress");
+const nativeProgress = CSS.supports("animation-timeline: scroll()");
 let currentSection;
 let frame = 0;
 
 function drawScroll() {
   frame = 0;
-  const range = root.scrollHeight - innerHeight;
-  progress.style.scale = `${range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0} 1`;
+  if (!nativeProgress || reducedMotion.matches) {
+    const range = root.scrollHeight - innerHeight;
+    progress.style.scale = `${range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0} 1`;
+  } else if (progress.style.scale) {
+    progress.style.removeProperty("scale");
+  }
   if (journal.length) {
     const current = journal.findLast(
       (section) => section.getBoundingClientRect().top < innerHeight * 0.4,
