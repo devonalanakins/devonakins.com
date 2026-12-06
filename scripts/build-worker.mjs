@@ -40,16 +40,36 @@ if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
 }
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
+let editorialStaticPaths;
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
-  const { css, portfolioInteractions } = await import("../preview/january-2027/jan27.mjs");
-  await writeFile("dist/portfolio.css",css);
-  await writeFile("dist/portfolio-theme.js",portfolioInteractions);
-  await writeFile("dist/portrait.webp",await readFile("preview/january-2027/portrait.webp"));
   await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
-  const sitemap = await readFile("dist/sitemap.xml","utf8");
-  const additions = [...publicPages].map(path=>"<loc>https://devonakins.com"+path+"</loc>").filter(loc=>!sitemap.includes(loc));
-  await writeFile("dist/sitemap.xml",sitemap.replace("</urlset>",additions.map(loc=>"<url>"+loc+"</url>").join("")+"</urlset>"));
+  if (editorial) {
+    const { editorialPaths } = await import("../src/editorial/pages.mjs");
+    editorialStaticPaths = [...editorialPaths];
+    const editorialAssets = new Set([
+      "appearance.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
+      "manifest.webmanifest", "social-card.jpg", "source-serif-4.woff2", "source-serif-4-italic.woff2",
+      "OFL-source-serif-4.txt", "research-sky-960.webp", "research-sky-1920.webp",
+      "devon-portrait-576.avif", "devon-portrait-1152.avif",
+    ]);
+    for (const file of await readdir("dist/editorial"))
+      if (!editorialAssets.has(file)) await rm("dist/editorial/" + file);
+    for (const file of await readdir("dist/professional"))
+      if (!["index.html", "devon-akins-resume.pdf"].includes(file)) await rm("dist/professional/" + file, {recursive:true});
+    await rm("dist/portfolio", {recursive:true,force:true});
+    await rm("dist/portfolio-shell.css", {force:true});
+    // Old external share URLs still resolve to the current portfolio metadata art.
+    await writeFile("dist/social-card.jpg", await readFile("dist/editorial/social-card.jpg"));
+  } else {
+    const { css, portfolioInteractions } = await import("../preview/january-2027/jan27.mjs");
+    await writeFile("dist/portfolio.css",css);
+    await writeFile("dist/portfolio-theme.js",portfolioInteractions);
+    await writeFile("dist/portrait.webp",await readFile("preview/january-2027/portrait.webp"));
+    const sitemap = await readFile("dist/sitemap.xml","utf8");
+    const additions = [...publicPages].map(path=>"<loc>https://devonakins.com"+path+"</loc>").filter(loc=>!sitemap.includes(loc));
+    await writeFile("dist/sitemap.xml",sitemap.replace("</urlset>",additions.map(loc=>"<url>"+loc+"</url>").join("")+"</urlset>"));
+  }
 } else {
   await Promise.all([
     rm("dist/portfolio", { recursive: true, force: true }),
@@ -120,7 +140,7 @@ await writeFile(".release/content.mjs",await readFile("src/content.mjs"));
 await writeFile(".release/publication-manifest.mjs",await readFile("src/publication-manifest.mjs"));
 await writeFile(
   ".release/worker.mjs",
-  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
+  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}editorialPaths:${JSON.stringify(editorialStaticPaths)},professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
 );
 await writeFile(
   ".release/release.json",

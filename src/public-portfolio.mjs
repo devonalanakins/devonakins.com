@@ -1,3 +1,4 @@
+import { editorialRedirects } from "./editorial/routes.mjs";
 import { renderJanuary } from "../preview/january-2027/jan27.mjs";
 import { publicActivity } from "../preview/january-2027/research-activity.mjs";
 
@@ -24,14 +25,32 @@ export const publicPages = new Set([
   "/index/",
   "/contact/",
 ]);
-export async function publicPortfolio(request, {editorial = false} = {}) {
+const publicHeaders = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "public, max-age=0, must-revalidate",
+  "Content-Security-Policy":
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Strict-Transport-Security": "max-age=31536000",
+};
+export async function publicPortfolio(request, { editorial = false } = {}) {
   const url = new URL(request.url);
   if (!["devonakins.com", "localhost", "127.0.0.1"].includes(url.hostname))
     return null;
   const candidate = url.pathname.replace(/\/index\.html$/, "/");
   const path = candidate.endsWith("/") ? candidate : candidate + "/";
-  if (!publicPages.has(path) || (editorial && (path === "/" || path === "/work/")))
-    return null;
+  if (editorial && Object.hasOwn(editorialRedirects, path)) {
+    const target = new URL(editorialRedirects[path], url);
+    target.search = url.search;
+    return new Response(null, {
+      status: 308,
+      headers: { ...publicHeaders, Location: target.href },
+    });
+  }
+  if (editorial || !publicPages.has(path)) return null;
   if (path !== url.pathname) {
     url.pathname = path;
     return Response.redirect(url.href, 308);
@@ -43,21 +62,7 @@ export async function publicPortfolio(request, {editorial = false} = {}) {
       ? await publicActivity()
       : [];
   return new Response(
-    request.method === "HEAD"
-      ? null
-      : renderJanuary(path, true, halfLife, activity, true),
-    {
-      headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=0, must-revalidate",
-        "Content-Security-Policy":
-          "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "strict-origin-when-cross-origin",
-        "X-Frame-Options": "DENY",
-        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-        "Strict-Transport-Security": "max-age=31536000",
-      },
-    },
+    request.method === "HEAD" ? null : renderJanuary(path, true, halfLife, activity, true),
+    { headers: publicHeaders },
   );
 }

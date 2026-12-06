@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { editorialPaths, renderEditorialPage } from "../src/editorial/pages.mjs";
+import { editorialRedirects } from "../src/editorial/routes.mjs";
+import { latticeModel } from "../src/editorial/studies.mjs";
+import { publicPortfolio } from "../src/public-portfolio.mjs";
+
+test("the editorial routes share one shell, with a canonical and a single heading", () => {
+  for (const path of editorialPaths) {
+    const html = renderEditorialPage(path);
+    assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, path);
+    assert.match(html, /class="site-header"/);
+    assert.match(html, /href="\/christmas\/">Christmas ’93 Arcade/);
+    if (path !== "/404/") assert.ok(html.includes('rel="canonical" href="https://devonakins.com' + path + '"'));
+    else assert.match(html, /noindex,nofollow/);
+  }
+});
+
+test("editorial redirects are specific and independent of legacy release variants", async () => {
+  const get = (path, editorial) => publicPortfolio(new Request("https://devonakins.com" + path), {editorial});
+  for (const [from, to] of Object.entries(editorialRedirects)) {
+    const response = await get(from, true);
+    assert.equal(response.status, 308, from);
+    assert.equal(new URL(response.headers.get("location")).href, "https://devonakins.com" + to);
+  }
+  assert.equal(await get("/research/criticality/", true), null);
+  assert.equal((await get("/research/criticality/", false)).status, 200);
+});
+
+test("credentials keep the approved title and live download path while About uses the approved likeness", () => {
+  const resume = renderEditorialPage("/resume/");
+  assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
+  assert.match(resume, /href="\/professional\/devon-akins-resume\.pdf" download=/);
+  assert.doesNotMatch(resume, /<img|Chief Executive Officer/);
+  assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
+});
+
+test("the lattice area, first basis cell and projected nodes agree with integer combinations", () => {
+  const first = latticeModel(0);
+  assert.equal(first.area, 10);
+  assert.equal(first.cell, "280,182 364,161 406,98 322,119");
+  assert.deepEqual(first.basis, ["M280 182L364 161", "M280 182L322 119"]);
+  for (const shift of [0, 1, 2, 3]) {
+    const model = latticeModel(shift);
+    assert.equal(model.area, 10 - shift);
+    const dots = new Set(model.points.map(point => point.join(",")));
+    for (const vertex of model.cell.split(" ")) assert.ok(dots.has(vertex));
+  }
+  assert.throws(() => latticeModel(4), RangeError);
+});

@@ -82,3 +82,27 @@ await writeFile(
 console.log(
   "Created editorial identity, portrait share card, raster icon family and manifest.",
 );
+
+// The editorial release has its own icon family; legacy variants retain theirs.
+if (process.env.EDITORIAL_PORTFOLIO === "1") {
+  const { readFile } = await import("node:fs/promises");
+  const icon = await readFile("public/editorial/favicon.svg");
+  for (const [file, size] of [["favicon-32.png", 32], ["apple-touch-icon.png", 180],
+    ["icon-192.png", 192], ["icon-512.png", 512]]) {
+    await sharp(icon, { density: 600 }).resize(size, size).png().toFile("public/editorial/" + file);
+  }
+  await writeFile("public/editorial/manifest.webmanifest", JSON.stringify({
+    id: "/",
+    name: "Devon Alan Akins",
+    short_name: "Devon Akins",
+    description: "Professional portfolio, engineering, independent research and original work.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#f6f1e7",
+    theme_color: "#102033",
+    icons: [192, 512].map((size) => ({
+      src: "/editorial/icon-" + size + ".png", sizes: size + "x" + size, type: "image/png",
+    })),
+  }, null, 2) + "\n");
+}

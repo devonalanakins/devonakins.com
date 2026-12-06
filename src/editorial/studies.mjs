@@ -1,0 +1,70 @@
+export function heroLattice() {
+  const side = 5;
+  const project = (x, y, z) => [330 + 72 * x - 64 * y, 325 + 24 * x + 29 * y - 57 * z];
+  const nodes = [];
+  const edges = [];
+  for (let z = 0; z < side; z++) {
+    for (let y = 0; y < side; y++) {
+      for (let x = 0; x < side; x++) {
+        const p = project(x, y, z);
+        const neighbours = [[x + 1, y, z], [x, y + 1, z], [x, y, z + 1]];
+        for (const next of neighbours) {
+          if (next.some(n => n >= side)) continue;
+          edges.push(`M${p.join(" ")}L${project(...next).join(" ")}`);
+        }
+        nodes.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${(1.2 + z * 0.42).toFixed(2)}"/>`);
+      }
+    }
+  }
+  return `<svg class="hero-lattice" viewBox="48 64 594 540" aria-hidden="true">
+    <defs><linearGradient id="lattice-light" x1="0" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#375678"/><stop offset=".56" stop-color="#77aed0"/><stop offset="1" stop-color="#efd096"/>
+    </linearGradient></defs>
+    <path d="${edges.join("")}" fill="none" stroke="url(#lattice-light)" stroke-opacity=".62" stroke-width="1.3"/>
+    <g fill="url(#lattice-light)">${nodes.join("")}</g>
+  </svg>`;
+}
+
+export function latticeModel(shift = 0) {
+  if (!Number.isInteger(shift) || shift < 0 || shift > 3) throw new RangeError("Invalid basis choice");
+  const b = 2 + shift;
+  const point = (x, y) => [280 + 21 * x, 182 - 21 * y];
+  const points = [];
+  for (let j = -14; j <= 14; j++) {
+    for (let i = -14; i <= 14; i++) {
+      const [x, y] = point(4 * i + b * j, i + 3 * j);
+      if (x >= 12 && x <= 548 && y >= 12 && y <= 352) points.push([x, y]);
+    }
+  }
+  const origin = point(0, 0);
+  return {
+    b, area: 12 - b, points,
+    cell: [origin, point(4, 1), point(4 + b, 4), point(b, 3)].map(p => p.join(",")).join(" "),
+    basis: [`M${origin.join(" ")}L${point(4, 1).join(" ")}`, `M${origin.join(" ")}L${point(b, 3).join(" ")}`],
+  };
+}
+
+export function latticePoints(points) {
+  return points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6"/>`).join("");
+}
+
+export function latticeStudy() {
+  const model = latticeModel();
+  return `<section class="lattice-study" id="lattice" aria-labelledby="lattice-heading">
+    <div class="lattice-copy"><h2 id="lattice-heading">How a basis builds a lattice</h2>
+    <p>Take every integer combination of two vectors. The resulting points form a lattice. The outlined fundamental cell has these vectors for sides.</p>
+    <div class="lattice-control" data-lattice-controls hidden>
+      <label for="lattice-basis">Horizontal component of the second vector</label>
+      <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2">
+    </div>
+    <p class="lattice-reading" role="status" data-lattice-reading>Basis vectors (4, 1) and (2, 3). Cell area 10 square units.</p>
+    <p>Cell area is the absolute determinant. This is a two-dimensional geometry model.</p></div>
+    <figure><svg viewBox="0 0 560 364" role="img" aria-labelledby="lattice-plot-title">
+      <title id="lattice-plot-title">Integer combinations of the two stated basis vectors</title>
+      <path class="lattice-axes" d="M15 182H545M280 12V352"/><text x="533" y="174">x</text><text x="289" y="24">y</text>
+      <polygon data-lattice-cell points="${model.cell}"/>
+      <g data-lattice-points>${latticePoints(model.points)}</g>
+      <path data-lattice-vector d="${model.basis[0]}"/><path data-lattice-vector d="${model.basis[1]}"/>
+    </svg><figcaption>Equal scales on both axes. Each dot is one integer combination; the cell is outlined in brass.</figcaption></figure>
+  </section>`;
+}

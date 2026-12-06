@@ -112,7 +112,7 @@ export const projects = [
     slug: "operations",
     title: "Nona Neuropsychology — Operations",
     category: "business",
-    label: "Executive · nonclinical practice operations",
+    label: "Nonclinical practice operations",
     status: "Active nonclinical leadership",
     role: "Nonclinical operations & technology",
     icon: "work",

@@ -43,6 +43,8 @@ __pycache__/
 /portfolio/
 /projects/
 /systems/
+/professional/
+/engineering/
 /podcast/
 /courses/
 /setup/
@@ -50,3 +52,10 @@ __pycache__/
 /live/
 
 /resume/
+
+# Raster icons and manifest derived from the editorial mark by scripts/assets.mjs.
+/public/editorial/apple-touch-icon.png
+/public/editorial/favicon-32.png
+/public/editorial/icon-192.png
+/public/editorial/icon-512.png
+/public/editorial/manifest.webmanifest
