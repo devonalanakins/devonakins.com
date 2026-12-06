@@ -45,6 +45,15 @@ if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
   await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
   if (editorial) {
+    // Fail closed if either exact owner-selected edition has not been installed.
+    for (const [file, expected] of Object.entries({
+      "devon-akins-resume.pdf": "18d1742ad37715f8a8ddb0fc05c29dc2769b9693554055177ca8982d6e744ede",
+      "devon-akins-resume-print.pdf": "0ddb2dfae75550a76f18017a12467792991fba1db15f35287d0b3ad7caeb0fc5",
+    })) {
+      const bytes = await readFile("dist/professional/" + file);
+      if (createHash("sha256").update(bytes).digest("hex") !== expected)
+        throw new Error("Approved résumé edition missing or changed: " + file);
+    }
     const { editorialPaths } = await import("../src/editorial/pages.mjs");
     editorialStaticPaths = [...editorialPaths];
     const editorialAssets = new Set([
@@ -56,7 +65,7 @@ if (computational) {
     for (const file of await readdir("dist/editorial"))
       if (!editorialAssets.has(file)) await rm("dist/editorial/" + file);
     for (const file of await readdir("dist/professional"))
-      if (!["index.html", "devon-akins-resume.pdf"].includes(file)) await rm("dist/professional/" + file, {recursive:true});
+      if (!["index.html", "devon-akins-resume.pdf", "devon-akins-resume-print.pdf"].includes(file)) await rm("dist/professional/" + file, {recursive:true});
     await rm("dist/portfolio", {recursive:true,force:true});
     await rm("dist/portfolio-shell.css", {force:true});
     // Old external share URLs still resolve to the current portfolio metadata art.

@@ -84,6 +84,16 @@ assert.deepEqual(
   Buffer.from(await pdf.arrayBuffer()),
   await readFile("dist/professional/devon-akins-resume.pdf"),
 );
+if (isEditorial) {
+  const printPath = "/professional/devon-akins-resume-print.pdf";
+  assert.ok(resume.includes(`href="${printPath}" download=`));
+  for (const [path, source] of [[printPath, "dist" + printPath], ["/resume.pdf", "dist/professional/devon-akins-resume.pdf"]]) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /^application\\/pdf/);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(source), path);
+  }
+}
 for (const path of [
   "/theme-missing-check/",
   "/family/adventure/",

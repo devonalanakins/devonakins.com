@@ -9,6 +9,7 @@ const discipline = "Computational Cryptography & Post-Quantum Information Securi
 const email = "hello@devonakins.com";
 const github = "https://github.com/devonalanakins";
 const pdf = "/professional/devon-akins-resume.pdf";
+const printPdf = "/professional/devon-akins-resume-print.pdf";
 const notePath = "/research/cryptographic-migration/";
 const selected = ["merit", "knowledge", "devonakins"].map(slug => {
   const project = approvedLaboratoryProjects.find(entry => entry.slug === slug);
@@ -126,7 +127,7 @@ function professional() {
     <div class="reading-width">
       <section><h2>Administrative operations and technology</h2><p>I translate practice needs into administrative workflows and technical requirements. My work includes supporting communications, referral coordination, scheduling workflows and evaluating tools. I configured and tested the practice voicemail.</p></section>
       <section><h2>Clinical responsibility and information privacy</h2><p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation and clinical decisions. My interest in long-lived information and secure software is independent research. Clinical and patient records stay outside portfolio demonstrations.</p></section>
-      <p>${link("/resume/", "Read the résumé")} · ${link("/#contact", "Professional contact")}</p>
+      <p>${link("/resume/", "Read the updated résumé")} · ${link("/#contact", "Professional contact")}</p>
     </div>`;
 }
 
@@ -156,7 +157,7 @@ function about() {
   return `<article class="about"><div>${intro("About Devon", "I’m an independent researcher, software developer, writer and father.")}
     <div class="reading-width">
       <p>I lead nonclinical operations and technology at Nona Neuropsychology and study how mathematics and software can make information systems more reliable over time.</p>
-      <p>I earned an Associate of Arts from Valencia College and pursued undergraduate coursework in mathematics and physics at the University of Arkansas and the University of Central Florida.</p>
+      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes biophysics research and independent mathematics instruction.</p>
       <p>Away from work I enjoy Formula One for the engineering, tending bonsai, playing chess and making things. ANEVUM is my family creative studio and original fiction universe.</p>
       <p>${link("/resume/", "Résumé")} · ${link("/#contact", "Contact")}</p>
     </div></div><figure><img src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
@@ -164,29 +165,48 @@ function about() {
 }
 
 export const resume = {
-  profile: "Nonclinical healthcare operations and technology lead, independent software developer and researcher. Current research centers on computational cryptography and post-quantum information security.",
+  profile: "Nonclinical healthcare operations leader and independent developer with undergraduate mathematics and physics study, biophysics research experience and a focus on accessible software and long-term information security.",
   experience: [
-    [role, practice, "Configured and tested the practice voicemail. Support administrative workflows, communications and technology requirements. Licensed clinicians are responsible for clinical decisions."],
-    ["Independent Software Developer & Systems Designer", "Independent projects", "Build web applications and owner-controlled software, with attention to accessibility, documentation, privacy and reproducible tests."],
+    [role, practice + " · 2026–Present", "Internally appointed CEO (formal corporate records pending). Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
+    ["Independent Software Developer & Systems Designer", "2026–Present", "Design and develop web applications and private software systems with emphasis on open-source architecture, accessibility, reproducible testing, data ownership and release verification."],
+  ],
+  research: [
+    "Independent research — Computational cryptography and post-quantum information security; current study of mathematical foundations, quantum computational threats and cryptographic migration.",
+    "University of Arkansas — Undergraduate Research Assistant, Biophysics (2022–2023). Supported literature review, model investigation and documentation in neural systems and criticality.",
+    "Superprof — Independent Mathematics Tutor (from 2022). Individualized instruction in algebra, calculus and statistics; guided problem-solving and conceptual development.",
+    "The Bat Signal — Founder and president, mathematics and science student organization (2022–2023).",
+  ],
+  engineering: [
+    ["merit", "Merit", "Open-source Node.js engineering-integrity toolkit in development; review evidence and source-revision traceability."],
+    ["knowledge", "Knowledge", "Owner-controlled records platform in development; encrypted persistence, revision tracking and backup workflows."],
+    ["portfolio", "DevonAkins.com", "Portfolio web engineering; TypeScript, Vite, Three.js and Cloudflare Workers."],
   ],
   education: [
-    "Valencia College — Associate of Arts, 2021.",
-    "University of Arkansas — Undergraduate mathematics coursework.",
-    "University of Central Florida — Undergraduate physics coursework, 2025–2026.",
-    "Emergency medical technician training, 2018. Former credential.",
+    "Valencia College — Associate of Arts, General Studies (2021).",
+    "University of Arkansas — Undergraduate mathematics coursework (2023–2024).",
+    "University of Central Florida — Undergraduate physics coursework (2025–2026).",
+    "Selected coursework — Calculus I–II, linear algebra, probability and statistics.",
+    "Former Florida EMT — Training completed 2018; credential expired 2022.",
   ],
+  capabilities: "Python · TypeScript/JavaScript · Node.js · SQL/SQLite · Git/GitHub · Cloudflare Workers · scientific computing · accessible web interfaces · secure software design",
 };
 
 function résumé() {
-  return `<article class="reading-width resume">${intro(name, role + ", " + practice, "Résumé")}
+  return `<article class="reading-width resume">${intro(name, role + ", " + practice, "Résumé · December 2026")}
+    <p>Independent software developer · Computational cryptography research</p>
     <p>Central Florida · ${contact} · <a href="${github}">GitHub</a></p>
-    <p class="resume-download"><a class="button primary" href="${pdf}" download="Devon_Alan_Akins_Resume.pdf">Download résumé (PDF)</a></p>
-    <section><h2>Profile</h2><p>${html(resume.profile)}</p></section>
+    <div class="resume-download"><div class="actions">
+      <a class="button primary" href="${pdf}" download="Devon_Akins_Resume_Application.pdf">Download application résumé (PDF)</a>
+      <a class="button" href="${printPdf}" download="Devon_Akins_Resume_Print.pdf">Download print edition (PDF)</a>
+    </div><p class="project-status">Application edition: no photograph. Print edition: monochrome portrait, designed for cotton paper.</p></div>
+    <section><h2>Professional profile</h2><p>${html(resume.profile)}</p></section>
     <section><h2>Professional experience</h2>${resume.experience.map(([title,organization,description]) =>
       `<h3>${html(title)}</h3><p class="project-status">${html(organization)}</p><p>${html(description)}</p>`).join("")}</section>
-    <section><h2>Selected engineering work</h2><ul>${selected.map(({title,summary,slug}) =>
-      `<li>${link("/engineering/#" + (slug === "devonakins" ? "portfolio" : slug), title)} · ${html(summary)}</li>`).join("")}</ul></section>
-    <section><h2>Education & training</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
+    <section><h2>Research &amp; academic experience</h2><ul>${resume.research.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
+    <section><h2>Selected engineering work</h2><ul>${resume.engineering.map(([slug,title,description]) =>
+      `<li>${link("/engineering/#" + slug, title)} · ${html(description)}</li>`).join("")}</ul></section>
+    <section><h2>Education &amp; technical foundation</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
+    <section><h2>Technical capabilities</h2><p>${html(resume.capabilities)}</p></section>
   </article>`;
 }
 
