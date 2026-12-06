@@ -96,8 +96,11 @@ def visitor_journey(context, origin):
     expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
     page.goto(origin + "/resume/")
     with page.expect_download() as pdf:
-        page.get_by_role("link", name="Download résumé (PDF)").click()
+        page.get_by_role("link", name="Download application résumé (PDF)").click()
     assert pdf.value.path().read_bytes().startswith(b"%PDF-")
+    with page.expect_download() as print_pdf:
+        page.get_by_role("link", name="Download print edition (PDF)").click()
+    assert print_pdf.value.path().read_bytes().startswith(b"%PDF-")
     page.close()
 
 

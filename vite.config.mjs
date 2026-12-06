@@ -31,8 +31,10 @@ export default defineConfig({
       apply: "build",
       async writeBundle(options) {
         if (!options.dir) return;
-        if (process.env.EDITORIAL_PORTFOLIO !== "1")
+        if (process.env.EDITORIAL_PORTFOLIO !== "1") {
           await rm(resolve(options.dir, "editorial"), {recursive: true, force: true});
+          await rm(resolve(options.dir, "professional/devon-akins-resume-print.pdf"), {force: true});
+        }
         if (!laboratoryCandidate) {
           await Promise.all([
             rm(resolve(options.dir, "podcast-media"), {recursive: true, force: true}),

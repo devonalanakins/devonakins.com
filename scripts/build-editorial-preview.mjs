@@ -14,7 +14,7 @@ const builtResources = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].m
 const staticAssets = new Set([
   ...pages, ...builtResources,
   ...Object.keys(assets).filter(path => path.startsWith("/editorial/")),
-  "/professional/devon-akins-resume.pdf", "/resume.pdf", "/sitemap.xml",
+  "/professional/devon-akins-resume.pdf", "/professional/devon-akins-resume-print.pdf", "/resume.pdf", "/sitemap.xml",
 ]);
 const previewAssets = Object.fromEntries([...staticAssets].map(path => {
   assert.ok(assets[path], "Missing preview asset: " + path);
