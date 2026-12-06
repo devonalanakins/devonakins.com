@@ -36,7 +36,7 @@ The editorial sitemap contains eight portfolio URLs and the existing Christmas e
 | `source-serif-4*.woff2` | Self-hosted Source Serif 4 variable fonts under SIL OFL. License supplied beside the files. |
 | `social-card.jpg`, `favicon.svg`, raster icons and manifest | First-party editorial artwork and existing identity. Share card 1200 × 630. Icon sizes 32, 180, 192 and 512 px. |
 
-Part of the desktop background moves with scroll only while visible, on compatible fine-pointer devices with motion enabled. Native CSS scroll timelines and cross-document transitions progressively enhance the baseline. The lattice controls modify the document's SVG and provide a text update. No private data, production cryptography, third-party JavaScript or browser 3D engine is needed for the portfolio.
+Part of the desktop background moves with scroll only while visible, on compatible fine-pointer devices with motion enabled. Native CSS scroll timelines and cross-document transitions progressively enhance the baseline. The lattice controls modify the document's SVG and provide a text update. No private data, production cryptography, third-party JavaScript or browser 3D engine is needed for the portfolio. Successful portfolio HTML responses use `Cache-Control: no-transform` to keep Cloudflare's automatic Web Analytics script out of pages with a self-only script policy. The directive applies to the editorial HTML routes. Christmas, protected services and Cloudflare configuration retain their existing behavior.
 
 ## Release and rollback
 
