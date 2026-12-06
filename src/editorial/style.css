@@ -147,7 +147,20 @@ a { color: var(--link); text-underline-offset: .23em; }
   display: grid; gap: .25em; margin-block: 1.15em .55em;
   font: 550 .87rem/1.4 var(--sans);
 }
-.lattice-control input { min-height: 44px; width: 100%; margin: 0; accent-color: var(--brass); }
+.lattice-control input {
+  appearance: none; min-height: 44px; width: 100%; margin: 0; background: transparent; cursor: pointer;
+}
+.lattice-control input::-webkit-slider-runnable-track { height: 5px; border-radius: 4px; background: #7894aa; }
+.lattice-control input::-moz-range-track { height: 5px; border-radius: 4px; background: #7894aa; }
+.lattice-control input::-webkit-slider-thumb {
+  appearance: none; width: 19px; height: 19px; margin-top: -7px; border-radius: 50%; background: var(--brass);
+}
+.lattice-control input::-moz-range-thumb { width: 19px; height: 19px; border: 0; border-radius: 50%; background: var(--brass); }
+@media (forced-colors: active) {
+  .lattice-control input { appearance: auto; }
+  .lattice-axes, [data-lattice-cell], [data-lattice-vector] { stroke: CanvasText; }
+  [data-lattice-points], .lattice-study text { fill: CanvasText; }
+}
 .lattice-reading { margin-block: .85em; color: var(--brass); }
 .lattice-study svg { border: 1px solid #617c92; background: #102439; }
 .lattice-study text { fill: var(--night-text); font: 15px var(--sans); }

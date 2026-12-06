@@ -73,7 +73,7 @@ function home() {
         ${link("/research/", "Research program")}</article>
       <article><h2>Professional</h2><p>I help Nona Neuropsychology improve the administrative workflows and technology that support its clinicians.</p>
         ${link("/professional/", "Nonclinical operations")}</article>
-      <article><h2>Engineering</h2><p>I build accessible tools and document the engineering evidence behind work I share.</p>
+      <article><h2>Engineering</h2><p>See how Merit, Knowledge and this website handle review evidence, owner-controlled records and accessible publishing.</p>
         ${link("/engineering/", "Selected projects")}</article>
     </section>
     <section class="study-band"><div class="frame two-column"><div><p class="eyebrow">Study note · December 6, 2026</p>
@@ -82,7 +82,8 @@ function home() {
       ${link(notePath, "Read the study note")}</div></div></section>
     <section class="frame two-column close" id="contact"><div><h2>Contact</h2></div>
       <div><p>Email ${contact} about software, research or writing. For appointments and referrals, use the practice’s own contact channels.</p>
-      <p>${link(github, "GitHub profile")} · ${link("/about/", "About Devon")}</p></div>
+      <p>${link(github, "GitHub profile")} · ${link("/about/", "About Devon")}</p>
+      <p>Away from the desk, I write fiction, care for bonsai and follow motorsport engineering.</p></div>
     </section>`;
 }
 
