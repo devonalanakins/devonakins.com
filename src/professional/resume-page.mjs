@@ -66,15 +66,15 @@ function section(id, title, content) {
   return `<section class="pc-resume-section" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(title)}</h2>${content}</section>`;
 }
 
-export function renderResume(unified = false, { editorial = false } = {}) {
+export function renderResume(unified = false) {
   const summary = "I build web applications and backend services in TypeScript and Python, with a focus on access boundaries and testing. My background in mathematics, biophysics research and nonclinical operations helps me turn ambiguous requirements into software people can use.";
   return `<article class="pc-wrap pc-resume" aria-labelledby="resume-title">
     <header class="pc-resume-hero">
-      ${editorial ? '<img class="pc-resume-portrait" src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w" sizes="(max-width: 600px) 144px, 180px" width="576" height="768" alt="Devon Alan Akins wearing a green hoodie and black cap" decoding="async">' : `<img class="pc-resume-portrait" src="${RESUME_PORTRAIT}" width="660" height="660" alt="Devon Alan Akins outdoors" decoding="async">`}
+      <img class="pc-resume-portrait" src="${RESUME_PORTRAIT}" width="660" height="660" alt="Devon Alan Akins outdoors" decoding="async">
       <p class="pc-eyebrow">Résumé</p>
       <h1 id="resume-title">Devon Alan Akins</h1>
-      <p class="pc-resume-lede">${editorial ? "Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology" : "Full-Stack Software Developer"}</p>
-      <p>${editorial ? "Software Development · Independent Research · Reliable Engineering Delivery" : "Web Applications · Backend Systems · Reliable Engineering Delivery"}</p>
+      <p class="pc-resume-lede">Full-Stack Software Developer</p>
+      <p>Web Applications · Backend Systems · Reliable Engineering Delivery</p>
       <ul class="pc-resume-contact" aria-label="Professional contact">
         <li>Central Florida</li>
         <li><a href="mailto:hello@devonakins.com">hello@devonakins.com</a></li>
@@ -93,7 +93,7 @@ export function renderResume(unified = false, { editorial = false } = {}) {
     ${unified ? section("resume-summary", "Summary", `<p>${summary}</p>`) : ""}
     ${section("resume-skills", "Technical skills", '<dl class="pc-resume-skills">' +
       skills.map(([name, body]) => `<dt>${escapeHtml(name)}</dt><dd>${escapeHtml(body)}</dd>`).join("") + "</dl>")}
-    ${section("resume-experience", "Professional experience", entries(editorial ? [...experience].reverse() : experience))}
+    ${section("resume-experience", "Professional experience", entries(experience))}
     ${section("resume-work", "Selected engineering projects", `<div class="pc-resume-grid">${entries(work)}</div>`)}
     ${section("resume-background", "Research & teaching", entries(background))}
     ${section("resume-education", "Education & credentials", entries(education))}

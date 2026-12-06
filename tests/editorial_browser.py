@@ -12,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
-PAGES = {"home": "/", "journal": "/work/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
+PAGES = {"home": "/", "engineering": "/engineering/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
 WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
           1440: 970, 1920: 1080, 2560: 1440}
 
@@ -57,26 +57,25 @@ def visitor_journey(context, origin):
     expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
     page.keyboard.press("Enter")
     expect(page.locator("main")).to_be_focused()
-    menu = page.locator(".menu-toggle")
+    menu = page.locator(".mobile-menu summary")
     disclosure = page.locator(".mobile-menu")
     menu.focus()
     page.keyboard.press("Enter")
     expect(disclosure).to_have_js_property("open", True)
     page.keyboard.press("Tab")
-    expect(page.get_by_role("navigation", name="Main navigation").get_by_text("Professional")).to_be_focused()
+    expect(page.get_by_role("navigation", name="Main navigation").get_by_text("Research")).to_be_focused()
     page.keyboard.press("Escape")
     expect(menu).to_be_focused()
     expect(disclosure).to_have_js_property("open", False)
     menu.click()
     page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Research", exact=True).click()
-    expect(page).to_have_url(origin + "/work/#research")
-    expect(page.locator("#research")).to_be_visible()
+    expect(page).to_have_url(origin + "/research/")
+    expect(page.locator("#lattice")).to_be_visible()
     menu.click()
-    page.get_by_role("link", name="Personal", exact=True).click()
-    expect(page).to_have_url(origin + "/work/#personal")
-    expect(page.locator("#personal")).to_be_focused()
+    page.get_by_role("link", name="About", exact=True).click()
+    expect(page).to_have_url(origin + "/about/")
     page.go_back()
-    expect(page).to_have_url(origin + "/work/#research")
+    expect(page).to_have_url(origin + "/research/")
     select = page.get_by_role("combobox", name="Appearance")
     select.select_option("dark")
     expect(page.locator("html")).to_have_attribute("data-appearance", "dark")
@@ -85,18 +84,20 @@ def visitor_journey(context, origin):
     select.select_option("system")
     assert page.locator("html").get_attribute("data-appearance") is None
     expect(page.locator(".hero-copy")).to_have_css("animation-name", "none")
-    page.goto(origin + "/research/#signal-study")
-    horizontal = page.get_by_role("slider", name="Horizontal", exact=False)
-    curve = page.locator("[data-signal-curve]")
-    previous = curve.get_attribute("d")
-    horizontal.press("ArrowRight")
-    assert curve.get_attribute("d") != previous
-    expect(page.locator("output[for=signal-a]")).to_have_text("4")
-    page.goto(origin + "/work/#project-index")
-    page.get_by_role("searchbox", name="Find a project").fill("Mizvo")
-    expect(page.locator("[data-index-project]:visible")).to_have_count(1)
-    page.get_by_role("link", name="Mizvo", exact=False).click()
-    expect(page.locator("main h1")).to_have_text("Mizvo")
+    page.goto(origin + "/research/#lattice")
+    slider = page.get_by_role("slider", name="Horizontal component of the second vector")
+    cell = page.locator("[data-lattice-cell]")
+    previous = cell.get_attribute("points")
+    slider.press("ArrowRight")
+    assert cell.get_attribute("points") != previous
+    expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 9 square units")
+    page.goto(origin + "/work/merit/")
+    expect(page).to_have_url(origin + "/engineering/#merit")
+    expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
+    page.goto(origin + "/resume/")
+    with page.expect_download() as pdf:
+        page.get_by_role("link", name="Download résumé (PDF)").click()
+    assert pdf.value.path().read_bytes().startswith(b"%PDF-")
     page.close()
 
 
@@ -202,9 +203,9 @@ def run(origin, engines, output):
 
             context = browser.new_context(java_script_enabled=False, viewport={"width":320, "height":680}, ignore_https_errors=True)
             page = context.new_page()
-            for path in [*PAGES.values(), "/work/merit/", "/writing/", "/research/psychopharmacology/"]:
+            for path in [*PAGES.values(), "/writing/", "/research/cryptographic-migration/"]:
                 inspect_page(page, origin, path, 320)
-                page.locator(".menu-toggle").click()
+                page.locator(".mobile-menu summary").click()
                 expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
             context.close()
 
@@ -213,7 +214,7 @@ def run(origin, engines, output):
             page.goto(origin + "/")
             page.evaluate("document.documentElement.style.fontSize='200%'")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-            page.goto(origin + "/work/")
+            page.goto(origin + "/engineering/")
             page.evaluate("window.scrollTo({top: 250,behavior:'instant'})")
             expect(page.locator(".progress")).not_to_have_css("scale", "0 1")
             response = page.goto(origin + "/editorial-acceptance-route-missing/")

@@ -1,4 +1,3 @@
-import { lissajousPath } from "./lissajous.mjs";
 /** The laboratory's mathematical illustration is pure local computation.
  * No provider activity, clinical data, experiment result or web API is used.
  */
@@ -12,11 +11,21 @@ function integerFrequency(value:string):number{
   const n=Number(value);
   return Number.isInteger(n)&&n>=1&&n<=6?n:1;
 }
+function lissajous(a:number,b:number):string{
+  const points:string[]=[];
+  for(let index=0;index<=300;index++){
+    const t=index/300*Math.PI*2;
+    const x=(320+166*Math.sin(a*t)).toFixed(2);
+    const y=(230-145*Math.sin(b*t+Math.PI/2)).toFixed(2);
+    points.push((index===0?'M':'L')+x+' '+y);
+  }
+  return points.join(' ');
+}
 function redraw(){
   if(!inputA||!inputB||!curve)return;
   const a=integerFrequency(inputA.value);
   const b=integerFrequency(inputB.value);
-  curve.setAttribute('d',lissajousPath(a,b));
+  curve.setAttribute('d',lissajous(a,b));
   if(outputA)outputA.textContent=String(a);
   if(outputB)outputB.textContent=String(b);
   if(caption)caption.textContent='Analytic Lissajous model: a = '+a+', b = '+b+

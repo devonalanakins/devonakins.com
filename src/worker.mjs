@@ -267,7 +267,7 @@ export function createHandler(assets, release, options = {}) {
         const normalized=decodedPath.replace(/\/index\.html$/,'/');
         const alias=normalized.endsWith('/')?normalized:normalized+'/';
         // The editorial writing index owns the canonical /writing/ destination.
-        if(Object.hasOwn(LABORATORY_REDIRECTS,alias) && !(release.variant === "editorial" && alias === "/writing/")){
+        if(release.variant !== "editorial" && Object.hasOwn(LABORATORY_REDIRECTS,alias)){
           url.pathname=LABORATORY_REDIRECTS[alias];
           const response=redirect(url.href);
           response.headers.set('Cache-Control','no-store');
@@ -373,13 +373,13 @@ export function createHandler(assets, release, options = {}) {
         ["isl", "rhen-language"],
       ]);
       const legacyMatch = /^\/work\/([a-z-]+)(?:\/|\/index\.html)?$/.exec(path);
-      const currentProject = legacyMatch && renamedProjects.get(legacyMatch[1]);
+      const currentProject = release.variant !== "editorial" && legacyMatch && renamedProjects.get(legacyMatch[1]);
       if (currentProject) {
         url.pathname = "/work/" + currentProject + "/";
         return redirect(url.href);
       }
       // Preserve old public project bookmarks without serving the retired identity.
-      if (["/work/phatcake", "/work/phatcake/", "/work/phatcake/index.html"].includes(path)) {
+      if (release.variant !== "editorial" && ["/work/phatcake", "/work/phatcake/", "/work/phatcake/index.html"].includes(path)) {
         url.pathname = "/work/squelch/";
         return redirect(url.href);
       }
@@ -409,7 +409,7 @@ export function createHandler(assets, release, options = {}) {
           return new Response(request.method==="HEAD"?null:html,{status:200,headers});
         }
       }
-      const status = asset ? 200 : 404;
+      const status = asset && !(release.variant === "editorial" && path === "/404/") ? 200 : 404;
       const isHtml = selected.type.startsWith("text/html");
       const christmasAsset = path.startsWith("/christmas/");
       const headers = new Headers({

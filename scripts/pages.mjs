@@ -1,4 +1,3 @@
-import { editorialRedirects, editorialRuntimePaths } from "../src/editorial/routes.mjs";
 import { editorialPaths, renderEditorialPage } from "../src/editorial/pages.mjs";
 import {FIELDNOTES} from "../src/professional/fieldnotes.mjs";
 // Recreate the checked-in identity assets with the current site palette for every build.
@@ -112,9 +111,8 @@ if (existsSync("public/podcast-media")) {
   throw new Error("Approved podcast assets directory is missing");
 }
 await writeFile("index.html", editorial ? editorialPage("/") : laboratoryCandidate ? renderResearchFacilityHome({portraitAvailable:laboratoryPortraitAvailable,christmasArcade:true}) : oneScreenCandidate ? renderOneScreenHome({datedCapture:datedGptCapture,motionAssetAvailable}) : professionalCandidate ? renderProfessionalPage("home",publicGptContext) : fullV5Candidate ? renderV5PublicPage("home") : v5Candidate ? renderV5PublicHomepage() : home);
-const all = [...new Set([
+const all = editorial ? [...editorialPaths] : [...new Set([
   ...pages.map(({ path }) => path),
-  ...(editorial ? editorialPaths : []),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
   ...(professionalCandidate ? [...professionalPaths.keys()] : []),
   ...projects.map((project) => "/work/" + project.slug + "/"),
@@ -144,11 +142,10 @@ await writeFile(
   "public/sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     (editorial
-      ? [...new Set([...editorialPaths, ...editorialRuntimePaths, "/christmas/"])]
+      ? [...editorialPaths, "/christmas/"]
       : [...all, ...(laboratoryCandidate ? ["/christmas/"] : [])])
-      .filter((path) => path !== "/404/" && (editorial
-        ? !Object.hasOwn(editorialRedirects, path)
-        : !laboratoryCandidate || !Object.hasOwn(LABORATORY_REDIRECTS, path)))
+      .filter((path) => path !== "/404/" &&
+        (editorial || !laboratoryCandidate || !Object.hasOwn(LABORATORY_REDIRECTS, path)))
       .map((path) => '<url><loc>https://devonakins.com' + path + "</loc></url>")
       .join("") +
     "</urlset>",

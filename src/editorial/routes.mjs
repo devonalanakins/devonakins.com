@@ -1,25 +1,19 @@
-// Editorial aliases only. Historical release variants keep their own routing.
+// Editorial redirects preserve bookmarks with equivalent content in the new portfolio.
 export const editorialRedirects = Object.freeze({
   "/contact/": "/#contact",
-  "/developer/": "/work/#development",
-  "/fieldnotes/": "/writing/#fieldnotes",
-  "/index/": "/work/#project-index",
-  "/learn/": "/courses/#learning-library",
+  "/developer/": "/engineering/",
+  "/experience/": "/professional/",
+  "/fieldnotes/": "/writing/",
+  "/index/": "/engineering/",
   "/portfolio/": "/about/",
-  "/studio/": "/about/#creative-practice",
+  "/projects/": "/engineering/",
+  "/source/": "/engineering/",
+  "/systems/": "/engineering/#portfolio",
+  "/work/": "/engineering/",
+  "/work/aiei/": "/engineering/#merit",
+  "/work/devonakins/": "/engineering/#portfolio",
+  "/work/knowledge/": "/engineering/#knowledge",
+  "/work/merit/": "/engineering/#merit",
+  "/work/operations/": "/professional/",
   "/work/writing/": "/writing/",
 });
-
-export const editorialRuntimePaths = new Set([
-  "/activity/",
-  "/research/biocomputing/",
-  "/research/criticality/",
-  "/research/grainit/",
-  "/research/mathematics/",
-  "/research/psychopharmacology/",
-  "/research/quantum/",
-  "/work/merit/",
-  "/workshop/",
-  "/writing/the-genius-idiot/",
-  "/writing/trans-cosmic/",
-]);

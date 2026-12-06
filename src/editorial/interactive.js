@@ -1,38 +1,22 @@
-import { lissajousPath } from "../professional/lissajous.mjs";
+import { latticeModel } from "./studies.mjs";
 
-const signalControls = document.querySelector("[data-signal-controls]");
-if (signalControls) {
-  const horizontal = signalControls.querySelector("#signal-a");
-  const vertical = signalControls.querySelector("#signal-b");
-  const outputs = signalControls.querySelectorAll("output");
-  const curve = document.querySelector("[data-signal-curve]");
-  const title = document.querySelector("#signal-plot-title");
-  function updateSignal() {
-    const a = horizontal.valueAsNumber;
-    const b = vertical.valueAsNumber;
-    curve.setAttribute("d", lissajousPath(a, b));
-    title.textContent = `Lissajous curve with ${a} horizontal and ${b} vertical cycles`;
-    outputs[0].value = a;
-    outputs[1].value = b;
-  }
-  signalControls.addEventListener("input", updateSignal);
-  signalControls.hidden = false;
-}
-
-const filters = document.querySelector("[data-project-filter]");
-if (filters) {
-  const input = filters.querySelector("input");
-  const status = filters.querySelector("[role=status]");
-  const projects = [...document.querySelectorAll("[data-index-project]")];
-  const entries = projects.map((project) => project.textContent.toLowerCase());
-  input.addEventListener("input", () => {
-    const query = input.value.toLowerCase().trim();
-    let count = 0;
-    projects.forEach((project, index) => {
-      project.hidden = !entries[index].includes(query);
-      if (!project.hidden) count++;
-    });
-    status.textContent = count === 1 ? "1 matching project" : `${count} matching projects`;
-  });
-  filters.hidden = false;
-}
+const controls = document.querySelector("[data-lattice-controls]");
+const slider = controls.querySelector("input");
+const cell = document.querySelector("[data-lattice-cell]");
+const points = document.querySelector("[data-lattice-points]");
+const reading = document.querySelector("[data-lattice-reading]");
+const vectors = document.querySelectorAll("[data-lattice-vector]");
+slider.addEventListener("input", () => {
+  const model = latticeModel(slider.valueAsNumber - 2);
+  cell.setAttribute("points", model.cell);
+  points.replaceChildren(...model.points.map(([x, y]) => {
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", x);
+    dot.setAttribute("cy", y);
+    dot.setAttribute("r", "2.6");
+    return dot;
+  }));
+  vectors.forEach((vector, index) => vector.setAttribute("d", model.basis[index]));
+  reading.textContent = `Basis vectors (4, 1) and (${model.b}, 3). Cell area ${model.area} square units.`;
+});
+controls.hidden = false;

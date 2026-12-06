@@ -1,6 +1,5 @@
-import { editorialRedirects, editorialRuntimePaths } from "./editorial/routes.mjs";
-import { renderEditorialArchive } from "./editorial/pages.mjs";
-import { renderJanuary, renderJanuaryEntry } from "../preview/january-2027/jan27.mjs";
+import { editorialRedirects } from "./editorial/routes.mjs";
+import { renderJanuary } from "../preview/january-2027/jan27.mjs";
 import { publicActivity } from "../preview/january-2027/research-activity.mjs";
 
 // Explicit editorial release list. Staging a page never adds it to production.
@@ -37,7 +36,7 @@ const publicHeaders = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Strict-Transport-Security": "max-age=31536000",
 };
-export async function publicPortfolio(request, { editorial = false, resources } = {}) {
+export async function publicPortfolio(request, { editorial = false } = {}) {
   const url = new URL(request.url);
   if (!["devonakins.com", "localhost", "127.0.0.1"].includes(url.hostname))
     return null;
@@ -51,7 +50,7 @@ export async function publicPortfolio(request, { editorial = false, resources } 
       headers: { ...publicHeaders, Location: target.href },
     });
   }
-  if (!(editorial ? editorialRuntimePaths : publicPages).has(path)) return null;
+  if (editorial || !publicPages.has(path)) return null;
   if (path !== url.pathname) {
     url.pathname = path;
     return Response.redirect(url.href, 308);
@@ -62,11 +61,8 @@ export async function publicPortfolio(request, { editorial = false, resources } 
     path === "/activity/" && request.method === "GET"
       ? await publicActivity()
       : [];
-  const head = request.method === "HEAD";
-  const body = head ? null : editorial
-    ? renderEditorialArchive(path, renderJanuaryEntry(path, halfLife, activity), resources)
-    : renderJanuary(path, true, halfLife, activity, true);
-  const headers = { ...publicHeaders };
-  if (editorial) headers["Content-Security-Policy"] += "; font-src 'self'; manifest-src 'self'";
-  return new Response(body, { headers });
+  return new Response(
+    request.method === "HEAD" ? null : renderJanuary(path, true, halfLife, activity, true),
+    { headers: publicHeaders },
+  );
 }

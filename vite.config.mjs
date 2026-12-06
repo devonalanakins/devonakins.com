@@ -14,9 +14,8 @@ import { RESUME_PDF, RESUME_PORTRAIT } from "./src/professional/resume-page.mjs"
 import { v5PreviewPlugin } from "./src/v5/preview-plugin.mjs";
 const laboratoryCandidate = process.env.LABORATORY_SITE_CANDIDATE === "1";
 const projects = laboratoryCandidate ? approvedLaboratoryProjects : approvedPublicProjects;
-const paths = [...new Set([
+const paths = process.env.EDITORIAL_PORTFOLIO === "1" ? [...editorialPaths] : [...new Set([
   ...pages.map((p) => p.path),
-  ...(process.env.EDITORIAL_PORTFOLIO === "1" ? editorialPaths : []),
   ...(laboratoryCandidate?[...Object.values(LABORATORY_ROUTES),...creatorPaths,...Object.keys(FIELDNOTES),...Object.keys(LABORATORY_REDIRECTS),"/listening/"]:[]),
   ...(process.env.PROFESSIONAL_SITE_CANDIDATE === "1" ? Object.values(PROFESSIONAL_ROUTES) : []),
   ...projects.map((p) => `/work/${p.slug}/`),

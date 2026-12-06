@@ -216,10 +216,7 @@ test('the candidate uses first-party interactions and an explicit build gate',as
   assert.doesNotMatch(portfolioStyle,/translate3d\(|preserve-3d|WebGLRenderer/);
   assert.match(client,/data-lab-axis/);
   assert.match(client,/data-lab-curve/);
-  assert.match(client,/lissajousPath\(a,b\)/);
-  const model = await readFile(new URL('../src/professional/lissajous.mjs', import.meta.url), 'utf8');
-  assert.match(model,/Math\.sin/);
-  assert.doesNotMatch(model,/fetch\(|localStorage|sessionStorage|innerHTML/);
+  assert.match(client,/Math\.sin/);
   assert.match(client,/data-lab-motion/);
   assert.doesNotMatch(client,/fetch\(|localStorage|sessionStorage|innerHTML/);
   assert.match(generator,/LABORATORY_SITE_CANDIDATE/);
