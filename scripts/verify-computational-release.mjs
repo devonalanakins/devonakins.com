@@ -55,6 +55,8 @@ for (const path of retained) {
   );
   assert.doesNotMatch(html, /noindex|Portfolio design review/);
   if (isEditorial) {
+    assert.match(r.headers.get("cache-control"), /(?:^|,\s*)no-transform(?:,|$)/, path);
+    assert.doesNotMatch(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/i, path);
     assert.match(html, /class="site-header"/, path);
     assert.doesNotMatch(html, /(?:devon-resume-headshot|\/portrait\.webp|pf-header)/, path);
   }

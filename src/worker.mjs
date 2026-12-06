@@ -465,6 +465,10 @@ export function createHandler(assets, release, options = {}) {
             !/^\/(?:listening|live|podcast|watch)(?:\/|$)/.test(path)))) {
         headers.set("Content-Security-Policy",
           "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        if (status === 200) {
+          // Keep edge-injected scripts out of the self-only portfolio HTML.
+          headers.set("Cache-Control", headers.get("Cache-Control") + ", no-transform");
+        }
         if (status === 404 || path === "/404/") headers.set("X-Robots-Tag", "noindex, nofollow");
       }
       if (status === 404) headers.set("Cache-Control", "no-store");
