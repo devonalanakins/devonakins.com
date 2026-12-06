@@ -24,13 +24,14 @@ export const publicPages = new Set([
   "/index/",
   "/contact/",
 ]);
-export async function publicPortfolio(request) {
+export async function publicPortfolio(request, {editorial = false} = {}) {
   const url = new URL(request.url);
   if (!["devonakins.com", "localhost", "127.0.0.1"].includes(url.hostname))
     return null;
   const candidate = url.pathname.replace(/\/index\.html$/, "/");
   const path = candidate.endsWith("/") ? candidate : candidate + "/";
-  if (!publicPages.has(path)) return null;
+  if (!publicPages.has(path) || (editorial && (path === "/" || path === "/work/")))
+    return null;
   if (path !== url.pathname) {
     url.pathname = path;
     return Response.redirect(url.href, 308);

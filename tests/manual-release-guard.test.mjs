@@ -253,3 +253,22 @@ test('cinematic cutover is exclusive, explicitly confirmed and cannot change pro
  for(const value of ['- laboratory','LABORATORY_CONFIRMATION:','laboratory_confirmation:','LABORATORY_SITE_CANDIDATE=0 PROFESSIONAL_SITE_CANDIDATE=0','node scripts/verify-live-laboratory.mjs','node scripts/verify-research-facility-candidate.mjs','Verify exact-main cinematic release in pinned browsers before deployment'])assert.ok(workflow.includes(value),value);
  assert.ok(workflow.indexOf('Verify exact-main cinematic release in pinned browsers before deployment')<workflow.indexOf('wrangler@4.151.3 deploy'));
 });
+
+test("editorial can only be selected explicitly with its own production confirmation", () => {
+  const selection = {
+    expectedSha: "a".repeat(40),
+    checkoutSha: "a".repeat(40),
+    releaseVariant: "editorial",
+    v5BuildFlag: "0",
+    laboratoryBuildFlag: "1",
+    computationalBuildFlag: "1",
+    editorialBuildFlag: "1",
+    workerConfig: '{"name": "devonakins-personal"}',
+  };
+  const approved = {...selection, laboratoryConfirmation: "EDITORIAL-CUTOVER-APPROVED"};
+  assert.equal(manualReleaseError(approved), null);
+  assert.match(manualReleaseError(selection), /EDITORIAL-CUTOVER-APPROVED/);
+  assert.match(manualReleaseError({...approved, editorialReviewFlag: "1"}), /cannot publish/);
+  assert.match(manualReleaseError({...approved, editorialBuildFlag: "0"}), /selection and build flag/);
+  assert.match(manualReleaseError({...approved, laboratoryConfirmation: "COMPUTATIONAL-CUTOVER-APPROVED"}), /EDITORIAL-CUTOVER-APPROVED/);
+});

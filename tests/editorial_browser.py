@@ -1,0 +1,221 @@
+"""Exercise the actual editorial Worker pages and preserve reproducible browser evidence."""
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+AXE = ROOT / "node_modules/axe-core/axe.min.js"
+PAGES = {"home": "/", "journal": "/work/"}
+WIDTHS = {320: 680, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
+          1440: 970, 1920: 1080, 2560: 1440}
+
+
+def inspect_page(page, origin, path, width):
+    response = page.goto(origin + path, wait_until="load")
+    assert response and response.ok, (path, width, response.status)
+    expect(page.locator("main h1")).to_be_visible()
+    expect(page.locator("main h1")).to_have_count(1)
+    page.evaluate("document.fonts.ready")
+    measured = page.evaluate("""() => ({
+      actual: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+      font: [...document.fonts].some(face => face.family.includes("Source Serif 4") && face.status === "loaded"),
+      anchors: [...document.querySelectorAll('a[href^="#"]')].every(a =>
+        document.getElementById(a.hash.slice(1)))
+    })""")
+    assert measured["actual"] <= measured["viewport"] + 1, (path, width, measured)
+    assert measured["font"] and measured["anchors"], (path, measured)
+    return response
+
+
+def inspect_media(page):
+    images = page.locator("main img")
+    for image in images.all():
+        image.scroll_into_view_if_needed()
+        image.evaluate("image => image.decode()")
+    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+
+
+def axe(page):
+    issues = page.evaluate("""async () => (await axe.run({
+      runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+    })).violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)}))""")
+    assert not issues, issues
+
+
+def visitor_journey(context, origin):
+    page = context.new_page()
+    page.goto(origin + "/")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("main")).to_be_focused()
+    menu = page.locator(".menu-toggle")
+    disclosure = page.locator(".mobile-menu")
+    menu.focus()
+    page.keyboard.press("Enter")
+    expect(disclosure).to_have_js_property("open", True)
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("navigation", name="Main navigation").get_by_text("Professional")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(menu).to_be_focused()
+    expect(disclosure).to_have_js_property("open", False)
+    menu.click()
+    page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Research", exact=True).click()
+    expect(page).to_have_url(origin + "/work/#research")
+    expect(page.locator("#research")).to_be_visible()
+    menu.click()
+    page.get_by_role("link", name="Personal", exact=True).click()
+    expect(page).to_have_url(origin + "/work/#personal")
+    expect(page.locator("#personal")).to_be_focused()
+    page.go_back()
+    expect(page).to_have_url(origin + "/work/#research")
+    select = page.get_by_role("combobox", name="Appearance")
+    select.select_option("dark")
+    expect(page.locator("html")).to_have_attribute("data-appearance", "dark")
+    page.goto(origin + "/")
+    expect(page.locator("html")).to_have_attribute("data-appearance", "dark")
+    select.select_option("system")
+    assert page.locator("html").get_attribute("data-appearance") is None
+    expect(page.locator(".hero-copy")).to_have_css("animation-name", "none")
+    page.close()
+
+
+def sample_mobile(context, origin):
+    page = context.new_page()
+    cdp = context.new_cdp_session(page)
+    cdp.send("Network.enable")
+    cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+    cdp.send("Network.emulateNetworkConditions", {
+        "offline": False, "latency": 150, "downloadThroughput": 200000,
+        "uploadThroughput": 93750,
+    })
+    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    page.add_init_script("""(() => {
+      window.editorialMetrics = {lcp:0, cls:0};
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) window.editorialMetrics.lcp = e.startTime;
+      }).observe({type:'largest-contentful-paint', buffered:true});
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) if (!e.hadRecentInput) window.editorialMetrics.cls += e.value;
+      }).observe({type:'layout-shift', buffered:true});
+    })();""")
+    metrics = {}
+    for name, path in PAGES.items():
+        page.goto(origin + path, wait_until="networkidle")
+        metrics[name] = page.evaluate(r"""() => ({
+          ...window.editorialMetrics,
+          transferBytes: [...performance.getEntriesByType('navigation'),
+            ...performance.getEntriesByType('resource')].reduce((sum,r)=>sum+r.transferSize,0),
+          scriptBytes: performance.getEntriesByType('resource').filter(r =>
+            r.initiatorType === 'script' || /\.js$/.test(r.name)).reduce((sum,r)=>sum+r.transferSize,0)
+        })""")
+        assert metrics[name]["transferBytes"] < 1_200_000, metrics
+        assert metrics[name]["scriptBytes"] < 120_000, metrics
+    page.close()
+    return metrics
+
+
+def run(origin, engines, output):
+    output.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        for engine in engines:
+            options = {}
+            executable = os.getenv(f"{engine.upper()}_EXECUTABLE")
+            if executable:
+                options["executable_path"] = executable
+            browser = getattr(playwright, engine).launch(**options)
+            for width, height in WIDTHS.items():
+                themes = ["light", "dark"] if width in (390, 1440) else ["light"]
+                for theme in themes:
+                    context = browser.new_context(viewport={"width": width, "height": height},
+                                                  color_scheme=theme, ignore_https_errors=True,
+                                                  reduced_motion="reduce")
+                    page = context.new_page()
+                    failures = []
+                    page.on("pageerror", lambda exc: failures.append(str(exc)))
+                    page.on("console", lambda msg: failures.append(msg.text) if msg.type == "error" else None)
+                    page.on("response", lambda res: failures.append(f"{res.status} {res.url}") if res.status >= 400 else None)
+                    for name, path in PAGES.items():
+                        inspect_page(page, origin, path, width)
+                        if width in (390, 1440):
+                            inspect_media(page)
+                    assert not failures, failures
+                    context.close()
+                    if width in (390, 1440):
+                        # Axe injects its own inline analysis styles in WebKit.
+                        # Keep that instrumentation apart from CSP/console checks above.
+                        audit = browser.new_context(viewport={"width": width, "height": height},
+                                                    color_scheme=theme, ignore_https_errors=True,
+                                                    reduced_motion="reduce", bypass_csp=True)
+                        audit.add_init_script(path=AXE)
+                        audit_page = audit.new_page()
+                        for name, path in PAGES.items():
+                            inspect_page(audit_page, origin, path, width)
+                            inspect_media(audit_page)
+                            audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.png", full_page=True)
+                            axe(audit_page)
+                        audit.close()
+            context = browser.new_context(viewport={"width":390, "height":844}, reduced_motion="reduce", ignore_https_errors=True)
+            visitor_journey(context, origin)
+            context.close()
+
+            context = browser.new_context(java_script_enabled=False, viewport={"width":320, "height":680}, ignore_https_errors=True)
+            page = context.new_page()
+            for path in PAGES.values():
+                inspect_page(page, origin, path, 320)
+                page.locator(".menu-toggle").click()
+                expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
+            context.close()
+
+            context = browser.new_context(viewport={"width":1440, "height":900}, ignore_https_errors=True)
+            page = context.new_page()
+            page.goto(origin + "/")
+            page.evaluate("document.documentElement.style.fontSize='200%'")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            page.goto(origin + "/work/")
+            page.evaluate("window.scrollTo({top: 250,behavior:'instant'})")
+            expect(page.locator(".progress")).not_to_have_css("scale", "0 1")
+            response = page.goto(origin + "/editorial-acceptance-route-missing/")
+            assert response and response.status == 404
+            expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
+            context.close()
+
+            if engine == "chromium":
+                context = browser.new_context(viewport={"width":390, "height":844},
+                                              device_scale_factor=2, ignore_https_errors=True,
+                                              is_mobile=True, has_touch=True)
+                metrics = sample_mobile(context, origin)
+                (output / "chromium-throttled.json").write_text(json.dumps(metrics, indent=2) + "\n")
+                context.close()
+            browser.close()
+            print(f"{engine}: editorial routes, nine viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--origin")
+    parser.add_argument("--engines", nargs="+", default=["chromium", "webkit"])
+    parser.add_argument("--out", type=Path, default=ROOT / "browser-qa/editorial")
+    args = parser.parse_args()
+    server = None
+    try:
+        if args.origin:
+            origin = args.origin.rstrip("/")
+        else:
+            server = subprocess.Popen(["node", "scripts/january/production-server.mjs"], cwd=ROOT,
+                                      stdout=subprocess.PIPE, text=True, start_new_session=True)
+            port = server.stdout.readline().strip()
+            if not port.isdecimal():
+                raise RuntimeError("Editorial acceptance could not start the isolated local Worker")
+            origin = "https://127.0.0.1:" + port
+        run(origin, args.engines, args.out)
+    finally:
+        if server and server.poll() is None:
+            os.killpg(server.pid, signal.SIGTERM)
+            server.wait(timeout=20)

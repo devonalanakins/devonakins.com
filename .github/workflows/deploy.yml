@@ -18,6 +18,7 @@ on:
           - one-screen
           - laboratory
           - computational
+          - editorial
         default: v4
       v5_confirmation:
         description: V5 only - enter V5-CUTOVER-APPROVED after final release acceptance
@@ -32,7 +33,7 @@ on:
         required: false
         type: string
       laboratory_confirmation:
-        description: Cinematic site only - enter LABORATORY-CUTOVER-APPROVED after owner release authorization
+        description: Enter the exact confirmed cutover phrase for laboratory, computational, or editorial
         required: false
         type: string
       github_oidc_action:
@@ -79,8 +80,9 @@ jobs:
     # Also inherited by wrangler's configured build command: a V5 build
     # must not silently turn back into V4 during deployment.
     env:
-      COMPUTATIONAL_PORTFOLIO: ${{ inputs.release_variant == 'computational' && '1' || '0' }}
-      LABORATORY_SITE_CANDIDATE: ${{ (inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational') && '1' || '0' }}
+      COMPUTATIONAL_PORTFOLIO: ${{ (inputs.release_variant == 'computational' || inputs.release_variant == 'editorial') && '1' || '0' }}
+      EDITORIAL_PORTFOLIO: ${{ inputs.release_variant == 'editorial' && '1' || '0' }}
+      LABORATORY_SITE_CANDIDATE: ${{ (inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational' || inputs.release_variant == 'editorial') && '1' || '0' }}
       V5_PUBLIC_SITE_CANDIDATE: ${{ inputs.release_variant == 'v5' && '1' || '0' }}
       PROFESSIONAL_SITE_CANDIDATE: ${{ (inputs.release_variant == 'professional' || inputs.release_variant == 'one-screen') && '1' || '0' }}
       ONE_SCREEN_SITE_CANDIDATE: ${{ inputs.release_variant == 'one-screen' && '1' || '0' }}
@@ -122,8 +124,8 @@ jobs:
           # Existing V4 tests assert V4 markup and stay mandatory for BOTH
           # release variants. A V5 production run must not execute them against
           # generated V5 HTML or bypass them entirely.
-          LABORATORY_SITE_CANDIDATE=0 PROFESSIONAL_SITE_CANDIDATE=0 ONE_SCREEN_SITE_CANDIDATE=0 V5_PUBLIC_SITE_CANDIDATE=0 npm run build
-          LABORATORY_SITE_CANDIDATE=0 PROFESSIONAL_SITE_CANDIDATE=0 ONE_SCREEN_SITE_CANDIDATE=0 V5_PUBLIC_SITE_CANDIDATE=0 npm test
+          EDITORIAL_PORTFOLIO=0 LABORATORY_SITE_CANDIDATE=0 PROFESSIONAL_SITE_CANDIDATE=0 ONE_SCREEN_SITE_CANDIDATE=0 V5_PUBLIC_SITE_CANDIDATE=0 npm run build
+          EDITORIAL_PORTFOLIO=0 LABORATORY_SITE_CANDIDATE=0 PROFESSIONAL_SITE_CANDIDATE=0 ONE_SCREEN_SITE_CANDIDATE=0 V5_PUBLIC_SITE_CANDIDATE=0 npm test
           node --check scripts/verify-live-laboratory.mjs
           node --check scripts/verify-live.mjs
           node --check scripts/verify-live-v5.mjs
@@ -155,7 +157,7 @@ jobs:
             node scripts/verify-public-christmas.mjs
           fi
       - uses: actions/setup-python@v5
-        if: inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational'
+        if: inputs.release_variant == 'laboratory' || inputs.release_variant == 'computational' || inputs.release_variant == 'editorial'
         with:
           python-version: '3.13'
       - name: Verify exact-main cinematic release in pinned browsers before deployment
@@ -200,6 +202,18 @@ jobs:
         with:
           name: computational-release-evidence
           path: browser-qa/computational/
+      - name: Verify exact-main editorial browser acceptance before deployment
+        if: inputs.release_variant == 'editorial'
+        run: |
+          python3 -m pip install playwright==1.57.0
+          timeout -k 60s 45m python3 -m playwright install --with-deps chromium webkit
+          python3 tests/editorial_browser.py --engines chromium webkit
+      - name: Preserve editorial browser evidence
+        if: always() && inputs.release_variant == 'editorial'
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-release-evidence
+          path: browser-qa/editorial/
       - name: Preserve approved private runtime configuration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -238,6 +252,9 @@ jobs:
         env:
           COMPUTATIONAL_LIVE_ORIGIN: https://devonakins.com
         run: python3 scripts/january/production-browser.py --engines chromium webkit
+      - name: Verify public editorial site in both browsers
+        if: inputs.release_variant == 'editorial'
+        run: python3 tests/editorial_browser.py --origin https://devonakins.com --engines chromium webkit
       - name: Verify live cinematic rendering and navigation in both engines
         if: inputs.release_variant == 'laboratory'
         env:

@@ -1,11 +1,12 @@
 // Test the packaged release in local workerd with the same HTTPS behavior as the apex.
 // No remote bindings, custom domains or persistent production credentials are used.
 import net from "node:net";
-import { mkdir, open, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { localWorkerRequest } from "../local-worker-request.mjs";
 
+const release = JSON.parse(await readFile(".release/release.json", "utf8"));
 const directory = resolve(".artifacts/computational-runtime");
 await mkdir(directory, { recursive: true });
 const socket = net.createServer();
@@ -49,7 +50,8 @@ for (let i = 0; i < 150; i++) {
     throw Error("Local workerd exited. See " + directory + "/workerd.log");
   try {
     const response = await localWorkerRequest(origin, "/_health");
-    if ((await response.json()).variant === "computational") {
+    const health = await response.json();
+    if (health.variant === release.variant && health.commit === release.commit) {
       ready = true;
       break;
     }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b1829"/>
+  <path d="M63 62h1074v506H63z" fill="none" stroke="#8e6a41" stroke-width="2"/>
+  <g fill="none" stroke="#ad8145">
+    <circle cx="995" cy="305" r="112" opacity=".68"/>
+    <circle cx="995" cy="305" r="80" opacity=".48"/>
+    <ellipse cx="995" cy="305" rx="154" ry="55" transform="rotate(-45 995 305)" opacity=".6"/>
+    <path d="M995 171v268m-134-134h268" opacity=".43"/>
+  </g>
+  <text x="126" y="204" fill="#d6af77" font-family="DejaVu Serif,serif" font-size="33">DAA</text>
+  <text x="122" y="324" fill="#f6f1e7" font-family="DejaVu Serif,serif" font-size="69">Devon Alan Akins</text>
+  <path d="M128 371h86" stroke="#ad8145" stroke-width="3"/>
+  <text x="126" y="423" fill="#e8dcca" font-family="DejaVu Serif,serif" font-size="25">Professional Portfolio · Projects &amp; Research</text>
+</svg>
