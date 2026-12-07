@@ -375,7 +375,7 @@ jobs:
 
 
   editorial_candidate:
-    if: startsWith(github.head_ref, 'design/editorial-') || startsWith(github.ref, 'refs/heads/design/editorial-') || startsWith(github.head_ref, 'feat/resume-editions-') || startsWith(github.ref, 'refs/heads/feat/resume-editions-')
+    if: startsWith(github.head_ref, 'design/editorial-') || startsWith(github.ref, 'refs/heads/design/editorial-') || startsWith(github.head_ref, 'feat/resume-editions-') || startsWith(github.ref, 'refs/heads/feat/resume-editions-') || startsWith(github.head_ref, 'feat/established-career-research-direction-') || startsWith(github.ref, 'refs/heads/feat/established-career-research-direction-')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     permissions:
