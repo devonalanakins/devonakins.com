@@ -32,6 +32,18 @@ def inspect_page(page, origin, path, width):
     })""")
     assert measured["actual"] <= measured["viewport"] + 1, (path, width, measured)
     assert measured["font"] and measured["anchors"], (path, measured)
+    if path == "/":
+        portrait = page.locator(".hero-portrait img")
+        expect(portrait).to_have_count(1)
+        expect(portrait).to_be_visible()
+        portrait.evaluate("image => image.decode()")
+        assert portrait.evaluate("image => image.naturalWidth > 0 && image.naturalHeight > 0")
+        image_box = portrait.bounding_box()
+        intro_box = page.locator(".hero-intro").bounding_box()
+        assert image_box and intro_box, (path, width)
+        assert image_box["x"] >= 0 and image_box["x"] + image_box["width"] <= width + 1, (width, image_box)
+        assert (image_box["x"] >= intro_box["x"] + intro_box["width"] - 1 or
+                image_box["y"] + image_box["height"] <= intro_box["y"] + 1), (width, image_box, intro_box)
     return response
 
 

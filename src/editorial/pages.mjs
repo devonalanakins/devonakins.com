@@ -5,7 +5,7 @@ const origin = "https://devonakins.com";
 const name = "Devon Alan Akins";
 const role = "Nonclinical Operations & Technology Lead";
 const practice = "Nona Neuropsychology";
-const discipline = "Computational Cryptography & Post-Quantum Information Security";
+const discipline = "AI-Assisted Quantum Cybersecurity";
 const email = "hello@devonakins.com";
 const github = "https://github.com/devonalanakins";
 const pdf = "/professional/devon-akins-resume.pdf";
@@ -54,15 +54,23 @@ function intro(title, description, category = "") {
     <h1>${html(title)}</h1><p class="lede">${html(description)}</p></header>`;
 }
 
+function portraitImage(sizes, priority = false) {
+  return `<img src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
+    sizes="${html(sizes)}" alt="Devon Alan Akins wearing a green hoodie and black cap" width="576" height="768" decoding="async"${priority ? ' fetchpriority="high"' : ""}>`;
+}
+
 function hero() {
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-art" aria-hidden="true"><div class="hero-depth">${heroLattice()}</div></div>
     <div class="frame hero-copy">
+      <div class="hero-intro">
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(role)}, ${practice}</p>
-      <p class="hero-question">Investigating long-term information security for the quantum era.</p>
-      <p class="hero-summary">Independent research in computational cryptography, alongside work in accessible software and nonclinical healthcare technology.</p>
+      <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
+      <p class="hero-summary">Independent research in computational cryptography, especially post-quantum cryptography (PQC), alongside accessible open-source software, nonclinical healthcare technology and a commitment to free education.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
+      </div>
+      <figure class="hero-portrait">${portraitImage("(max-width: 760px) 168px, (max-width: 1100px) 30vw, 380px", true)}</figure>
     </div>
   </section>`;
 }
@@ -70,13 +78,14 @@ function hero() {
 function home() {
   return `${hero()}
     <section class="frame directions" aria-label="Research and professional work">
-      <article><h2>Research</h2><p>How do we protect information that needs to stay confidential for decades as cryptographic standards change?</p>
+      <article><h2>Research</h2><p>How can cryptography, quantum computation, geometry and AI-assisted mathematical inquiry help us understand and protect long-lived information?</p>
         ${link("/research/", "Research program")}</article>
       <article><h2>Professional</h2><p>I help Nona Neuropsychology improve the administrative workflows and technology that support its clinicians.</p>
         ${link("/professional/", "Nonclinical operations")}</article>
-      <article><h2>Engineering</h2><p>See how Merit, Knowledge and this website handle review evidence, owner-controlled records and accessible publishing.</p>
+      <article><h2>Engineering</h2><p>My engineering mission is accessible, secure, open-source software. Selected projects document review evidence, owner-controlled records and accessible publishing.</p>
         ${link("/engineering/", "Selected projects")}</article>
     </section>
+    <section class="frame two-column close"><div><h2>Education and writing</h2></div><div><p>I plan to return to the University of Central Florida to strengthen my mathematical foundations. My long-term goal is to make mathematics, computing and scientific inquiry freely accessible through clear explanations, reproducible examples and educational writing.</p>${link("/writing/", "Writing and learning")}</div></section>
     <section class="study-band"><div class="frame two-column"><div><p class="eyebrow">Study note · December 6, 2026</p>
       <h2>Why long-lived data needs cryptographic migration</h2></div><div>
       <p>An introduction to the difference between protecting stored information, exchanging keys, and verifying signatures as standards evolve.</p>
@@ -89,16 +98,16 @@ function home() {
 }
 
 function research() {
-  return `${intro(discipline, "An early-stage independent research program on how to protect digital records over long time horizons.")}
+  return `${intro(discipline, "An early-stage independent research direction at the intersection of computational cryptography, quantum information, and AI-assisted mathematical inquiry.")}
     <div class="reading-width">
-      <section><h2>Research scope</h2><p>I study how standards, mathematical assumptions and implementation choices affect the confidentiality, integrity and authenticity of long-lived information. I’m especially interested in cryptographic migration, reproducible experiments and the practical constraints of records that need to outlast today’s software.</p></section>
+      <section><h2>Research scope</h2><p>My primary focus is computational cryptography, especially post-quantum cryptography (PQC). I aim to understand the mathematical assumptions and computational limits that determine the confidentiality, integrity and authenticity of long-lived information. Quantum information theory and geometric models of computation are supporting areas of inquiry; AI is a tool for exploring and checking ideas, not evidence that a theorem or security claim is correct.</p></section>
       <section><h2>Study path</h2><ol><li>Number theory, discrete mathematics, abstract algebra, probability and proof-writing.</li>
         <li>Classical cryptographic primitives, their assumptions and their uses.</li><li>Quantum algorithms and the resources their implementations require.</li>
-        <li>Post-quantum constructions, then reproducible investigations of established methods using synthetic data.</li></ol></section>
+        <li>Post-quantum constructions and reproducible investigations of established methods using synthetic data.</li><li>Geometry of quantum computation, formal verification where appropriate, and independent review before proposing new mathematical structures.</li></ol></section>
     </div>
     ${latticeStudy()}
     <section class="reading-width"><h2>Public study notes</h2><p><time datetime="2026-12-06">December 6, 2026</time> · ${link(notePath, "Why long-lived data needs cryptographic migration")}</p>
-      <p>GRAINIT is a separate, ongoing personal inquiry into mathematics and physics.</p></section>`;
+      <p>Earlier speculative physics work remains separate from this research program. New mathematical ideas must be tested against established results and reviewed independently; no new cryptographic construction or security guarantee is claimed.</p></section>`;
 }
 
 function migrationNote() {
@@ -132,7 +141,7 @@ function professional() {
 }
 
 function engineering() {
-  return `${intro("Engineering", "Selected public work in accessible software, owner-controlled systems and engineering evidence.")}
+  return `${intro("Engineering", "Accessible, secure, open-source software is my primary engineering mission. These selected projects document prior and current engineering work, not a claim of production readiness.")}
     <div class="engineering-list">${selected.map(project => {
       const label = project.slug === "devonakins" ? "portfolio" : project.slug;
       const source = project.url ? link(project.url, "Public source repository") : "";
@@ -146,9 +155,10 @@ function engineering() {
 }
 
 function writing() {
-  return `${intro("Writing", "Technical explanations and manuscripts.")}
+  return `${intro("Writing", "Freely accessible technical education, research notes and creative manuscripts.")}
     <div class="reading-width">
       <section><h2>Available to read</h2><p>${link(notePath, "Why long-lived data needs cryptographic migration")} · Independent study note</p></section>
+      <section><h2>Educational mission</h2><p>I want to share what I learn through worked mathematical examples, reproducible code, honest accounts of failed experiments and accessible explanations. Future papers and educational books will distinguish established results from original hypotheses.</p></section>
       <section><h2>Manuscripts in progress</h2><p><em>The Genius Idiot</em> explores judgment and the distance between understanding something and knowing how to live with it. <em>Trans Cosmic</em> is speculative fiction in development.</p></section>
     </div>`;
 }
@@ -156,12 +166,11 @@ function writing() {
 function about() {
   return `<article class="about"><div>${intro("About Devon", "I’m an independent researcher, software developer, writer and father.")}
     <div class="reading-width">
-      <p>I lead nonclinical operations and technology at Nona Neuropsychology and study how mathematics and software can make information systems more reliable over time.</p>
-      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes biophysics research and independent mathematics instruction.</p>
+      <p>My professional work is in nonclinical operations and technology at Nona Neuropsychology. My independent research direction is AI-assisted quantum cybersecurity, with computational cryptography as its mathematical foundation. I develop accessible software and write about mathematics, science and technology.</p>
+      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes biophysics research and independent mathematics instruction. I plan to return to UCF to deepen my mathematical training and contribute freely accessible educational resources as I learn.</p>
       <p>Away from work I enjoy Formula One for the engineering, tending bonsai, playing chess and making things. ANEVUM is my family creative studio and original fiction universe.</p>
       <p>${link("/resume/", "Résumé")} · ${link("/#contact", "Contact")}</p>
-    </div></div><figure><img src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
-    sizes="(max-width: 760px) min(80vw, 360px), 340px" alt="Devon Alan Akins wearing a green hoodie and black cap" width="576" height="768" decoding="async"></figure></article>`;
+    </div></div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></article>`;
 }
 
 export const resume = {
@@ -211,12 +220,12 @@ function résumé() {
 }
 
 const pages = new Map([
-  ["/", ["Portfolio", "Devon Alan Akins’s work in nonclinical operations, accessible engineering and post-quantum information security.", home]],
-  ["/research/", [discipline, "An early-stage independent research program on the long-term protection of digital information.", research]],
+  ["/", ["Portfolio", "Devon Alan Akins: nonclinical healthcare operations, computational and post-quantum cryptography research, accessible software, writing and free education.", home]],
+  ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", research]],
   [notePath, ["Why long-lived data needs cryptographic migration", "An independent study note on public-key transitions and the security lifetime of records.", migrationNote]],
   ["/professional/", ["Professional", "Nonclinical operations and technology work at Nona Neuropsychology.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
-  ["/writing/", ["Writing", "Published study notes and manuscripts in development.", writing]],
+  ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", writing]],
   ["/about/", ["About", "Devon Alan Akins’s background, research, engineering and personal interests.", about]],
   ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<p>${link("/", "Return to the portfolio")}</p>`]],

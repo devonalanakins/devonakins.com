@@ -92,7 +92,24 @@ a { color: var(--link); text-underline-offset: .23em; }
 .hero-lattice {
   position: absolute; inset: 0 1% 0 auto; height: 100%; width: min(100%, 720px); color: var(--blue); opacity: .84;
 }
-.hero-copy { padding-block: clamp(72px, 9vw, 146px); }
+.hero-copy {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(28px, 5vw, 88px);
+  padding-block: clamp(64px, 7.5vw, 112px);
+}
+.hero-intro { min-width: 0; }
+.hero-portrait {
+  justify-self: end; width: min(100%, 380px); padding: 8px;
+  background: #142739; border: 1px solid #7894aa; border-radius: 8px;
+  box-shadow: 0 16px 50px #08152299;
+}
+.hero-portrait img {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+  object-position: 50% 35%; border-radius: 4px;
+}
+.hero .hero-art::after {
+  background: linear-gradient(90deg, #081522 10%, #081522ef 45%, #08152277 75%, #08152233 100%);
+}
 .hero h1 { max-width: 14ch; line-height: .99; }
 .hero-role { margin-top: .8em; font: 550 clamp(.92rem, 1.45vw, 1.13rem)/1.48 var(--sans); color: var(--brass); max-width: 44ch; }
 .hero-question { font-size: clamp(1.5rem, 3.4vw, 3.15rem); line-height: 1.12; letter-spacing: -.03em; max-width: 22ch; margin-top: .75em; }
@@ -194,7 +211,12 @@ a { color: var(--link); text-underline-offset: .23em; }
   .hero-depth { inset-inline-start: 0; }
 }
 @media (max-width: 760px) {
-  .hero-copy { padding-block: clamp(48px, 10vw, 72px); }
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px; padding-block: clamp(32px, 8vw, 64px);
+  }
+  .hero-portrait { grid-row: 1; justify-self: start; width: min(100%, 168px); padding: 5px; }
+  .hero .hero-art::after { background: linear-gradient(90deg, #081522f5 12%, #081522c5 62%, #0815229c 100%); }
   .hero-lattice { inset-inline-end: -21%; }
   .hero-art::after { background: linear-gradient(90deg, #081522f5 12%, #081522c5 62%, #0815229c 100%); }
   .directions, .two-column, .engineering-list article, .lattice-study, .footer-inner, .about { grid-template-columns: minmax(0, 1fr); }
