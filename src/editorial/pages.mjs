@@ -61,7 +61,7 @@ function hero() {
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(role)}, ${practice}</p>
       <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
-      <p class="hero-summary">Independent research in computational cryptography and quantum information, alongside accessible open-source software, nonclinical healthcare technology and a commitment to free education.</p>
+      <p class="hero-summary">Independent research in computational cryptography, especially post-quantum cryptography (PQC), alongside accessible open-source software, nonclinical healthcare technology and a commitment to free education.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
     </div>
   </section>`;
@@ -92,7 +92,7 @@ function home() {
 function research() {
   return `${intro(discipline, "An early-stage independent research direction at the intersection of computational cryptography, quantum information, and AI-assisted mathematical inquiry.")}
     <div class="reading-width">
-      <section><h2>Research scope</h2><p>My primary focus is computational cryptography, including post-quantum security. I aim to understand the mathematical assumptions and computational limits that determine the confidentiality, integrity and authenticity of long-lived information. Quantum information theory and geometric models of computation are supporting areas of inquiry; AI is a tool for exploring and checking ideas, not evidence that a theorem or security claim is correct.</p></section>
+      <section><h2>Research scope</h2><p>My primary focus is computational cryptography, especially post-quantum cryptography (PQC). I aim to understand the mathematical assumptions and computational limits that determine the confidentiality, integrity and authenticity of long-lived information. Quantum information theory and geometric models of computation are supporting areas of inquiry; AI is a tool for exploring and checking ideas, not evidence that a theorem or security claim is correct.</p></section>
       <section><h2>Study path</h2><ol><li>Number theory, discrete mathematics, abstract algebra, probability and proof-writing.</li>
         <li>Classical cryptographic primitives, their assumptions and their uses.</li><li>Quantum algorithms and the resources their implementations require.</li>
         <li>Post-quantum constructions and reproducible investigations of established methods using synthetic data.</li><li>Geometry of quantum computation, formal verification where appropriate, and independent review before proposing new mathematical structures.</li></ol></section>
@@ -213,8 +213,8 @@ function résumé() {
 }
 
 const pages = new Map([
-  ["/", ["Portfolio", "Devon Alan Akins: nonclinical healthcare operations, AI-assisted quantum cybersecurity research, accessible software, writing and free education.", home]],
-  ["/research/", [discipline, "Early-stage independent research in computational cryptography, quantum information, geometric models and AI-assisted inquiry.", research]],
+  ["/", ["Portfolio", "Devon Alan Akins: nonclinical healthcare operations, computational and post-quantum cryptography research, accessible software, writing and free education.", home]],
+  ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", research]],
   [notePath, ["Why long-lived data needs cryptographic migration", "An independent study note on public-key transitions and the security lifetime of records.", migrationNote]],
   ["/professional/", ["Professional", "Nonclinical operations and technology work at Nona Neuropsychology.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
