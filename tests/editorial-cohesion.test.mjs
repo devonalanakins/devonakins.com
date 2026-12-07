@@ -38,6 +38,22 @@ test("credentials keep the approved title and live download path while About use
   assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
 
+test("the current career direction is explicit on the home and research pages without overstating credentials", () => {
+  const home = renderEditorialPage("/");
+  const research = renderEditorialPage("/research/");
+  const writing = renderEditorialPage("/writing/");
+  const about = renderEditorialPage("/about/");
+  for (const page of [home, research]) {
+    assert.ok(page.includes("post-quantum cryptography (PQC)"));
+    assert.ok(page.includes("computational cryptography"));
+  }
+  assert.ok(home.includes("Education and writing"));
+  assert.ok(research.includes("AI is a tool for exploring and checking ideas, not evidence"));
+  assert.ok(research.includes("no new cryptographic construction or security guarantee is claimed"));
+  assert.ok(writing.includes("Educational mission"));
+  assert.ok(about.includes("I plan to return to UCF"));
+});
+
 test("the lattice area, first basis cell and projected nodes agree with integer combinations", () => {
   const first = latticeModel(0);
   assert.equal(first.area, 10);
