@@ -54,15 +54,23 @@ function intro(title, description, category = "") {
     <h1>${html(title)}</h1><p class="lede">${html(description)}</p></header>`;
 }
 
+function portraitImage(sizes, priority = false) {
+  return `<img src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
+    sizes="${html(sizes)}" alt="Devon Alan Akins wearing a green hoodie and black cap" width="576" height="768" decoding="async"${priority ? ' fetchpriority="high"' : ""}>`;
+}
+
 function hero() {
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-art" aria-hidden="true"><div class="hero-depth">${heroLattice()}</div></div>
     <div class="frame hero-copy">
+      <div class="hero-intro">
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(role)}, ${practice}</p>
       <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
       <p class="hero-summary">Independent research in computational cryptography, especially post-quantum cryptography (PQC), alongside accessible open-source software, nonclinical healthcare technology and a commitment to free education.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
+      </div>
+      <figure class="hero-portrait">${portraitImage("(max-width: 760px) 168px, (max-width: 1100px) 30vw, 380px", true)}</figure>
     </div>
   </section>`;
 }
@@ -162,8 +170,7 @@ function about() {
       <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes biophysics research and independent mathematics instruction. I plan to return to UCF to deepen my mathematical training and contribute freely accessible educational resources as I learn.</p>
       <p>Away from work I enjoy Formula One for the engineering, tending bonsai, playing chess and making things. ANEVUM is my family creative studio and original fiction universe.</p>
       <p>${link("/resume/", "Résumé")} · ${link("/#contact", "Contact")}</p>
-    </div></div><figure><img src="/editorial/devon-portrait-576.avif" srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
-    sizes="(max-width: 760px) min(80vw, 360px), 340px" alt="Devon Alan Akins wearing a green hoodie and black cap" width="576" height="768" decoding="async"></figure></article>`;
+    </div></div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></article>`;
 }
 
 export const resume = {
