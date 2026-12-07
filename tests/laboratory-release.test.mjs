@@ -14,7 +14,7 @@ const get=(site,path)=>site.fetch(new Request('https://devonakins.com'+path));
 
 test('ongoing anonymous smoke requires retired analytics absent only on the serving cinematic variant',()=>{
  const snapshot={state:'snapshot',metric:'profile_7d_tokens',count:12,asOf:'2026-11-10T00:00:00Z',sourceUpdatedAt:null,freshness:'historical'};
- for(const variant of ['laboratory','computational']) {
+ for(const variant of ['laboratory','computational','editorial']) {
   assert.doesNotThrow(()=>validatePublicAnalytics({}, {variant}));
   for(const gpt of [null,undefined,{state:'disconnected',count:null},snapshot])
    assert.throws(()=>validatePublicAnalytics({gpt},{variant}),/omit retired analytics/);
