@@ -63,7 +63,13 @@ for (const path of retained) {
 }
 if (isEditorial) {
   const research = await (await get("/research/")).text();
-  assert.match(research, /Post-Quantum Information Security/);
+  assert.match(research, /<h1>AI-Assisted Quantum Cybersecurity<\/h1>/);
+  assert.match(research, /post-quantum cryptography \(PQC\)/);
+  assert.match(research, /My primary focus is computational cryptography/);
+  assert.match(research, /no new cryptographic construction or security guarantee is claimed/);
+  const careerHome = await (await get("/")).text();
+  assert.match(careerHome, /post-quantum cryptography \(PQC\)/);
+  assert.match(careerHome, /<h2>Education and writing<\/h2>/);
   assert.match(research, /data-lattice-cell/);
   const note = await (await get("/research/cryptographic-migration/")).text();
   assert.match(note, /csrc.nist.gov\/pubs\/ir\/8547\/final/);
