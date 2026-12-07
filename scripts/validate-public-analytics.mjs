@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-/** Both cinematic builds deliberately omit retired public GPT analytics. */
+/** Laboratory-derived releases deliberately omit retired public GPT analytics. */
 export function omitsPublicAnalytics(health) {
-  return health.variant === 'laboratory' || health.variant === 'computational';
+  return ['laboratory', 'computational', 'editorial'].includes(health.variant);
 }
 
 /** The ongoing smoke check must enforce the actually serving variant's contract. */
