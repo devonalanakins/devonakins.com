@@ -38,6 +38,21 @@ test("credentials keep the approved title and live download path while About use
   assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
 
+test("the hero and About reuse the approved responsive portrait without changing the application resume", () => {
+  const home = renderEditorialPage("/");
+  const about = renderEditorialPage("/about/");
+  const portrait = home.match(/<figure class="hero-portrait">([\s\S]*?)<\/figure>/)?.[1];
+  assert.ok(portrait);
+  for (const markup of [portrait, about]) {
+    assert.match(markup, /src="\/editorial\/devon-portrait-576\.avif"/);
+    assert.match(markup, /\/editorial\/devon-portrait-1152\.avif 1152w/);
+    assert.match(markup, /alt="Devon Alan Akins wearing a green hoodie and black cap"/);
+    assert.match(markup, /width="576" height="768"/);
+  }
+  assert.match(portrait, /fetchpriority="high"/);
+  assert.doesNotMatch(renderEditorialPage("/resume/"), /<img/);
+});
+
 test("the current career direction is explicit on the home and research pages without overstating credentials", () => {
   const home = renderEditorialPage("/");
   const research = renderEditorialPage("/research/");
