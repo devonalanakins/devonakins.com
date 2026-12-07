@@ -167,7 +167,7 @@ function about() {
 export const resume = {
   profile: "Nonclinical healthcare operations leader and independent developer with undergraduate mathematics and physics study, biophysics research experience and a focus on accessible software and long-term information security.",
   experience: [
-    [role, practice + " · 2026–Present", "Internally appointed CEO (formal corporate records pending). Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
+    [role, practice + " · 2026–Present", "Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
     ["Independent Software Developer & Systems Designer", "2026–Present", "Design and develop web applications and private software systems with emphasis on open-source architecture, accessibility, reproducible testing, data ownership and release verification."],
   ],
   research: [

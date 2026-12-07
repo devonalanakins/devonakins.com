@@ -47,8 +47,8 @@ if (computational) {
   if (editorial) {
     // Fail closed if either exact owner-selected edition has not been installed.
     for (const [file, expected] of Object.entries({
-      "devon-akins-resume.pdf": "18d1742ad37715f8a8ddb0fc05c29dc2769b9693554055177ca8982d6e744ede",
-      "devon-akins-resume-print.pdf": "0ddb2dfae75550a76f18017a12467792991fba1db15f35287d0b3ad7caeb0fc5",
+      "devon-akins-resume.pdf": "5f84cac1abec2e0dd9bed6554245921f40c0091aa33caa4d24c5ffb2cd6663ae",
+      "devon-akins-resume-print.pdf": "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496",
     })) {
       const bytes = await readFile("dist/professional/" + file);
       if (createHash("sha256").update(bytes).digest("hex") !== expected)

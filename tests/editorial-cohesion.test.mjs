@@ -10,6 +10,7 @@ test("the editorial routes share one shell, with a canonical and a single headin
     const html = renderEditorialPage(path);
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, path);
     assert.match(html, /class="site-header"/);
+    assert.doesNotMatch(html, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i, path);
     assert.match(html, /href="\/christmas\/">Christmas ’93 Arcade/);
     if (path !== "/404/") assert.ok(html.includes('rel="canonical" href="https://devonakins.com' + path + '"'));
     else assert.match(html, /noindex,nofollow/);
@@ -31,9 +32,9 @@ test("credentials keep the approved title and live download path while About use
   const resume = renderEditorialPage("/resume/");
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
   assert.match(resume, /href="\/professional\/devon-akins-resume\.pdf" download=/);
-  assert.doesNotMatch(resume, /<img|Chief Executive Officer/);
+  assert.doesNotMatch(resume, /<img|Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes('href="/professional/devon-akins-resume-print.pdf" download='));
-  for (const text of ["Internally appointed CEO (formal corporate records pending)", "Undergraduate Research Assistant, Biophysics", "Independent Mathematics Tutor", "credential expired 2022", "Technical capabilities"]) assert.ok(resume.includes(text), text);
+  for (const text of ["Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements.", "Undergraduate Research Assistant, Biophysics", "Independent Mathematics Tutor", "credential expired 2022", "Technical capabilities"]) assert.ok(resume.includes(text), text);
   assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
 
