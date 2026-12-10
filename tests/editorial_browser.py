@@ -123,6 +123,14 @@ def visitor_journey(context, origin):
     slider.press("Home")
     expect(slider).to_have_value("2")
     expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 10 square units")
+    page.goto(origin + "/journal/")
+    expect(page.get_by_role("heading", name="Journal", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Why long-lived data needs cryptographic migration").click()
+    expect(page).to_have_url(origin + "/research/cryptographic-migration/")
+    expect(page.get_by_role("heading", name="References")).to_be_visible()
+    page.get_by_role("link", name="Publication index", exact=True).first.click()
+    expect(page).to_have_url(origin + "/publications/")
+    expect(page.get_by_text("No public entries in this collection yet.")).to_be_visible()
     page.goto(origin + "/work/merit/")
     expect(page).to_have_url(origin + "/engineering/#merit")
     expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
@@ -186,6 +194,17 @@ def run(origin, engines, output):
             root = ElementTree.fromstring(sitemap.text())
             routes = {urlsplit(element.text).path for element in root.findall(".//{*}loc")}
             detail_routes = sorted(routes.difference(PAGES.values(), {"/christmas/"}))
+            for feed in ("/feed.xml", "/feeds/research.xml"):
+                response = discovery.request.get(origin + feed)
+                assert response.ok, (feed, response.status)
+                assert response.headers["content-type"].startswith("application/rss+xml")
+                rss = ElementTree.fromstring(response.text())
+                assert rss.tag == "rss" and rss.attrib["version"] == "2.0"
+                items = rss.findall("./channel/item")
+                assert len(items) == 1, feed
+                for item in items:
+                    assert urlsplit(item.findtext("link")).path in routes
+                    assert item.findtext("guid") == item.findtext("link")
             discovery.close()
             for width, height in WIDTHS.items():
                 themes = ["light", "dark"] if width in (390, 768, 1440) else ["light"]
@@ -238,7 +257,7 @@ def run(origin, engines, output):
 
             context = browser.new_context(java_script_enabled=False, viewport={"width":320, "height":680}, ignore_https_errors=True)
             page = context.new_page()
-            for path in [*PAGES.values(), "/writing/", "/research/cryptographic-migration/"]:
+            for path in [*PAGES.values(), "/writing/", "/research/cryptographic-migration/", "/journal/", "/publications/"]:
                 inspect_page(page, origin, path, 320)
                 page.locator(".mobile-menu summary").click()
                 expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
