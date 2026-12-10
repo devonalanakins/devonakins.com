@@ -142,7 +142,7 @@ await writeFile(
   "public/sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     (editorial
-      ? [...editorialPaths, "/christmas/"]
+      ? [...editorialPaths]
       : [...all, ...(laboratoryCandidate ? ["/christmas/"] : [])])
       .filter((path) => path !== "/404/" &&
         (editorial || !laboratoryCandidate || !Object.hasOwn(LABORATORY_REDIRECTS, path)))
