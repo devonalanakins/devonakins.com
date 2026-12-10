@@ -41,6 +41,9 @@ if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
 let editorialStaticPaths;
+const { feedPaths } = await import("../src/editorial/publications.mjs");
+// Feed paths are reserved for the editorial variant, including on repeated builds.
+for (const path of Object.values(feedPaths)) await rm("dist" + path, {force:true});
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
   await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
@@ -56,6 +59,10 @@ if (computational) {
     }
     const { editorialPaths } = await import("../src/editorial/pages.mjs");
     editorialStaticPaths = [...editorialPaths];
+    const { renderRss } = await import("../src/editorial/publications.mjs");
+    await mkdir("dist/feeds", {recursive:true});
+    for (const [category, path] of Object.entries(feedPaths))
+      await writeFile("dist" + path, renderRss(category));
     const editorialAssets = new Set([
       "appearance.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
       "manifest.webmanifest", "social-card.jpg", "source-serif-4.woff2", "source-serif-4-italic.woff2",
@@ -96,7 +103,8 @@ for (const f of files) {
   original += bytes.length;
   compressed += zipped.length;
   assets[f.slice(4)] = {
-    type: mime[ext] || "application/octet-stream",
+    type: editorial && Object.values(feedPaths).includes(f.slice(4))
+      ? "application/rss+xml; charset=utf-8" : mime[ext] || "application/octet-stream",
     etag:
       '"' + createHash("sha256").update(bytes).digest("hex").slice(0, 24) + '"',
     gzip: zipped.toString("base64"),
