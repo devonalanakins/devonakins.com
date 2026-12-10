@@ -53,18 +53,25 @@ export function latticeStudy() {
   return `<section class="lattice-study" id="lattice" aria-labelledby="lattice-heading">
     <div class="lattice-copy"><h2 id="lattice-heading">How a basis builds a lattice</h2>
     <p>Take every integer combination of two vectors. The resulting points form a lattice. The outlined fundamental cell has these vectors for sides.</p>
+    <p id="lattice-explanation">Keep the first vector at (4, 1) and change the horizontal component of the second vector (b, 3) from 2 to 5. Watch how the lattice and its fundamental cell change together.</p>
     <div class="lattice-control" data-lattice-controls hidden>
       <label for="lattice-basis">Horizontal component of the second vector</label>
-      <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2">
+      <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2" aria-describedby="lattice-explanation">
     </div>
     <p class="lattice-reading" role="status" data-lattice-reading>Basis vectors (4, 1) and (2, 3). Cell area 10 square units.</p>
-    <p>Cell area is the absolute determinant. This is a two-dimensional geometry model.</p></div>
+    <p>Cell area is the absolute determinant: |4 × 3 − 1 × b| = |12 − b| square units. A smaller cell means more lattice points per unit area.</p>
+    <p>This is a two-dimensional geometry model, not a cryptographic security estimate or a quantum simulation.</p></div>
     <figure><svg viewBox="0 0 560 364" role="img" aria-labelledby="lattice-plot-title">
       <title id="lattice-plot-title">Integer combinations of the two stated basis vectors</title>
+      <defs><pattern id="lattice-unit-grid" x="7" y="14" width="21" height="21" patternUnits="userSpaceOnUse">
+        <path d="M21 0H0V21" fill="none" stroke="#b7d6f2" stroke-opacity=".17" stroke-width=".7"/>
+      </pattern></defs>
+      <rect x="15" y="12" width="530" height="340" fill="url(#lattice-unit-grid)" aria-hidden="true"/>
       <path class="lattice-axes" d="M15 182H545M280 12V352"/><text x="533" y="174">x</text><text x="289" y="24">y</text>
+      <text x="264" y="199">0</text>
       <polygon data-lattice-cell points="${model.cell}"/>
       <g data-lattice-points>${latticePoints(model.points)}</g>
       <path data-lattice-vector d="${model.basis[0]}"/><path data-lattice-vector d="${model.basis[1]}"/>
-    </svg><figcaption>Equal scales on both axes. Each dot is one integer combination; the cell is outlined in brass.</figcaption></figure>
+    </svg><figcaption>Each grid square is one unit on both axes. Each dot is one integer combination; the two vectors start at the origin (0, 0) and the fundamental cell is outlined in brass.</figcaption></figure>
   </section>`;
 }
