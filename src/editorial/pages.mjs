@@ -1,5 +1,6 @@
 import { approvedLaboratoryProjects } from "../publication-manifest.mjs";
 import { heroLattice, latticeStudy } from "./studies.mjs";
+import { publications, feedPaths, displayDate, kindLabel } from "./publications.mjs";
 
 const origin = "https://devonakins.com";
 const name = "Devon Alan Akins";
@@ -11,7 +12,9 @@ const email = "hello@devonakins.com";
 const github = "https://github.com/devonalanakins";
 const pdf = "/professional/devon-akins-resume.pdf";
 const printPdf = "/professional/devon-akins-resume-print.pdf";
-const notePath = "/research/cryptographic-migration/";
+const migration = publications.find(record => record.id === "cryptographic-migration");
+if (!migration) throw new Error("The existing study requires an approved publication record");
+const notePath = migration.path;
 const selected = ["merit", "knowledge", "devonakins"].map(slug => {
   const project = approvedLaboratoryProjects.find(entry => entry.slug === slug);
   if (!project) throw new Error("Selected project lacks publication approval: " + slug);
@@ -25,7 +28,7 @@ const link = (href, label) => `<a class="text-link" href="${html(href)}">${html(
 const contact = `<a href="mailto:${email}">${email}</a>`;
 const nav = [
   ["/research/", "Research"], ["/professional/", "Professional"], ["/engineering/", "Engineering"],
-  ["/writing/", "Writing"], ["/about/", "About"], ["/#contact", "Contact"],
+  ["/journal/", "Journal"], ["/about/", "About"], ["/#contact", "Contact"],
 ];
 
 function navigation(path) {
@@ -41,7 +44,7 @@ function navigation(path) {
 function footer() {
   return `<footer class="site-footer"><div class="frame footer-inner">
     <a class="brand" href="/">${name}</a>
-    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/#contact">Contact</a>
+    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/writing/">Writing</a><a href="/publications/">Publications</a><a href="${feedPaths.all}">RSS</a><a href="/#contact">Contact</a>
       <label class="appearance" hidden>Appearance <select aria-label="Appearance">
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select></label>
@@ -87,10 +90,10 @@ function home() {
         ${link("/engineering/", "Selected projects")}</article>
     </section>
     <section class="frame two-column close"><div><h2>Education and writing</h2></div><div><p>I plan to return to the University of Central Florida to strengthen my mathematical foundations. My long-term goal is to make mathematics, computing and scientific inquiry freely accessible through clear explanations, reproducible examples and educational writing.</p>${link("/writing/", "Writing and learning")}</div></section>
-    <section class="study-band"><div class="frame two-column"><div><p class="eyebrow">Study note · December 6, 2026</p>
-      <h2>Why long-lived data needs cryptographic migration</h2></div><div>
-      <p>An introduction to the difference between protecting stored information, exchanging keys, and verifying signatures as standards evolve.</p>
-      ${link(notePath, "Read the study note")}</div></div></section>
+    <section class="study-band"><div class="frame two-column"><div><p class="eyebrow">${html(kindLabel(migration.kind))} · ${html(displayDate(migration.publishedAt))}</p>
+      <h2>${html(migration.title)}</h2></div><div>
+      <p>${html(migration.excerpt)}</p>
+      ${link(notePath, "Read the study note")}<br>${link("/journal/", "Browse the journal")}</div></div></section>
     <section class="frame two-column close" id="contact"><div><h2>Contact</h2></div>
       <div><p>Email ${contact} about software, research or writing. For appointments and referrals, use the practice’s own contact channels.</p>
       <p>${link(github, "GitHub profile")} · ${link("/about/", "About Devon")}</p>
@@ -107,13 +110,14 @@ function research() {
         <li>Post-quantum constructions and reproducible investigations of established methods using synthetic data.</li><li>Geometry of quantum computation, formal verification where appropriate, and independent review before proposing new mathematical structures.</li></ol></section>
     </div>
     ${latticeStudy()}
-    <section class="reading-width"><h2>Public study notes</h2><p><time datetime="2026-12-06">December 6, 2026</time> · ${link(notePath, "Why long-lived data needs cryptographic migration")}</p>
+    <section class="reading-width"><h2>Public study notes</h2>${publicationList(publications.filter(record => record.category === "research"))}<p>${link("/publications/", "All publications")} · ${link(feedPaths.research, "Research RSS")}</p>
       <p>Earlier speculative physics work remains separate from this research program. New mathematical ideas must be tested against established results and reviewed independently; no new cryptographic construction or security guarantee is claimed.</p></section>`;
 }
 
 function migrationNote() {
   return `<article class="reading-width note"><p>${link("/research/", "Research program")}</p>
-    ${intro("Why long-lived data needs cryptographic migration", "A reading note on public-key transitions and the security lifetime of digital records.", "Study note · December 6, 2026")}
+    ${intro(migration.title, migration.excerpt, kindLabel(migration.kind))}
+    <p class="publication-meta">By ${html(name)} · <time datetime="${html(migration.publishedAt)}">${html(displayDate(migration.publishedAt))}</time> · ${link("/publications/", "Publication index")}</p>
     <section><h2>Start with what the system protects</h2>
       <p>Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
     <section><h2>Separate the primitives</h2>
@@ -157,10 +161,34 @@ function engineering() {
     }).join("")}</div>`;
 }
 
+function publicationList(records) {
+  if (!records.length) return '<p class="project-status">No public entries in this collection yet.</p>';
+  return `<div class="publication-list">${records.map(record =>
+    `<article class="publication-card"><p class="eyebrow">${html(kindLabel(record.kind))}</p>
+    <h3>${link(record.path, record.title)}</h3>
+    <p class="publication-meta"><time datetime="${html(record.publishedAt)}">${html(displayDate(record.publishedAt))}</time>${record.revisedAt ? ` · Revised <time datetime="${html(record.revisedAt)}">${html(displayDate(record.revisedAt))}</time>` : ""}</p>
+    <p>${html(record.excerpt)}</p></article>`).join("")}</div>`;
+}
+
+function journal() {
+  return `${intro("Journal", "An independent collection of research notes, writing and educational work.", "Public reading room")}
+    <section class="reading-width"><h2>Latest writing</h2>${publicationList(publications)}</section>
+    <section class="reading-width"><h2>Follow the publication</h2><p>Subscribe through your preferred RSS reader. No account is required.</p>
+      <div class="actions"><a class="button primary" href="${feedPaths.all}">RSS feed ${arrow}</a><a class="button" href="/publications/">Publication index</a><a class="button" href="/writing/">Writing and manuscripts</a></div></section>`;
+}
+
+function publicationIndex() {
+  return `${intro("Publications", "Browse public work by its actual publication type. Study notes are independent educational writing, not peer-reviewed papers.", "Public index")}
+    <section class="reading-width"><h2>Research</h2>${publicationList(publications.filter(record => record.category === "research"))}
+      <p>${link(feedPaths.research, "Research RSS")}</p></section>
+    <section class="reading-width"><h2>Essays and other writing</h2>${publicationList(publications.filter(record => record.category === "journal"))}
+      <p>${link(feedPaths.all, "All publications RSS")}</p></section>`;
+}
+
 function writing() {
   return `${intro("Writing", "Freely accessible technical education, research notes and creative manuscripts.")}
     <div class="reading-width">
-      <section><h2>Available to read</h2><p>${link(notePath, "Why long-lived data needs cryptographic migration")} · Independent study note</p></section>
+      <section><h2>Available to read</h2><p>${link("/journal/", "Browse the journal")} · ${link("/publications/", "Publication index")} · ${link(feedPaths.all, "RSS")}</p>${publicationList(publications)}</section>
       <section><h2>Educational mission</h2><p>I want to share what I learn through worked mathematical examples, reproducible code, honest accounts of failed experiments and accessible explanations. Future papers and educational books will distinguish established results from original hypotheses.</p></section>
       <section><h2>Manuscripts in progress</h2><p><em>The Genius Idiot</em> explores judgment and the distance between understanding something and knowing how to live with it. <em>Trans Cosmic</em> is speculative fiction in development.</p></section>
     </div>`;
@@ -225,7 +253,9 @@ function résumé() {
 const pages = new Map([
   ["/", ["Portfolio", "Devon Alan Akins: business operations and technology, independent software development, computational and post-quantum cryptography research, writing and free education.", home]],
   ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", research]],
-  [notePath, ["Why long-lived data needs cryptographic migration", "An independent study note on public-key transitions and the security lifetime of records.", migrationNote]],
+  [notePath, [migration.title, migration.excerpt, migrationNote]],
+  ["/journal/", ["Journal", "Public research notes, writing and educational work.", journal]],
+  ["/publications/", ["Publications", "Public writing indexed by its publication type.", publicationIndex]],
   ["/professional/", ["Professional", "Business operations and technology for CristyBreathe and IdeaFlow, nonclinical work at Nona Neuropsychology, and independent software development.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
   ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", writing]],
@@ -234,6 +264,9 @@ const pages = new Map([
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<p>${link("/", "Return to the portfolio")}</p>`]],
 ]);
 
+for (const record of publications) {
+  if (!pages.has(record.path)) throw new Error("Approved publication has no public renderer: " + record.id);
+}
 export const editorialPaths = new Set(pages.keys());
 
 export function renderEditorialPage(path, { review = false } = {}) {
@@ -248,6 +281,7 @@ ${path === "/404/" ? "" : `<link rel="canonical" href="${origin + path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${origin + path}"><meta property="og:image" content="${origin}/editorial/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`}
+${path === "/404/" ? "" : `<link rel="alternate" type="application/rss+xml" title="${html(name)} — Journal" href="${feedPaths.all}"><link rel="alternate" type="application/rss+xml" title="${html(name)} — Research" href="${feedPaths.research}">`}
 <link rel="icon" href="/editorial/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/editorial/apple-touch-icon.png"><link rel="manifest" href="/editorial/manifest.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="/editorial/source-serif-4.woff2" crossorigin>
 <script src="/editorial/appearance.js"></script><link rel="stylesheet" href="/src/editorial/style.css">
