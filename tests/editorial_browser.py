@@ -111,6 +111,18 @@ def visitor_journey(context, origin):
     slider.press("ArrowRight")
     assert cell.get_attribute("points") != previous
     expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 9 square units")
+    for component, area in [(4, 8), (5, 7)]:
+        previous = cell.get_attribute("points")
+        slider.press("ArrowRight")
+        assert cell.get_attribute("points") != previous
+        expect(slider).to_have_value(str(component))
+        expect(page.locator("[data-lattice-reading]")).to_contain_text(f"Cell area {area} square units")
+    slider.press("ArrowRight")
+    expect(slider).to_have_value("5")
+    expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 7 square units")
+    slider.press("Home")
+    expect(slider).to_have_value("2")
+    expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 10 square units")
     page.goto(origin + "/work/merit/")
     expect(page).to_have_url(origin + "/engineering/#merit")
     expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
