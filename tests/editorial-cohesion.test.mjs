@@ -84,6 +84,36 @@ test("the lattice area, first basis cell and projected nodes agree with integer 
 });
 
 
+test("all four lattice states contain exactly the visible integer-combination points", () => {
+  for (let shift = 0; shift <= 3; shift++) {
+    const {b, area, points} = latticeModel(shift);
+    const expected = new Set();
+    // Invert the matrix with columns (4, 1) and (b, 3) on every
+    // integer coordinate in the displayed rectangle, independently
+    // of the production model's coefficient enumeration.
+    for (let x = -12; x <= 12; x++) {
+      for (let y = -8; y <= 8; y++) {
+        if ((3*x - b*y) % area === 0 && (4*y - x) % area === 0) {
+          expected.add([280 + 21*x, 182 - 21*y].join(","));
+        }
+      }
+    }
+    assert.equal(points.length, expected.size, "shift " + shift);
+    assert.deepEqual(new Set(points.map(point => point.join(","))), expected);
+  }
+  for (const invalid of [-1, 4, 1.5, NaN, "1"]) assert.throws(() => latticeModel(invalid), RangeError);
+});
+
+test("the research instrument explains the determinant without requiring JavaScript", () => {
+  const page = renderEditorialPage("/research/");
+  assert.match(page, /id="lattice-explanation"/);
+  assert.match(page, /aria-describedby="lattice-explanation"/);
+  assert.ok(page.includes("|4 × 3 − 1 × b| = |12 − b|"));
+  assert.ok(page.includes("Cell area 10 square units"));
+  assert.ok(page.includes("not a cryptographic security estimate or a quantum simulation"));
+  assert.match(page, /id="lattice-unit-grid"/);
+});
+
 test("December 10 profile is consistent across the public editorial pages", () => {
   const home = renderEditorialPage("/");
   const professional = renderEditorialPage("/professional/");
