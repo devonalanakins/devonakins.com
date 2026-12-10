@@ -49,7 +49,7 @@ function footer() {
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select></label>
     </div>
-    <div class="footer-secondary"><a href="/christmas/">Christmas ’93 Arcade</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
+    <div class="footer-secondary"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
   </div></footer>`;
 }
 
