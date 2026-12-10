@@ -11,15 +11,16 @@ const validDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.te
   !Number.isNaN(Date.parse(value + "T00:00:00Z")) &&
   new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 const validText = (value, max) => typeof value === "string" && value.length > 0 && value.length <= max &&
-  value.trim() === value && !/[\u0000-\u001f\ufffe\uffff]/u.test(value) && value.isWellFormed();
+  value.trim() === value && !/[<>\u0000-\u001f\ufffe\uffff]/u.test(value) && value.isWellFormed();
 
 export function validatePublications(records) {
   if (!Array.isArray(records)) throw new TypeError("Expected publication records");
   const ids = new Set(), paths = new Set();
-  const validated = records.map(record => {
-    if (!record || Object.keys(record).sort().join("|") !== keys.join("|") ||
+  const validated = Array.from(records, record => {
+    if (!record || Object.getPrototypeOf(record) !== Object.prototype ||
+        Object.keys(record).length !== keys.length || !keys.every(key => Object.hasOwn(record, key)) ||
         record.approved !== true || !categories.has(record.category) ||
-        !kinds.has(record.kind) || record.originalLocale !== "en" ||
+        !kinds.has(record.kind) || record.originalLocale !== "en" || typeof record.id !== "string" ||
         !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.id) ||
         record.path !== "/" + record.category + "/" + record.id + "/" ||
         !validText(record.title, 200) || !validText(record.excerpt, 1000) ||
@@ -61,7 +62,7 @@ const xml = value => String(value).replace(/[&<>"']/g, c =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;"})[c]);
 
 export function renderRss(category = "all", records = publications) {
-  if (!Object.hasOwn(feedPaths, category)) throw new RangeError("Unknown feed");
+  if (typeof category !== "string" || !Object.hasOwn(feedPaths, category)) throw new RangeError("Unknown feed");
   const entries = validatePublications(records).filter(record => category === "all" || record.category === category);
   const title = author + (category === "research" ? " — Research" : " — Journal");
   const channelPath = category === "research" ? "/research/" : "/journal/";
