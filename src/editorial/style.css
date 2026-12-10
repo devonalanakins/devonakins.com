@@ -451,3 +451,17 @@ a { color: var(--link); text-underline-offset: .23em; }
     }
   }
 }
+
+/* Publication surfaces use the shared editorial materials, with an ordinary
+   reading order and visible links even when scripting is unavailable. */
+.publication-list { display: grid; gap: 1rem; margin-block: 1rem 1.5rem; }
+.publication-card { min-width: 0; padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface, var(--panel)); }
+.publication-card h3 { margin: 0 0 .4em; }
+.publication-card h3 a { color: var(--ink); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .2em; }
+.publication-card h3 a:hover { color: var(--link); }
+.publication-meta { font: 500 .875rem/1.5 var(--sans); color: var(--muted); margin-block: .5rem 1rem; }
+.publication-meta a { color: var(--link); }
+.note > .publication-meta { margin-bottom: 1.75rem; }
+@media print {
+  .publication-card { border: 1px solid #999; background: transparent; break-inside: avoid; }
+}
