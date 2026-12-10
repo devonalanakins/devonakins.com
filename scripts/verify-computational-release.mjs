@@ -99,7 +99,10 @@ assert.deepEqual(
   await readFile("dist/professional/devon-akins-resume.pdf"),
 );
 if (isEditorial) {
+  assert.match(resume, /Business Operations &amp; Technology Lead, Independent Software Developer/);
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
+  assert.ok(resume.includes("previous editions") && resume.includes("not yet been synchronized"));
+  assert.ok(resume.includes("CristyBreathe and IdeaFlow"));
   assert.doesNotMatch(resume, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes("Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."));
   const printPath = "/professional/devon-akins-resume-print.pdf";

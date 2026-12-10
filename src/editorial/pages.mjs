@@ -3,6 +3,7 @@ import { heroLattice, latticeStudy } from "./studies.mjs";
 
 const origin = "https://devonakins.com";
 const name = "Devon Alan Akins";
+const headline = "Business Operations & Technology Lead, Independent Software Developer";
 const role = "Nonclinical Operations & Technology Lead";
 const practice = "Nona Neuropsychology";
 const discipline = "AI-Assisted Quantum Cybersecurity";
@@ -65,9 +66,9 @@ function hero() {
     <div class="frame hero-copy">
       <div class="hero-intro">
       <h1 id="hero-title">${name}</h1>
-      <p class="hero-role">${html(role)}, ${practice}</p>
+      <p class="hero-role">${html(headline)}</p>
       <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
-      <p class="hero-summary">Independent research in computational cryptography, especially post-quantum cryptography (PQC), alongside accessible open-source software, nonclinical healthcare technology and a commitment to free education.</p>
+      <p class="hero-summary">I work on business operations, organizational systems and accessible open-source software. My independent research focuses on computational cryptography, especially post-quantum cryptography (PQC), with an emphasis on reproducible experiments and formal verification.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
       </div>
       <figure class="hero-portrait">${portraitImage("(max-width: 760px) 168px, (max-width: 1100px) 30vw, 380px", true)}</figure>
@@ -80,8 +81,8 @@ function home() {
     <section class="frame directions" aria-label="Research and professional work">
       <article><h2>Research</h2><p>How can cryptography, quantum computation, geometry and AI-assisted mathematical inquiry help us understand and protect long-lived information?</p>
         ${link("/research/", "Research program")}</article>
-      <article><h2>Professional</h2><p>I help Nona Neuropsychology improve the administrative workflows and technology that support its clinicians.</p>
-        ${link("/professional/", "Nonclinical operations")}</article>
+      <article><h2>Professional</h2><p>I support organizational systems, marketing and growth planning for CristyBreathe and IdeaFlow, alongside nonclinical operations and technology work at Nona Neuropsychology.</p>
+        ${link("/professional/", "Business operations and technology")}</article>
       <article><h2>Engineering</h2><p>My engineering mission is accessible, secure, open-source software. Selected projects document review evidence, owner-controlled records and accessible publishing.</p>
         ${link("/engineering/", "Selected projects")}</article>
     </section>
@@ -132,9 +133,11 @@ function migrationNote() {
 }
 
 function professional() {
-  return `${intro(practice, role)}
+  return `${intro("Business operations and technology", "Organizational systems, practical internal tools and accessible software.")}
     <div class="reading-width">
-      <section><h2>Administrative operations and technology</h2><p>I translate practice needs into administrative workflows and technical requirements. My work includes supporting communications, referral coordination, scheduling workflows and evaluating tools. I configured and tested the practice voicemail.</p></section>
+      <section><h2>CristyBreathe and IdeaFlow</h2><p>I support organizational systems, marketing and growth planning, develop CristyBreathe’s scheduling tools and design IdeaFlow workflows for meeting notes and follow-up.</p></section>
+      <section><h2>Nona Neuropsychology</h2><p class="project-status">${html(role)} · 2026</p><p>I configured and tested the practice voicemail, documented administrative handoffs and translated practice needs into technical requirements.</p></section>
+      <section><h2>Independent software development</h2><p class="project-status">Independent Software Developer &amp; Systems Designer · 2026–present</p><p>I develop accessible web applications and private workspaces with a focus on open-source architecture, data ownership and reproducible testing.</p></section>
       <section><h2>Clinical responsibility and information privacy</h2><p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation and clinical decisions. My interest in long-lived information and secure software is independent research. Clinical and patient records stay outside portfolio demonstrations.</p></section>
       <p>${link("/resume/", "Read the updated résumé")} · ${link("/#contact", "Professional contact")}</p>
     </div>`;
@@ -166,64 +169,64 @@ function writing() {
 function about() {
   return `<article class="about"><div>${intro("About Devon", "I’m an independent researcher, software developer, writer and father.")}
     <div class="reading-width">
-      <p>My professional work is in nonclinical operations and technology at Nona Neuropsychology. My independent research direction is AI-assisted quantum cybersecurity, with computational cryptography as its mathematical foundation. I develop accessible software and write about mathematics, science and technology.</p>
-      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes biophysics research and independent mathematics instruction. I plan to return to UCF to deepen my mathematical training and contribute freely accessible educational resources as I learn.</p>
+      <p>My professional work spans business operations and technology for CristyBreathe and IdeaFlow, nonclinical operations and technology at Nona Neuropsychology, and independent software development. My independent research direction is AI-assisted quantum cybersecurity, with computational cryptography as its mathematical foundation. I develop accessible software and write about mathematics, science and technology.</p>
+      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes undergraduate biophysics research on neural systems and criticality at the University of Arkansas, mathematics tutoring through Superprof, and founding and leading The Bat Signal, a student organization for peer learning in mathematics and science. I plan to return to UCF to deepen my mathematical training and contribute freely accessible educational resources as I learn.</p>
       <p>Away from work I enjoy Formula One for the engineering, tending bonsai, playing chess and making things. ANEVUM is my family creative studio and original fiction universe.</p>
       <p>${link("/resume/", "Résumé")} · ${link("/#contact", "Contact")}</p>
     </div></div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></article>`;
 }
 
 export const resume = {
-  profile: "Nonclinical healthcare operations leader and independent developer with undergraduate mathematics and physics study, biophysics research experience and a focus on accessible software and long-term information security.",
+  profile: "Operations and technology lead with experience setting up practice workflows, designing internal tools, and developing accessible web applications. Background in mathematics, physics, and undergraduate biophysics research.",
   experience: [
-    [role, practice + " · 2026–Present", "Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
-    ["Independent Software Developer & Systems Designer", "2026–Present", "Design and develop web applications and private software systems with emphasis on open-source architecture, accessibility, reproducible testing, data ownership and release verification."],
+    ["Business Operations & Technology", "CristyBreathe and IdeaFlow", "Support organizational systems, marketing, and growth planning. Develop CristyBreathe’s scheduling tools and design IdeaFlow workflows for meeting notes and follow-up."],
+    [role + ", " + practice, "2026", "Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
+    ["Independent Software Developer & Systems Designer", "2026–present", "Develop accessible web applications and private workspaces with a focus on open-source architecture, data ownership, and reproducible testing."],
   ],
   research: [
-    "Independent research — Computational cryptography and post-quantum information security; current study of mathematical foundations, quantum computational threats and cryptographic migration.",
+    "Independent research — Study computational cryptography and post-quantum information security, with an emphasis on reproducible experiments and formal verification.",
     "University of Arkansas — Undergraduate Research Assistant, Biophysics (2022–2023). Supported literature review, model investigation and documentation in neural systems and criticality.",
     "Superprof — Independent Mathematics Tutor (from 2022). Individualized instruction in algebra, calculus and statistics; guided problem-solving and conceptual development.",
-    "The Bat Signal — Founder and president, mathematics and science student organization (2022–2023).",
+    "The Bat Signal — Founder & President (2022–2023). Led a student organization for peer learning in mathematics and science.",
   ],
   engineering: [
-    ["merit", "Merit", "Open-source Node.js engineering-integrity toolkit in development; review evidence and source-revision traceability."],
-    ["knowledge", "Knowledge", "Owner-controlled records platform in development; encrypted persistence, revision tracking and backup workflows."],
-    ["portfolio", "DevonAkins.com", "Portfolio web engineering; TypeScript, Vite, Three.js and Cloudflare Workers."],
+    ["knowledge", "DevonStation Knowledge", "Develop a self-hosted records platform with encryption, revision history, and backups."],
+    ["merit", "Merit", "Develop an open-source Node.js toolkit that ties review evidence to Git revisions."],
+    [null, "ANEVUM", "Founded a family creative studio for fiction, worldbuilding, and interactive projects."],
   ],
   education: [
     "Valencia College — Associate of Arts, General Studies (2021).",
     "University of Arkansas — Undergraduate mathematics coursework (2023–2024).",
     "University of Central Florida — Undergraduate physics coursework (2025–2026).",
-    "Selected coursework — Calculus I–II, linear algebra, probability and statistics.",
     "Former Florida EMT — Training completed 2018; credential expired 2022.",
   ],
-  capabilities: "Python · TypeScript/JavaScript · Node.js · SQL/SQLite · Git/GitHub · Cloudflare Workers · scientific computing · accessible web interfaces · secure software design",
+  capabilities: "Python · TypeScript · JavaScript · React · Node.js · SQL · SQLite · Git · GitHub · Cloudflare Workers",
 };
 
 function résumé() {
-  return `<article class="reading-width resume">${intro(name, role + ", " + practice, "Résumé · December 2026")}
+  return `<article class="reading-width resume">${intro(name, headline, "Résumé · December 10, 2026")}
     <p>Independent software developer · Computational cryptography research</p>
     <p>Central Florida · ${contact} · <a href="${github}">GitHub</a></p>
     <div class="resume-download"><div class="actions">
-      <a class="button primary" href="${pdf}" download="Devon_Akins_Resume_Application.pdf">Download application résumé (PDF)</a>
-      <a class="button" href="${printPdf}" download="Devon_Akins_Resume_Print.pdf">Download print edition (PDF)</a>
-    </div><p class="project-status">Application edition: no photograph. Print edition: monochrome portrait, designed for cotton paper.</p></div>
+      <a class="button primary" href="${pdf}" download="Devon_Akins_Resume_Application.pdf">Download application résumé (PDF) — earlier edition</a>
+      <a class="button" href="${printPdf}" download="Devon_Akins_Resume_Print.pdf">Download print edition (PDF) — earlier edition</a>
+    </div><p class="project-status">The profile below reflects the December 10 update. The two downloadable PDFs are previous editions and have not yet been synchronized with this revision.</p></div>
     <section><h2>Professional profile</h2><p>${html(resume.profile)}</p></section>
     <section><h2>Professional experience</h2>${resume.experience.map(([title,organization,description]) =>
       `<h3>${html(title)}</h3><p class="project-status">${html(organization)}</p><p>${html(description)}</p>`).join("")}</section>
     <section><h2>Research &amp; academic experience</h2><ul>${resume.research.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
-    <section><h2>Selected engineering work</h2><ul>${resume.engineering.map(([slug,title,description]) =>
-      `<li>${link("/engineering/#" + slug, title)} · ${html(description)}</li>`).join("")}</ul></section>
+    <section><h2>Selected projects</h2><ul>${resume.engineering.map(([slug,title,description]) =>
+      `<li>${slug ? link("/engineering/#" + slug, title) : html(title)} · ${html(description)}</li>`).join("")}</ul></section>
     <section><h2>Education &amp; technical foundation</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
     <section><h2>Technical capabilities</h2><p>${html(resume.capabilities)}</p></section>
   </article>`;
 }
 
 const pages = new Map([
-  ["/", ["Portfolio", "Devon Alan Akins: nonclinical healthcare operations, computational and post-quantum cryptography research, accessible software, writing and free education.", home]],
+  ["/", ["Portfolio", "Devon Alan Akins: business operations and technology, independent software development, computational and post-quantum cryptography research, writing and free education.", home]],
   ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", research]],
   [notePath, ["Why long-lived data needs cryptographic migration", "An independent study note on public-key transitions and the security lifetime of records.", migrationNote]],
-  ["/professional/", ["Professional", "Nonclinical operations and technology work at Nona Neuropsychology.", professional]],
+  ["/professional/", ["Professional", "Business operations and technology for CristyBreathe and IdeaFlow, nonclinical work at Nona Neuropsychology, and independent software development.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
   ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", writing]],
   ["/about/", ["About", "Devon Alan Akins’s background, research, engineering and personal interests.", about]],

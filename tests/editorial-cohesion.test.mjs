@@ -82,3 +82,19 @@ test("the lattice area, first basis cell and projected nodes agree with integer 
   }
   assert.throws(() => latticeModel(4), RangeError);
 });
+
+
+test("December 10 profile is consistent across the public editorial pages", () => {
+  const home = renderEditorialPage("/");
+  const professional = renderEditorialPage("/professional/");
+  const about = renderEditorialPage("/about/");
+  const cv = renderEditorialPage("/resume/");
+  const headline = "Business Operations &amp; Technology Lead, Independent Software Developer";
+  for (const page of [home, cv]) assert.ok(page.includes(headline));
+  for (const page of [home, professional, about, cv]) {
+    assert.ok(page.includes("CristyBreathe") && page.includes("IdeaFlow"));
+    assert.ok(page.includes("Nona Neuropsychology"));
+  }
+  for (const value of ["December 10, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "previous editions", "not yet been synchronized"]) assert.ok(cv.includes(value), value);
+  assert.doesNotMatch(cv, /Nona Neuropsychology · 2026–Present/);
+});
