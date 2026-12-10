@@ -28,7 +28,7 @@ const link = (href, label) => `<a class="text-link" href="${html(href)}">${html(
 const contact = `<a href="mailto:${email}">${email}</a>`;
 const nav = [
   ["/research/", "Research"], ["/professional/", "Professional"], ["/engineering/", "Engineering"],
-  ["/journal/", "Journal"], ["/about/", "About"], ["/#contact", "Contact"],
+  ["/journal/", "Journal"], ["/about/", "About"], ["/search/", "Search"],
 ];
 
 function navigation(path) {
@@ -44,7 +44,7 @@ function navigation(path) {
 function footer() {
   return `<footer class="site-footer"><div class="frame footer-inner">
     <a class="brand" href="/">${name}</a>
-    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/writing/">Writing</a><a href="/publications/">Publications</a><a href="${feedPaths.all}">RSS</a><a href="/#contact">Contact</a>
+    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/writing/">Writing</a><a href="/books/">Books</a><a href="/library/">Library</a><a href="/publications/">Publications</a><a href="/search/">Search</a><a href="${feedPaths.all}">RSS</a><a href="/#contact">Contact</a>
       <label class="appearance" hidden>Appearance <select aria-label="Appearance">
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select></label>
@@ -94,6 +94,8 @@ function home() {
       <h2>${html(migration.title)}</h2></div><div>
       <p>${html(migration.excerpt)}</p>
       ${link(notePath, "Read the study note")}<br>${link("/journal/", "Browse the journal")}</div></div></section>
+    <section class="frame two-column close"><div><p class="eyebrow">Author's study</p><h2>The Genius Idiot</h2></div><div><p>A manuscript in development, exploring judgment and the distance between understanding something and knowing how to live with it.</p>
+      <div class="actions"><a class="button primary" href="/books/the-genius-idiot/">Explore the book ${arrow}</a><a class="button" href="/library/">Reading library</a></div></div></section>
     <section class="frame two-column close" id="contact"><div><h2>Contact</h2></div>
       <div><p>Email ${contact} about software, research or writing. For appointments and referrals, use the practice’s own contact channels.</p>
       <p>${link(github, "GitHub profile")} · ${link("/about/", "About Devon")}</p>
@@ -115,18 +117,28 @@ function research() {
 }
 
 function migrationNote() {
-  return `<article class="reading-width note"><p>${link("/research/", "Research program")}</p>
+  return `<article class="reading-width note" data-reader><p>${link("/research/", "Research program")}</p>
     ${intro(migration.title, migration.excerpt, kindLabel(migration.kind))}
     <p class="publication-meta">By ${html(name)} · <time datetime="${html(migration.publishedAt)}">${html(displayDate(migration.publishedAt))}</time> · ${link("/publications/", "Publication index")}</p>
-    <section><h2>Start with what the system protects</h2>
+    <details class="reader-settings"><summary>Reading preferences</summary>
+      <p data-reader-nojs>The article is readable without scripts; adjustable reading preferences require JavaScript.</p>
+      <div data-reader-controls hidden class="reader-controls">
+        <label>Paper <select data-reader-paper><option value="system">Follow website</option><option value="light">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label>
+        <label>Text size <select data-reader-size><option value="regular">Default</option><option value="large">Large</option><option value="largest">Extra large</option></select></label>
+        <label>Reading width <select data-reader-width><option value="regular">Comfortable</option><option value="narrow">Compact</option><option value="wide">Wide</option></select></label>
+      </div></details>
+    <nav class="reader-contents" aria-label="Article contents"><p class="eyebrow">In this note</p><ol>
+      <li><a href="#security-lifetime">Start with what the system protects</a></li><li><a href="#primitives">Separate the primitives</a></li>
+      <li><a href="#reproduce">What I want to reproduce</a></li><li><a href="#references">References</a></li></ol></nav>
+    <section class="reader-body" id="security-lifetime"><h2>Start with what the system protects</h2>
       <p>Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
-    <section><h2>Separate the primitives</h2>
+    <section class="reader-body" id="primitives"><h2>Separate the primitives</h2>
       <p>A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
       <p>NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p></section>
-    <section><h2>What I want to reproduce</h2>
+    <section class="reader-body" id="reproduce"><h2>What I want to reproduce</h2>
       <p>My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
       <p>${link("/research/#lattice", "Explore the lattice model")}</p></section>
-    <section><h2>References</h2><ul>
+    <section class="reader-body" id="references"><h2>References</h2><ul>
       <li>${link("https://csrc.nist.gov/pubs/ir/8547/final", "NIST IR 8547 · Transition to Post-Quantum Cryptography Standards")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/203/final", "FIPS 203 · ML-KEM")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/204/final", "FIPS 204 · ML-DSA")}</li>
@@ -174,7 +186,7 @@ function journal() {
   return `${intro("Journal", "An independent collection of research notes, writing and educational work.", "Public reading room")}
     <section class="reading-width"><h2>Latest writing</h2>${publicationList(publications)}</section>
     <section class="reading-width"><h2>Follow the publication</h2><p>Subscribe through your preferred RSS reader. No account is required.</p>
-      <div class="actions"><a class="button primary" href="${feedPaths.all}">RSS feed ${arrow}</a><a class="button" href="/publications/">Publication index</a><a class="button" href="/writing/">Writing and manuscripts</a></div></section>`;
+      <div class="actions"><a class="button primary" href="${feedPaths.all}">RSS feed ${arrow}</a><a class="button" href="/publications/">Publication index</a><a class="button" href="/books/">Books and manuscripts</a><a class="button" href="/library/">Reading library</a></div></section>`;
 }
 
 function publicationIndex() {
@@ -185,12 +197,48 @@ function publicationIndex() {
       <p>${link(feedPaths.all, "All publications RSS")}</p></section>`;
 }
 
+function books() {
+  return `${intro("Books", "Original writing and manuscripts in development.", "Author's study")}
+    <section class="book-feature"><div class="book-stage" aria-hidden="true"><div class="book-volume"><span>DEVON ALAN AKINS</span><strong>The Genius Idiot</strong><span>MANUSCRIPT</span></div></div>
+      <div class="book-copy"><p class="eyebrow">In development</p><h2>The Genius Idiot</h2><p>A book about judgment and the distance between understanding something and knowing how to live with it.</p>
+      <p class="project-status">Typographic study · not the final cover</p>${link("/books/the-genius-idiot/", "About the manuscript")}</div></section>
+    <section class="reading-width"><h2>Other writing</h2><p><em>Trans Cosmic</em> is speculative fiction in development.</p><p>${link("/journal/", "Read public writing")}</p></section>`;
+}
+
+function geniusIdiot() {
+  return `${intro("The Genius Idiot", "A manuscript about judgment and the distance between understanding something and knowing how to live with it.", "Book · in development")}
+    <section class="reading-width"><h2>Publication status</h2><p>The manuscript is in development. No release date, excerpt, or purchase link has been announced here.</p>
+    <p>${link("/books/", "Back to books")} · ${link("/journal/", "Public writing")} · ${link(feedPaths.all, "Subscribe to published updates")}</p></section>`;
+}
+
+function library() {
+  return `${intro("Library", "A space for reading, references and the connections between ideas.", "Reading room")}
+    <section class="reading-width"><h2>Reading collection</h2><p>No reviewed public reading entries have been released yet.</p>
+    <p>Reading records will appear here after their titles, editions and order have been confirmed.</p></section>
+    <section class="reading-width"><h2>Explore public study notes</h2>${publicationList(publications)}
+    <p>${link("/journal/", "Journal")} · ${link("/books/", "Books")}</p></section>`;
+}
+
+function searchPage() {
+  // This directory is built exclusively from the existing public renderer map.
+  // Do not index drafts, private routes, repository data, or live activity.
+  const records = [...pages].filter(([path]) => path !== "/404/" && path !== "/search/");
+  return `${intro("Search", "Find public pages, research notes and books. Queries stay in this browser.", "Explore the publication")}
+    <section class="reading-width" data-search-directory>
+      <div class="search-controls" data-search-controls hidden><label for="site-query">Search public titles and descriptions</label>
+      <input id="site-query" type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Try cryptography, books or engineering">
+      <p role="status" data-search-count class="project-status"></p></div>
+      <h2>Public directory</h2><div class="publication-list">${records.map(([path, [title, description]]) =>
+        `<article class="publication-card" data-search-entry><h3>${link(path, title)}</h3><p>${html(description)}</p></article>`).join("")}</div>
+      <p data-search-empty hidden>No matching public pages. Try another search term.</p></section>`;
+}
+
 function writing() {
   return `${intro("Writing", "Freely accessible technical education, research notes and creative manuscripts.")}
     <div class="reading-width">
       <section><h2>Available to read</h2><p>${link("/journal/", "Browse the journal")} · ${link("/publications/", "Publication index")} · ${link(feedPaths.all, "RSS")}</p>${publicationList(publications)}</section>
       <section><h2>Educational mission</h2><p>I want to share what I learn through worked mathematical examples, reproducible code, honest accounts of failed experiments and accessible explanations. Future papers and educational books will distinguish established results from original hypotheses.</p></section>
-      <section><h2>Manuscripts in progress</h2><p><em>The Genius Idiot</em> explores judgment and the distance between understanding something and knowing how to live with it. <em>Trans Cosmic</em> is speculative fiction in development.</p></section>
+      <section><h2>Manuscripts in progress</h2><p>${link("/books/", "Author’s study")}</p><p><em>The Genius Idiot</em> explores judgment and the distance between understanding something and knowing how to live with it. <em>Trans Cosmic</em> is speculative fiction in development.</p></section>
     </div>`;
 }
 
@@ -259,6 +307,10 @@ const pages = new Map([
   ["/professional/", ["Professional", "Business operations and technology for CristyBreathe and IdeaFlow, nonclinical work at Nona Neuropsychology, and independent software development.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
   ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", writing]],
+  ["/books/", ["Books", "Original books and manuscripts in development.", books]],
+  ["/books/the-genius-idiot/", ["The Genius Idiot", "A manuscript in development about judgment and understanding.", geniusIdiot]],
+  ["/library/", ["Library", "Reading collection and public study notes.", library]],
+  ["/search/", ["Search", "Find public pages, research notes and books.", searchPage]],
   ["/about/", ["About", "Devon Alan Akins’s background, research, engineering and personal interests.", about]],
   ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<p>${link("/", "Return to the portfolio")}</p>`]],
