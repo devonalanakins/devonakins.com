@@ -33,6 +33,14 @@ def inspect_page(page, origin, path, width):
     assert measured["actual"] <= measured["viewport"] + 1, (path, width, measured)
     assert measured["font"] and measured["anchors"], (path, measured)
     if path == "/":
+        # The redesigned shared shell must render native-style headings and
+        # actual rounded, distinct surfaces, not merely declare design tokens.
+        cards = page.locator(".directions article")
+        expect(cards).to_have_count(3)
+        for card in cards.all():
+            assert card.evaluate("el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20")
+            assert card.evaluate("el => getComputedStyle(el).borderTopWidth === '1px'")
+        assert page.locator(".hero h1").evaluate("el => getComputedStyle(el).fontFamily.includes('system-ui')")
         portrait = page.locator(".hero-portrait img")
         expect(portrait).to_have_count(1)
         expect(portrait).to_be_visible()
