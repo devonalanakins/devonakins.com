@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { publicPages } from "../src/public-portfolio.mjs";
 import { editorialPaths } from "../src/editorial/pages.mjs";
 import { editorialRedirects } from "../src/editorial/routes.mjs";
+import { feedPaths, renderRss } from "../src/editorial/publications.mjs";
 import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
 import worker from "../.release/worker.mjs";
 import { readPublicPage } from "./read-public-release-page.mjs";
@@ -86,7 +87,22 @@ if (isEditorial) {
     "/professional/devon-resume-headshot.webp", "/editorial/workbench.webp"])
     assert.equal((await get(path)).status, 404, path);
   assert.equal((await get("/resume.pdf")).status, 200);
+  for (const [category, path] of Object.entries(feedPaths)) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type") || "", /^application\/rss\+xml/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(await response.text(), renderRss(category));
+    const head = await get(path, {method: "HEAD"});
+    assert.equal(head.status, 200, path);
+    assert.equal(await head.text(), "");
+    assert.equal(head.headers.get("content-type"), response.headers.get("content-type"));
+  }
+  for (const path of ["/journal/private-draft/", "/feeds/private.xml"])
+    assert.equal((await get(path)).status, 404, path);
 } else {
+  for (const path of ["/journal/", "/publications/", ...Object.values(feedPaths)])
+    assert.equal((await get(path)).status, 404, path);
   assert.match(await (await get("/research/psychopharmacology/?h=2")).text(), /25.00%/);
 }
 const resume = await (await get("/resume/")).text();
