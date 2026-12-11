@@ -34,12 +34,17 @@ async function walk(dir) {
 // Keep retired generated imagery in source history, but do not publish it
 // as accessible assets in the approved 2D laboratory variant. V4 and all
 // other design variants retain their original assets and behavior.
-if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
-  await rm("dist/professional/cinematic",{recursive:true,force:true});
-  execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
-}
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
+if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
+  await rm("dist/professional/cinematic",{recursive:true,force:true});
+  if (editorial) {
+    // Remove generated public assets only. Retain archive source and storage.
+    await rm("dist/christmas",{recursive:true,force:true});
+  } else {
+    execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
+  }
+}
 let editorialStaticPaths;
 const { feedPaths } = await import("../src/editorial/publications.mjs");
 // Feed paths are reserved for the editorial variant, including on repeated builds.
