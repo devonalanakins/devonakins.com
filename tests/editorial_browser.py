@@ -38,10 +38,16 @@ def inspect_page(page, origin, path, width, *, status=200):
       viewport: document.documentElement.clientWidth,
       font: [...document.fonts].some(face => face.family.includes("Source Serif 4") && face.status === "loaded"),
       anchors: [...document.querySelectorAll('a[href^="#"]')].every(a =>
-        document.getElementById(a.hash.slice(1)))
+        document.getElementById(a.hash.slice(1))),
+      footerBrandLines: (() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(".footer-inner > .brand"));
+        return new Set([...range.getClientRects()].map(rect => rect.top)).size;
+      })()
     })""")
     assert measured["actual"] <= measured["viewport"] + 1, (path, width, measured)
     assert measured["font"] and measured["anchors"], (path, measured)
+    assert measured["footerBrandLines"] == 1, (path, width, measured)
     if path == "/":
         # The redesigned shared shell must render native-style headings and
         # actual rounded, distinct surfaces, not merely declare design tokens.

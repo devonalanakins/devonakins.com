@@ -199,7 +199,7 @@ a { color: var(--link); text-underline-offset: .23em; }
 .lattice-study figcaption { color: var(--night-muted); margin-top: .55em; font: .83rem/1.45 var(--sans); }
 .site-footer { background: var(--navy); color: var(--night-text); --link: var(--blue); }
 .site-footer a { color: inherit; }
-.footer-inner { padding-block: 28px 17px; display: grid; grid-template-columns: 1fr auto; gap: .85rem 1.4rem; }
+.footer-inner { padding-block: 28px 17px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .85rem 1.4rem; }
 .footer-inner > .brand { font-size: 1.35rem; }
 .footer-links, .footer-secondary { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
 .footer-secondary { border-top: 1px solid #42596d; grid-column: 1/-1; justify-content: space-between; padding-top: 10px; }

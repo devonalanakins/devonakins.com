@@ -13,7 +13,7 @@ const outcomes = new Map([...document.querySelectorAll("[data-lattice-outcome]")
   .map(outcome => [Number(outcome.dataset.latticeOutcome), outcome.textContent]));
 let transition;
 reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) transition?.cancel(); });
-function updateLattice() {
+function updateLattice(reset = false) {
   if (!outcomes.has(slider.valueAsNumber)) return;
   const model = latticeModel(slider.valueAsNumber - 2);
   cell.setAttribute("points", model.cell);
@@ -29,11 +29,12 @@ function updateLattice() {
   slider.setAttribute("aria-valuetext", reading.textContent);
   transition?.cancel();
   transition = animateFeedback(points, [{opacity: .62}, {opacity: 1}]);
+  controls.dispatchEvent(new CustomEvent("latticechange", {detail: {model, reset}}));
 }
-slider.addEventListener("input", updateLattice);
+slider.addEventListener("input", () => updateLattice());
 controls.querySelector("[data-lattice-reset]")?.addEventListener("click", () => {
   slider.value = slider.defaultValue;
-  updateLattice();
+  updateLattice(true);
 });
 if ([2, 3, 4, 5].every(value => outcomes.get(value)?.trim())) {
   slider.setAttribute("aria-valuetext", outcomes.get(2));

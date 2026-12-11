@@ -147,17 +147,11 @@ controls.addEventListener("click", event => {
   if (command) changeView(command.dataset.camera);
 });
 if (research) {
-  const update = () => {
-    renderer?.update(model());
-    schedule();
-  };
-  slider.addEventListener("input", update);
-  document.querySelector("[data-lattice-reset]").addEventListener("click", () => {
-    // The basis control and its static SVG can initialize in either module order.
-    queueMicrotask(() => {
-      update();
-      changeView("reset", true);
-    });
+  slider.closest("[data-lattice-controls]").addEventListener("latticechange", event => {
+    const {model, reset} = event.detail;
+    renderer?.update(model);
+    if (reset) changeView("reset", true);
+    else schedule();
   });
 }
 

@@ -37,6 +37,7 @@ class Element {
     for (const listener of this.listeners.get(type) ?? []) listener(event);
     return event;
   }
+  dispatchEvent(event) { this.fire(event.type, {detail: event.detail}); }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
   hasAttribute(name) { return this.attributes.has(name); }
@@ -354,7 +355,7 @@ function latticeFixture(values = new Map([[2,"面积十"], [3,"面积九"], [4,"
   document.lists.set("[data-lattice-vector]", [new Element(), new Element()]);
   document.lists.set("[data-lattice-outcome]", [...values].map(([b,text]) => Object.assign(new Element(text), {dataset:{latticeOutcome:String(b)}})));
   document.createElementNS = () => new Element();
-  runInNewContext(interactive, {document, latticeModel, animateFeedback() {}, reducedMotion: Object.assign(new Element(), {matches:true})});
+  runInNewContext(interactive, {document, latticeModel, CustomEvent, animateFeedback() {}, reducedMotion: Object.assign(new Element(), {matches:true})});
   return {controls, slider, reading, cell, points};
 }
 
