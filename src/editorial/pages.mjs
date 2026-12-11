@@ -1,8 +1,8 @@
 import { approvedLaboratoryProjects } from "../publication-manifest.mjs";
 import { heroLattice, latticeStudy } from "./studies.mjs";
 import { publications, feedPaths, displayDate, kindLabel } from "./publications.mjs";
-import { languageTargets } from "./languages.mjs";
-import { approvedEditions, indexEditions, renderReviewedEdition } from "./editions.mjs";
+import { languageTargets, languageFor } from "./languages.mjs";
+import { approvedEditions, editionSource, indexEditions, renderReviewedEdition, validateEditionSource } from "./editions.mjs";
 
 const origin = "https://devonakins.com";
 const name = "Devon Alan Akins";
@@ -39,7 +39,7 @@ const utilityIcons = {
   appearance: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>',
 };
 const utilityLink = (href, label, icon, path) =>
-  `<a class="header-utility" href="${html(href)}" aria-label="${label}"${href === path ? ' aria-current="page"' : ""}>
+  `<a class="header-utility" href="${html(href)}" aria-label="${label}"${icon === "languages" ? " data-language-switch" : ""}${href === path ? ' aria-current="page"' : ""}>
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">${utilityIcons[icon]}</svg></a>`;
 
 function navigation(path) {
@@ -91,7 +91,7 @@ function hero() {
       <p class="hero-role">${html(headline)}</p>
       <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
-      <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden>Play lattice motion</button>
+      <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden><span data-hero-play>Play lattice motion</span><span data-hero-stop hidden>Stop lattice motion</span></button>
       </div>
       <figure class="hero-portrait">${portraitImage("(max-width: 760px) min(67vw, 250px), (max-width: 1100px) 34vw, 406px", true)}</figure>
     </div>
@@ -156,12 +156,12 @@ function migrationNote() {
       <li><a href="#security-lifetime">Start with what the system protects</a></li><li><a href="#primitives">Separate the primitives</a></li>
       <li><a href="#reproduce">What I want to reproduce</a></li><li><a href="#references">References</a></li></ol></nav>
     <section class="reader-body" id="security-lifetime"><h2>Start with what the system protects</h2>
-      <p data-reader-paragraph>Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
+      <p data-reader-paragraph id="retention-horizon">Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
     <section class="reader-body" id="primitives"><h2>Separate the primitives</h2>
-      <p data-reader-paragraph>A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
-      <p data-reader-paragraph>NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p></section>
+      <p data-reader-paragraph id="quantum-assumptions">A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
+      <p data-reader-paragraph id="primitive-roles">NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p></section>
     <section class="reader-body" id="reproduce"><h2>What I want to reproduce</h2>
-      <p data-reader-paragraph>My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
+      <p data-reader-paragraph id="reproduction-scope">My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
       <p>${link("/research/#lattice", "Explore the lattice model")}</p></section>
     <section class="reader-body" id="references"><h2>References</h2><ul>
       <li>${link("https://csrc.nist.gov/pubs/ir/8547/final", "NIST IR 8547 · Transition to Post-Quantum Cryptography Standards")}</li>
@@ -216,7 +216,7 @@ function directoryControls(id, label, example, categories = []) {
       <select id="${id}-category" data-search-category><option value="">All categories</option>
       ${categories.map(([key, value]) => `<option value="${key}">${value}</option>`).join("")}</select></div>` : ""}
     <button type="button" class="filter-reset" data-search-clear>Clear</button></div>
-    <p role="status" data-search-count class="project-status"></p></div>`;
+    <p role="status" data-search-count class="project-status"><span data-search-label>Results</span>: <span data-search-total></span></p></div>`;
 }
 
 function journal() {
@@ -268,7 +268,7 @@ function library() {
     <p>${link("/journal/", "Journal")} · ${link("/books/", "Books")}</p></section>`;
 }
 
-function searchPage() {
+function searchPage(editions) {
   // This directory is built exclusively from the existing public renderer map.
   // Do not index drafts, private routes, repository data, or live activity.
   const category = path => path.startsWith("/research/") ? "research" :
@@ -284,35 +284,37 @@ function searchPage() {
     <section class="reading-width" data-search-directory>
       ${directoryControls("site-query", "Search public titles and descriptions", "Try cryptography, books or engineering", [["research", "Research"], ["writing", "Writing and reading"], ["work", "Professional and engineering"], ["site", "Site information"]])}
       <h2>Public directory</h2><div class="publication-list">${records.map(({path, title, description, type, locale}) =>
-        `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto"><h3>${link(path, title)}</h3><p>${html(description)}</p></article>`).join("")}</div>
+        `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto" translate="no"><h3>${link(path, title)}</h3><p>${html(description)}</p></article>`).join("")}</div>
       <p data-search-empty hidden>No matching public pages. Try another search term.</p></section>`;
 }
 
-function languagesPage() {
+function languagesPage(editions) {
   const originalPaths = [...pages.keys()].filter(path => path !== "/404/" && path !== "/languages/");
   return `${intro("Languages", "Find the original and reviewed language editions of this publication.", "Reading across languages")}
     <div class="locale-intro"><p>English is the original edition. A translation becomes available after review against the matching source revision.</p>
-    <p><a data-language-original href="/">Open the English original</a></p></div>
+    <p><a data-language-original href="/" hreflang="en">Open the English original</a></p></div>
     <section data-search-directory data-language-directory>
       ${directoryControls("language-query", "Search languages by name", "Try Deutsch, العربية or Korean")}
       <h2>Language directory</h2>
       <p class="publication-meta">Course references checked December 10, 2026. Course listings and this site’s editions are tracked separately.</p>
       <ul class="locale-grid">${languageTargets.map(target => {
         const matches = [...editions.values()].filter(edition => edition.locale === target.locale);
-        const status = target.locale === "en" ? "English original" : matches.length ? "Reviewed editions available" : "Translation unavailable";
+        const total = pages.size - 1;
+        const available = target.locale === "en" ? total : matches.length;
+        const status = target.locale === "en" ? "English original" : matches.length === total ? "Complete reviewed edition" : matches.length ? "Some reviewed pages available" : "Translation unavailable";
         const catalog = target.catalogStatus === "listed" ? "Course listing" : "Course availability unconfirmed";
-        return `<li class="locale-entry" data-search-entry>
-          <h3 lang="${html(target.locale)}" dir="${target.dir}">${html(target.autonym)}</h3>
+        return `<li class="locale-entry" data-search-entry data-translation-id="language-${html(target.locale)}">
+          <h3 lang="${html(target.locale)}" dir="${target.dir}" translate="no">${html(target.autonym)}</h3>
           <p>${html(target.name)} <span class="locale-code">${html(target.locale)}</span></p>
-          <p class="locale-status">${status}</p>
-          ${matches.map(edition => `<p><a lang="${html(edition.locale)}" dir="${target.dir}" href="${html(edition.route)}">${html(edition.title)}</a></p>`).join("")}
+          <p class="locale-status">${status}</p><p class="locale-coverage">${available} of ${total} pages available</p>
+          ${matches.map(edition => `<p><a lang="${html(edition.locale)}" dir="${target.dir}" translate="no" href="${html(edition.route)}">${html(edition.title)}</a></p>`).join("")}
           <a class="locale-source" href="${html(target.source)}">${catalog} <span class="visually-hidden">for ${html(target.name)}</span></a>
         </li>`;
       }).join("")}</ul>
       <p data-search-empty hidden>No languages match your search.</p>
     </section>
     <details class="original-directory"><summary>All pages in English</summary><ul>
-      ${originalPaths.map(path => `<li><a data-language-path href="${html(path)}">${html(pages.get(path)[0])}</a></li>`).join("")}
+      ${originalPaths.map(path => `<li><a data-language-path href="${html(path)}" lang="en" dir="ltr" translate="no">${html(pages.get(path)[0])}</a></li>`).join("")}
     </ul></details>`;
 }
 
@@ -403,10 +405,8 @@ const pages = new Map([
 for (const record of publications) {
   if (!pages.has(record.path)) throw new Error("Approved publication has no public renderer: " + record.id);
 }
-const editions = indexEditions(approvedEditions, pages);
-export const editorialPaths = new Set([...pages.keys(), ...editions.keys()]);
-
-function renderOriginalPage(path, review) {
+function renderOriginalPage(path, review, editions) {
+  if (!pages.has(path)) throw new RangeError("Unknown editorial source route: " + path);
   const [title, description, render] = pages.get(path);
   const fullTitle = title + " · " + name;
   return `<!doctype html>
@@ -427,28 +427,108 @@ ${path === "/404/" ? "" : `<link rel="alternate" type="application/rss+xml" titl
 ${path === "/research/" ? '<script type="module" src="/src/editorial/interactive.js"></script>' : ""}
 </head>
 <body><a class="skip" href="#main-content">Skip to content</a>${navigation(path)}
-<main id="main-content" tabindex="-1">${path === "/" ? render() : `<div class="frame detail-content">${render()}</div>`}</main>
+<main id="main-content" tabindex="-1">${path === "/" ? render(editions) : `<div class="frame detail-content">${render(editions)}</div>`}</main>
 ${footer()}</body></html>`;
 }
 
-export function renderEditorialPage(path, { review = false } = {}) {
-  const edition = editions.get(path);
-  const original = edition?.sourcePath ?? path;
-  let page = renderOriginalPage(original, review);
-  if (edition) {
-    page = renderReviewedEdition(page, edition, editions)
-      .replace(`property="og:url" content="${origin + original}"`, `property="og:url" content="${origin + path}"`)
-      .replace(`rel="canonical" href="${origin + original}"`, `rel="canonical" href="${origin + path}"`);
-    if (edition.parallelLabel && original === notePath) page = page.replace(
-      '<nav class="reader-contents"', `<label class="parallel-control" data-parallel-control hidden>
-        <input type="checkbox" data-parallel-toggle> ${html(edition.parallelLabel)}</label><nav class="reader-contents"`,
-    );
-    page = page.replace('<main id="main-content" tabindex="-1">', `<main id="main-content" tabindex="-1">
-      <div class="frame edition-return"><a href="${html(original)}" lang="en">Read the English original</a></div>`);
+// Authoring only: render the exact English source against a proposed public
+// catalog. This exposes no localized routes, translation text, or build API.
+// Search/language pages can therefore be translated before their planned
+// edition records have been approved; publication still uses the factory below.
+export function prepareEditorialSource(path, plans = []) {
+  if (!pages.has(path) || path === "/404/" || !Array.isArray(plans))
+    throw new Error("Invalid editorial source plan");
+  const planned = new Map();
+  const text = (value, limit) => typeof value === "string" && value.trim() === value &&
+    value.length > 0 && value.length <= limit && value.isWellFormed() &&
+    !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value);
+  for (const plan of plans) {
+    if (!plan || Object.getPrototypeOf(plan) !== Object.prototype ||
+        Object.keys(plan).sort().join(",") !== "description,locale,sourcePath,title" ||
+        !languageFor(plan.locale) || plan.locale === "en" || !pages.has(plan.sourcePath) || plan.sourcePath === "/404/" ||
+        !text(plan.title, 200) || !text(plan.description, 600)) throw new Error("Invalid editorial source plan");
+    const route = "/editions/" + plan.locale.toLowerCase() + plan.sourcePath;
+    if (planned.has(route)) throw new Error("Duplicate editorial source plan");
+    planned.set(route, {...plan, route});
   }
-  const alternatives = [...editions.values()].filter(item => item.sourcePath === original);
-  if (!alternatives.length) return page;
-  const references = [["en", original], ["x-default", original], ...alternatives.map(item => [item.locale, item.route])];
-  return page.replace("</head>", references.map(([locale, href]) =>
-    `<link rel="alternate" hreflang="${html(locale)}" href="${html(origin + href)}">`).join("\n") + "\n</head>");
+  const editions = new Map([...planned].sort(([a], [b]) => a.localeCompare(b, "en")));
+  return renderOriginalPage(path, false, editions);
 }
+
+// All editions are validated before a route, search result, sitemap entry, or
+// language link can be exposed. Factories let tests use synthetic reviewed data
+// without mutating the production manifest or publishing a fixture.
+export function createEditorialSite(records = approvedEditions) {
+  const editions = new Map([...indexEditions(records, pages)].sort(([a], [b]) => a.localeCompare(b, "en")));
+  const source = path => renderOriginalPage(path, false, editions);
+  for (const edition of editions.values()) validateEditionSource(source(edition.sourcePath), edition);
+  const paths = new Set([...pages.keys(), ...editions.keys()]);
+  const alternatives = original => [...editions.values()].filter(item => item.sourcePath === original);
+  const references = original => [["en", original], ["x-default", original],
+    ...alternatives(original).map(item => [item.locale, item.route])];
+
+  function render(path, { review = false } = {}) {
+    const edition = editions.get(path);
+    const original = edition?.sourcePath ?? path;
+    let page = renderOriginalPage(original, review, editions);
+    if (edition) {
+      page = renderReviewedEdition(page, edition, editions, pages)
+        .replace(`property="og:url" content="${origin + original}"`, `property="og:url" content="${origin + path}"`)
+        .replace(`rel="canonical" href="${origin + original}"`, `rel="canonical" href="${origin + path}"`);
+      if (edition.parallelLabel && original === notePath) {
+        page = page.replace('class="reading-width note" data-reader', 'class="reading-width note" data-reader data-parallel')
+          .replace('<nav class="reader-contents"', `<label class="parallel-control" data-parallel-control hidden>
+            <input type="checkbox" data-parallel-toggle checked> ${html(edition.parallelLabel)}</label><nav class="reader-contents"`);
+      }
+      page = page.replace('<main id="main-content" tabindex="-1">', `<main id="main-content" tabindex="-1">
+        <div class="frame edition-return"><a href="${html(original)}" lang="en" dir="ltr">Read the English original</a>${page.includes("data-edition-fallback") ? '<p class="edition-fallback-help" lang="en" dir="ltr">EN links open pages in English.</p>' : ""}</div>`);
+    }
+    if (!alternatives(original).length) return page;
+    return page.replace("</head>", references(original).map(([locale, href]) =>
+      `<link rel="alternate" hreflang="${html(locale)}" href="${html(origin + href)}">`).join("\n") + "\n</head>");
+  }
+
+  function sitemap() {
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
+      [...paths].filter(path => path !== "/404/").map(path => {
+        const original = editions.get(path)?.sourcePath ?? path;
+        const alternates = alternatives(original).length ? references(original).map(([locale, href]) =>
+          `<xhtml:link rel="alternate" hreflang="${html(locale)}" href="${html(origin + href)}"/>`).join("") : "";
+        return `<url><loc>${html(origin + path)}</loc>${alternates}</url>`;
+      }).join("") + "</urlset>";
+  }
+
+  function coverage() {
+    const originals = [...pages.keys()].filter(path => path !== "/404/");
+    return {
+      schemaVersion: 1,
+      originalLocale: "en",
+      originalRoutes: originals.length,
+      approvedTranslatedRoutes: editions.size,
+      completeTranslatedLocales: languageTargets.filter(target => target.locale !== "en" &&
+        originals.every(path => alternatives(path).some(edition => edition.locale === target.locale))).map(target => target.locale),
+      locales: languageTargets.map(target => ({
+        locale: target.locale, name: target.name, dir: target.dir,
+        courseCatalog: { status: target.catalogStatus, source: target.source, checked: target.checked },
+        availablePages: target.locale === "en" ? originals.length : [...editions.values()].filter(edition => edition.locale === target.locale).length,
+        totalPages: originals.length,
+      })),
+      routes: originals.map(path => ({
+        sourcePath: path, sourceRevision: editionSource(source(path)).revision,
+        editions: languageTargets.map(target => {
+          const edition = alternatives(path).find(item => item.locale === target.locale);
+          return { locale: target.locale, status: target.locale === "en" ? "original" : edition ? "reviewed" : "unavailable",
+            route: target.locale === "en" ? path : edition?.route ?? null, original: path };
+        }),
+      })),
+    };
+  }
+  return Object.freeze({ get paths() { return new Set(paths); }, render, source, sitemap, coverage });
+}
+
+const editorialSite = createEditorialSite();
+export const editorialPaths = editorialSite.paths;
+export const renderEditorialPage = editorialSite.render;
+export const renderEditorialSource = editorialSite.source;
+export const renderEditorialSitemap = editorialSite.sitemap;
+export const editorialCoverage = editorialSite.coverage;

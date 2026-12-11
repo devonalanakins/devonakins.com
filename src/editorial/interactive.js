@@ -6,10 +6,15 @@ const cell = document.querySelector("[data-lattice-cell]");
 const points = document.querySelector("[data-lattice-points]");
 const reading = document.querySelector("[data-lattice-reading]");
 const vectors = document.querySelectorAll("[data-lattice-vector]");
+// The four outcomes are first-party rendered text, so an approved edition
+// covers every announced state as well as the initial static explanation.
+const outcomes = new Map([...document.querySelectorAll("[data-lattice-outcome]")]
+  .map(outcome => [Number(outcome.dataset.latticeOutcome), outcome.textContent]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let transition;
 reduced.addEventListener("change", () => { if (reduced.matches) transition?.cancel(); });
 slider.addEventListener("input", () => {
+  if (!outcomes.has(slider.valueAsNumber)) return;
   const model = latticeModel(slider.valueAsNumber - 2);
   cell.setAttribute("points", model.cell);
   points.replaceChildren(...model.points.map(([x, y]) => {
@@ -20,8 +25,12 @@ slider.addEventListener("input", () => {
     return dot;
   }));
   vectors.forEach((vector, index) => vector.setAttribute("d", model.basis[index]));
-  reading.textContent = `Basis vectors (4, 1) and (${model.b}, 3). Cell area ${model.area} square units.`;
+  reading.textContent = outcomes.get(model.b);
+  slider.setAttribute("aria-valuetext", reading.textContent);
   transition?.cancel();
   if (!reduced.matches) transition = points.animate([{opacity: .62}, {opacity: 1}], {duration: 170, easing: "ease-out"});
 });
-controls.hidden = false;
+if ([2, 3, 4, 5].every(value => outcomes.get(value)?.trim())) {
+  slider.setAttribute("aria-valuetext", outcomes.get(2));
+  controls.hidden = false;
+}

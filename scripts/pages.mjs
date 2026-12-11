@@ -1,4 +1,4 @@
-import { editorialPaths, renderEditorialPage } from "../src/editorial/pages.mjs";
+import { editorialPaths, renderEditorialPage, renderEditorialSitemap } from "../src/editorial/pages.mjs";
 import {FIELDNOTES} from "../src/professional/fieldnotes.mjs";
 // Recreate the checked-in identity assets with the current site palette for every build.
 import "./assets.mjs";
@@ -140,12 +140,11 @@ for (const path of all) {
 }
 await writeFile(
   "public/sitemap.xml",
+  editorial ? renderEditorialSitemap() :
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    (editorial
-      ? [...editorialPaths]
-      : [...all, ...(laboratoryCandidate ? ["/christmas/"] : [])])
+    [...all, ...(laboratoryCandidate ? ["/christmas/"] : [])]
       .filter((path) => path !== "/404/" &&
-        (editorial || !laboratoryCandidate || !Object.hasOwn(LABORATORY_REDIRECTS, path)))
+        (!laboratoryCandidate || !Object.hasOwn(LABORATORY_REDIRECTS, path)))
       .map((path) => '<url><loc>https://devonakins.com' + path + "</loc></url>")
       .join("") +
     "</urlset>",

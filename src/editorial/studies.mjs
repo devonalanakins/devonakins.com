@@ -50,6 +50,7 @@ export function latticePoints(points) {
 
 export function latticeStudy() {
   const model = latticeModel();
+  const reading = state => `Basis vectors (4, 1) and (${state.b}, 3). Cell area ${state.area} square units.`;
   return `<section class="lattice-study" id="lattice" aria-labelledby="lattice-heading">
     <div class="lattice-copy"><h2 id="lattice-heading">How a basis builds a lattice</h2>
     <p>Take every integer combination of two vectors. The resulting points form a lattice. The outlined fundamental cell has these vectors for sides.</p>
@@ -71,7 +72,11 @@ export function latticeStudy() {
         <label for="lattice-basis">Horizontal component of the second vector</label>
         <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2" aria-describedby="lattice-explanation">
       </div>
-      <p class="lattice-reading" role="status" data-lattice-reading>Basis vectors (4, 1) and (2, 3). Cell area 10 square units.</p>
+      <p id="lattice-reading" class="lattice-reading" role="status" data-lattice-reading>${reading(model)}</p>
+      <div data-lattice-outcomes hidden>${[0, 1, 2, 3].map(shift => {
+        const state = latticeModel(shift);
+        return `<p id="lattice-outcome-${state.b}" data-lattice-outcome="${state.b}">${reading(state)}</p>`;
+      }).join("")}</div>
       <p id="lattice-explanation">Keep the first vector at (4, 1) and change the horizontal component of the second vector (b, 3) from 2 to 5.</p>
       <p>Cell area is the absolute determinant: |4 × 3 − 1 × b| = |12 − b| square units. A smaller cell means more lattice points per unit area.</p>
       <p>This is a two-dimensional geometry model, not a cryptographic security estimate or a quantum simulation.</p>

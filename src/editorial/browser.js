@@ -53,7 +53,14 @@ function setOrbit(playing) {
   if (!orbitToggle) return;
   depth.classList.toggle("orbit-playing", playing);
   orbitToggle.setAttribute("aria-pressed", String(playing));
-  orbitToggle.textContent = playing ? "Stop lattice motion" : "Play lattice motion";
+  // Both labels are reviewed source units. Keep their translated DOM text
+  // instead of replacing it with an English string after an interaction.
+  const playLabel = orbitToggle.querySelector("[data-hero-play]");
+  const stopLabel = orbitToggle.querySelector("[data-hero-stop]");
+  if (playLabel && stopLabel) {
+    playLabel.hidden = playing;
+    stopLabel.hidden = !playing;
+  }
 }
 if (orbitToggle && orbit) {
   function updateMotionPreference() {
@@ -98,11 +105,13 @@ addEventListener("resize", schedule, { passive: true });
 schedule();
 
 // Local search indexes only the explicitly rendered public directory.
+const resultNumbers = new Intl.NumberFormat(root.lang || "en");
 for (const directory of document.querySelectorAll("[data-search-directory]")) {
   const controls = directory.querySelector("[data-search-controls]");
   const input = directory.querySelector("[data-search-query]");
   const category = directory.querySelector("[data-search-category]");
   const count = directory.querySelector("[data-search-count]");
+  const total = count.querySelector("[data-search-total]");
   const empty = directory.querySelector("[data-search-empty]");
   const normalize = value => value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").toLowerCase();
   const entries = [...directory.querySelectorAll("[data-search-entry]")].map(element => ({
@@ -118,7 +127,8 @@ for (const directory of document.querySelectorAll("[data-search-directory]")) {
       if (match) matches++;
     }
     empty.hidden = matches !== 0;
-    count.textContent = matches + (matches === 1 ? " result" : " results");
+    // A fixed, translated "Results" label avoids assuming English plural rules.
+    total.textContent = resultNumbers.format(matches);
   }
   input.addEventListener("input", filter);
   input.addEventListener("search", filter);
@@ -133,14 +143,20 @@ for (const directory of document.querySelectorAll("[data-search-directory]")) {
   filter();
 }
 
-const languageLink = header.querySelector('a[href^="/languages/?from="]');
+const languageLink = header.querySelector("[data-language-switch]");
 if (languageLink) {
-  const anchor = location.hash.slice(1);
-  if (/^[a-z0-9-]{1,80}$/.test(anchor) && document.getElementById(anchor)) {
+  function updateLanguageAnchor() {
     const target = new URL(languageLink.href);
-    target.searchParams.set("anchor", anchor);
+    // The directory's own header link has no source page to carry back.
+    if (!target.searchParams.has("from")) return;
+    const anchor = location.hash.slice(1);
+    if (/^[a-z0-9-]{1,80}$/.test(anchor) && document.getElementById(anchor))
+      target.searchParams.set("anchor", anchor);
+    else target.searchParams.delete("anchor");
     languageLink.href = target.href;
   }
+  updateLanguageAnchor();
+  addEventListener("hashchange", updateLanguageAnchor);
 }
 const originalLink = document.querySelector("[data-language-original]");
 if (originalLink) {
@@ -181,6 +197,7 @@ if (reader) {
   controls.hidden = false;
   const parallel = reader.querySelector("[data-parallel-toggle]");
   if (parallel) {
+    parallel.checked = reader.hasAttribute("data-parallel");
     parallel.closest("[data-parallel-control]").hidden = false;
     parallel.addEventListener("change", () => reader.toggleAttribute("data-parallel", parallel.checked));
   }

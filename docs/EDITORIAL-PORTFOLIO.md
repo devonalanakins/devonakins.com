@@ -6,6 +6,38 @@ The owner-selected, AI-generated editorial likeness on Home and About is disclos
 
 The language directory tracks course references separately from this publication’s coverage. English is the only approved edition. Add an edition only after independent language review and owner approval against the exact source fingerprint. Keep draft translations outside the build.
 
+## Reviewed editions and source identity
+
+`src/editorial/editions.mjs` owns the public `approvedEditions` manifest. It is empty until actual language review and publication approval have been recorded. The manifest is a first-party build input, never a request parameter, browser preference, external feed, or runtime permission switch. The existing production release approval remains separate.
+
+Each schema-version-2 record identifies its canonical locale, original public path, exact source revision, translator, independent reviewer, approval reference, complete document title, description, and an array of `{id, text}` translation units. Translation text is plain Unicode and is escaped exactly once. Do not store serialized HTML or positional string arrays in the manifest. The title and description must match the translated document and social metadata, preventing discovery text from making claims that the approved page does not contain.
+
+`editionSource(markup)` returns stable semantic unit IDs, serialized source text, decoded `plainText`, an exact text revision, and paragraph IDs where applicable. Structural link changes around translated units also change the affected IDs, even if the visible wording is identical. Unit order is irrelevant; missing, duplicate, foreign, ambiguous, or stale units abort the build. The four study paragraphs have explicit IDs so the reader can pair complete paragraphs without breaking links, emphasis, anchors, or English-original references.
+
+The legacy study-note fingerprint is retained for provenance: `add972acc8f9cef509d0356e80b04f01f75a16ac83fe00d3f63f686afe9637e1`, covering 89 units. The recovered German and Simplified Chinese files are still unreviewed positional drafts. They require explicit migration to the current IDs and fresh independent review; fingerprint continuity does not approve them.
+
+### Prepare and review a new edition
+
+1. Plan only approved public routes. `prepareEditorialSource(path, plans)` accepts proposed catalog metadata (`locale`, `sourcePath`, `title`, `description`) and returns the original English source. This lets translators prepare search and language-directory pages against the intended catalog without publishing any translated route. Plans cannot contain translation text or approval fields.
+2. Extract the units with `editionSource`. Translate every required unit using its stable ID and `plainText`. Include navigation, accessibility labels, metadata, controls, and each finite lattice announcement. Keep the mathematical model, URLs, citations, and exact approved résumé downloads intact.
+3. Preserve `translate="no"` subtrees. Language autonyms and public catalog records retain their approved text, language tags, and original destinations. A translated search interface must not relabel an English record or rewrite it into a duplicate translated record.
+4. Obtain independent review against the exact source and the complete planned catalog. Record the real approval reference; synthetic test names and `approved: true` in a fixture are not authorization. If content or structural identities have changed, regenerate the units and review the affected edition again.
+5. Add the reviewed record to the manifest. `createEditorialSite` validates every record before exposing any route, search result, language link, sitemap entry, or reciprocal `hreflang`. Partial language coverage is permitted only as explicitly available individual pages; it is never reported as a complete website edition.
+
+Localized URLs use `/editions/<canonical-lowercase-locale>/<original-path>`. A complete localized page has its own canonical URL and reciprocal alternate links to reviewed equivalents and the English original. Unavailable routes remain 404. Links from a partial edition to known untranslated pages are marked `EN`, have `hreflang="en"`, and preserve valid queries and fragments. Same-page anchors, external sources, approved downloads, and the English side of a bilingual paragraph retain their destinations.
+
+The bilingual reader starts with both language versions visible, including without JavaScript. Its native checkbox hides or reveals the original; narrow screens stack the pair, wide screens use two columns, and print uses readable sequential paragraphs. Logical layout and language tags preserve RTL and CJK behavior. Dynamic search counts use the document locale, while motion and lattice controls reuse reviewed DOM text instead of inserting English strings.
+
+### Measure actual coverage
+
+```sh
+node scripts/editorial-localization-report.mjs
+```
+
+The report separates course-catalog evidence from page availability and includes a source fingerprint and reviewed/unavailable status for each locale and original page. The current manifest has **15 English pages, zero approved translated pages, and zero complete translated locales**. The directory contains 44 candidate locale records, including entries whose course availability still needs confirmation. This is not a claim that 44 translated editions exist or that every course listing has been verified today.
+
+Synthetic Arabic and Japanese records are test data only. The focused unit and integration tests exercise complete and partial editions, all 15 original routes, source drift, escaped content, linked paragraph pairing, discovery exclusions, protected language identities, and translated interactive controls. Browser fixture captures are explicitly labeled as fixtures and are never included in a public build.
+
 ## Verify and package locally
 
 ```sh

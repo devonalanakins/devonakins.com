@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
+from editorial_localization_browser import run_localization
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
@@ -405,6 +406,7 @@ def run(origin, engines, output):
                 metrics = sample_mobile(context, origin)
                 (output / "chromium-throttled.json").write_text(json.dumps(metrics, indent=2) + "\n")
                 context.close()
+            run_localization(browser, engine, output)
             browser.close()
             print(f"{engine}: editorial routes, ten viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 

@@ -1,0 +1,252 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
+import { latticeModel, latticeStudy } from "../src/editorial/studies.mjs";
+import { editionSource } from "../src/editorial/editions.mjs";
+
+const browser = await readFile(new URL("../src/editorial/browser.js", import.meta.url), "utf8");
+const interactive = (await readFile(new URL("../src/editorial/interactive.js", import.meta.url), "utf8"))
+  .replace(/^import[^\n]*\n/, "");
+
+// Minimal DOM/event boundary; the production enhancement scripts run unchanged.
+// These tests exercise state transitions, not the spelling of implementation code.
+class Element {
+  constructor(text = "") {
+    this.textContent = text;
+    this.hidden = false;
+    this.dataset = {};
+    this.style = { setProperty() {}, removeProperty() {} };
+    this.attributes = new Map();
+    this.queries = new Map();
+    this.lists = new Map();
+    this.listeners = new Map();
+    const classes = new Set();
+    this.classList = {
+      contains: name => classes.has(name),
+      toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name),
+    };
+  }
+  querySelector(selector) { return this.queries.get(selector) ?? null; }
+  querySelectorAll(selector) { return this.lists.get(selector) ?? []; }
+  addEventListener(type, listener) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+  fire(type) { for (const listener of this.listeners.get(type) ?? []) listener({target:this}); }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  hasAttribute(name) { return this.attributes.has(name); }
+  toggleAttribute(name, enabled) { if (enabled) this.setAttribute(name, ""); else this.attributes.delete(name); }
+  closest(selector) { return this.querySelector(selector); }
+  focus() { this.focused = true; }
+  replaceChildren(...children) { this.children = children; }
+  animate() { this.animations = (this.animations ?? 0) + 1; return {cancel() {}}; }
+}
+
+function browserFixture({locale = "en", directory = false, paired = false,
+  languageSwitch = false, languageDirectory = false, href = "https://devonakins.com/"} = {}) {
+  const document = new Element();
+  const window = new Element();
+  const location = new URL(href);
+  const root = new Element();
+  root.lang = locale;
+  document.documentElement = root;
+  document.getElementById = id => ["primitive-roles", "security-lifetime"].includes(id) ? new Element() : null;
+  const add = (parent, selector, value = new Element()) => (parent.queries.set(selector, value), value);
+  const appearance = add(document, ".appearance");
+  add(appearance, "select");
+  const header = add(document, ".site-header");
+  let languageLink, originalLink;
+  if (languageSwitch) {
+    languageLink = add(header, "[data-language-switch]");
+    languageLink.href = "https://devonakins.com/editions/ja/languages/?from=%2Fresearch%2Fcryptographic-migration%2F";
+  }
+  if (languageDirectory) {
+    originalLink = add(document, "[data-language-original]");
+    originalLink.href = "https://devonakins.com/";
+    document.lists.set("[data-language-path]", ["/", "/research/cryptographic-migration/"].map(path => {
+      const link = new Element();
+      link.setAttribute("href", path);
+      link.href = "https://devonakins.com" + path;
+      return link;
+    }));
+  }
+  add(header, ".header-appearance");
+  const menu = add(header, ".mobile-menu");
+  add(menu, "summary");
+  add(header, ".progress");
+  const depth = add(document, ".hero-depth");
+  const orbit = add(depth, ".hero-lattice");
+  const motion = add(document, "[data-hero-motion]");
+  const play = add(motion, "[data-hero-play]", new Element("轨道动画：播放"));
+  const stop = add(motion, "[data-hero-stop]", new Element("轨道动画：停止"));
+  stop.hidden = true;
+  const reduced = new Element();
+  reduced.matches = false;
+  let search;
+  if (directory) {
+    const panel = new Element();
+    document.lists.set("[data-search-directory]", [panel]);
+    add(panel, "[data-search-controls]");
+    const input = add(panel, "[data-search-query]");
+    input.value = "";
+    const count = add(panel, "[data-search-count]", new Element("النتائج:"));
+    const total = add(count, "[data-search-total]");
+    const empty = add(panel, "[data-search-empty]");
+    const clear = add(panel, "[data-search-clear]");
+    const entries = [new Element("بحث التشفير"), new Element("كتب وكتابة")];
+    panel.lists.set("[data-search-entry]", entries);
+    search = {input, count, total, empty, clear, entries};
+  }
+  let reader, parallel;
+  if (paired) {
+    reader = add(document, "[data-reader]");
+    reader.setAttribute("data-parallel", "");
+    add(reader, "[data-reader-controls]");
+    add(reader, "[data-reader-nojs]");
+    for (const key of ["paper", "size", "width"]) add(reader, "[data-reader-" + key + "]");
+    parallel = add(reader, "[data-parallel-toggle]");
+    parallel.checked = false;
+    add(parallel, "[data-parallel-control]");
+  }
+  runInNewContext(browser, {
+    document, Intl, URL,
+    matchMedia: query => query.includes("prefers-reduced-motion") ? reduced : Object.assign(new Element(), {matches:false}),
+    ResizeObserver: class { observe() {} }, IntersectionObserver: class { observe() {} },
+    CSS: {supports:() => false}, requestAnimationFrame: () => 1,
+    addEventListener: (type, listener) => window.addEventListener(type, listener),
+    localStorage: {getItem:() => null, setItem() { throw new Error("Unexpected preference write"); }},
+    location,
+  });
+  return {document, window, location, motion, play, stop, orbit, reduced, search, reader, parallel, languageLink, originalLink};
+}
+
+test("motion interaction retains approved CJK labels through play, stop and reduced motion", () => {
+  const {document, motion, play, stop, orbit, reduced} = browserFixture({locale:"zh-Hans"});
+  motion.fire("click");
+  assert.equal(motion.getAttribute("aria-pressed"), "true");
+  assert.equal(play.hidden, true);
+  assert.equal(stop.hidden, false);
+  orbit.fire("animationend");
+  assert.equal(play.hidden, false);
+  assert.equal(stop.hidden, true);
+  motion.fire("click");
+  document.hidden = true;
+  document.fire("visibilitychange");
+  assert.equal(motion.getAttribute("aria-pressed"), "false");
+  motion.fire("click");
+  reduced.matches = true;
+  reduced.fire("change");
+  assert.equal(motion.hidden, true);
+  assert.equal(motion.getAttribute("aria-pressed"), "false");
+  assert.equal(play.textContent, "轨道动画：播放");
+  assert.equal(stop.textContent, "轨道动画：停止");
+});
+
+test("local Arabic search changes only the localized number and preserves reviewed labels", () => {
+  const {search} = browserFixture({locale:"ar", directory:true});
+  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(2));
+  search.input.value = "التشفير";
+  search.input.fire("input");
+  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(1));
+  assert.deepEqual(search.entries.map(entry => entry.hidden), [false, true]);
+  search.input.value = "不存在";
+  search.input.fire("input");
+  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(0));
+  assert.equal(search.empty.hidden, false);
+  search.clear.fire("click");
+  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(2));
+  assert.equal(search.input.focused, true);
+  assert.equal(search.count.textContent, "النتائج:");
+});
+
+test("the bilingual checkbox preserves the initial no-script paired reading mode", () => {
+  const {reader, parallel} = browserFixture({paired:true});
+  assert.equal(parallel.checked, true);
+  parallel.checked = false;
+  parallel.fire("change");
+  assert.equal(reader.hasAttribute("data-parallel"), false);
+  parallel.checked = true;
+  parallel.fire("change");
+  assert.equal(reader.hasAttribute("data-parallel"), true);
+});
+
+test("a localized language chooser preserves the article anchor and returns to the allowlisted English original", () => {
+  const {languageLink, window, location} = browserFixture({locale:"ja", languageSwitch:true,
+    href:"https://devonakins.com/editions/ja/research/cryptographic-migration/#primitive-roles"});
+  const destination = new URL(languageLink.href);
+  assert.equal(destination.pathname, "/editions/ja/languages/");
+  assert.equal(destination.searchParams.get("from"), "/research/cryptographic-migration/");
+  assert.equal(destination.searchParams.get("anchor"), "primitive-roles");
+  const {originalLink} = browserFixture({locale:"ja", languageDirectory:true, href:destination.href});
+  assert.equal(originalLink.href, "https://devonakins.com/research/cryptographic-migration/#primitive-roles");
+
+  // Native article-contents links change the fragment after enhancement starts.
+  location.hash = "#security-lifetime";
+  window.fire("hashchange");
+  assert.equal(new URL(languageLink.href).searchParams.get("anchor"), "security-lifetime");
+  location.hash = "#missing-section";
+  window.fire("hashchange");
+  assert.equal(new URL(languageLink.href).searchParams.has("anchor"), false);
+  location.hash = "#primitive-roles";
+  window.fire("hashchange");
+  assert.equal(new URL(languageLink.href).searchParams.get("anchor"), "primitive-roles");
+  location.hash = "";
+  window.fire("hashchange");
+  const cleared = new URL(languageLink.href);
+  assert.equal(cleared.searchParams.has("anchor"), false);
+  assert.equal(cleared.pathname, "/editions/ja/languages/");
+  assert.equal(cleared.searchParams.get("from"), "/research/cryptographic-migration/");
+
+  const unknown = browserFixture({locale:"ja", languageSwitch:true,
+    href:"https://devonakins.com/editions/ja/research/cryptographic-migration/#missing-section"});
+  assert.equal(new URL(unknown.languageLink.href).searchParams.has("anchor"), false);
+  const external = browserFixture({locale:"ja", languageDirectory:true,
+    href:"https://devonakins.com/editions/ja/languages/?from=https%3A%2F%2Fexample.test%2F&anchor=primitive-roles"});
+  assert.equal(external.originalLink.href, "https://devonakins.com/");
+});
+
+function latticeFixture(values = new Map([[2,"面积十"], [3,"面积九"], [4,"面积八"], [5,"面积七"]])) {
+  const document = new Element();
+  const controls = new Element();
+  controls.hidden = true;
+  const slider = new Element();
+  slider.valueAsNumber = 2;
+  controls.queries.set("input", slider);
+  const reading = new Element(values.get(2));
+  const cell = new Element();
+  const points = new Element();
+  for (const [selector, value] of [["[data-lattice-controls]",controls], ["[data-lattice-reading]",reading], ["[data-lattice-cell]",cell], ["[data-lattice-points]",points]]) document.queries.set(selector, value);
+  document.lists.set("[data-lattice-vector]", [new Element(), new Element()]);
+  document.lists.set("[data-lattice-outcome]", [...values].map(([b,text]) => Object.assign(new Element(text), {dataset:{latticeOutcome:String(b)}})));
+  document.createElementNS = () => new Element();
+  runInNewContext(interactive, {document, latticeModel, matchMedia:() => Object.assign(new Element(), {matches:true})});
+  return {controls, slider, reading, cell, points};
+}
+
+test("each finite lattice state announces its reviewed translation and leaves invalid input unchanged", () => {
+  const {controls, slider, reading, cell, points} = latticeFixture();
+  assert.equal(controls.hidden, false);
+  for (const [value, text] of [[3,"面积九"], [5,"面积七"], [4,"面积八"], [2,"面积十"]]) {
+    slider.valueAsNumber = value;
+    slider.fire("input");
+    assert.equal(reading.textContent, text);
+    assert.equal(slider.getAttribute("aria-valuetext"), text);
+  }
+  assert.equal(cell.getAttribute("points"), "280,182 364,161 406,98 322,119");
+  assert.equal(points.animations ?? 0, 0);
+  slider.valueAsNumber = 6;
+  slider.fire("input");
+  assert.equal(reading.textContent, "面积十");
+  assert.equal(latticeFixture(new Map([[2,"面积十"]])).controls.hidden, true);
+});
+
+test("lattice translation source covers all announced states while the static initial result remains visible", () => {
+  const markup = latticeStudy();
+  assert.match(markup, /role="status" data-lattice-reading>Basis vectors \(4, 1\) and \(2, 3\)\. Cell area 10 square units\.<\/p>/);
+  assert.match(markup, /<div data-lattice-outcomes hidden>/);
+  const source = editionSource(markup);
+  for (const [b, area] of [[2,10], [3,9], [4,8], [5,7]]) {
+    assert.ok(source.units.some(unit => unit.text === `Basis vectors (4, 1) and (${b}, 3). Cell area ${area} square units.`));
+  }
+});
