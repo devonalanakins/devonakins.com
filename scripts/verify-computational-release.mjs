@@ -5,6 +5,7 @@ import { editorialPaths } from "../src/editorial/pages.mjs";
 import { editorialRedirects } from "../src/editorial/routes.mjs";
 import { feedPaths, renderRss } from "../src/editorial/publications.mjs";
 import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
+import { approvedPhotoMetadata } from "../src/christmas/public-photos.mjs";
 import worker from "../.release/worker.mjs";
 import { readPublicPage } from "./read-public-release-page.mjs";
 
@@ -145,11 +146,27 @@ const variantAssets = isEditorial ? ["/editorial/manifest.webmanifest"] : [
 for (const path of [...sharedAssets, ...variantAssets])
   assert.equal((await get(path, { method: "HEAD" })).status, 200, path);
 const home = await get("/");
-assert.match(await home.clone().text(), /Christmas ’93 Arcade/);
-await verifyChristmasArchive(get, {
-  requireApprovedPhotos: Boolean(origin),
-  home,
-});
+if (isEditorial) {
+  assert.doesNotMatch(await home.clone().text(), /Christmas ’93 Arcade|(?:href|src)="\/christmas(?:\/|")/i);
+  for (const path of ["/christmas", "/christmas/", "/christmas/index.html", "/christmas/book/",
+    "/christmas/assets/christmas-theme.css", "/christmas/photos/unapproved.webp",
+    "/%63hristmas/book/", "/christmas%2Fbook/", "/CHRISTMAS/",
+    ...approvedPhotoMetadata().map(photo => "/christmas/photos/" + photo.key)]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await get(path, {method});
+      assert.equal(response.status, 404, method + " " + path);
+      assert.match(response.headers.get("Cache-Control") || "", /no-store/);
+      assert.match(response.headers.get("X-Robots-Tag") || "", /noindex/);
+      assert.equal(await response.text(), method === "HEAD" ? "" : "Not found");
+    }
+  }
+} else {
+  assert.match(await home.clone().text(), /Christmas ’93 Arcade/);
+  await verifyChristmasArchive(get, {
+    requireApprovedPhotos: Boolean(origin),
+    home,
+  });
+}
 const sitemap = await (await get("/sitemap.xml")).text();
 for (const path of retained)
   assert.ok(
@@ -158,7 +175,7 @@ for (const path of retained)
   );
 if (isEditorial) {
   const indexed = [...sitemap.matchAll(/<loc>https:\/\/devonakins.com([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(new Set(indexed), new Set([...retained, "/christmas/"]));
+  assert.deepEqual(new Set(indexed), retained);
   for (const [path, destination] of Object.entries(editorialRedirects)) {
     assert.ok(!sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"), path);
     for (const form of [path, path.slice(0, -1), path + "index.html"]) {
