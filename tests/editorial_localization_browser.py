@@ -111,7 +111,8 @@ def _interactions(page, origin, locale):
     expect(slider).to_be_visible()
     slider.focus()
     slider.press("Home")
-    arrow = "ArrowLeft" if slider.evaluate("el => getComputedStyle(el).direction") == "rtl" else "ArrowRight"
+    # The slider follows the plotted positive x-axis in every edition.
+    expect(slider).to_have_attribute("dir", "ltr")
     for basis, area in [(2, 10), (3, 9), (4, 8), (5, 7)]:
         expect(slider).to_have_value(str(basis))
         outcome = page.locator(f'[data-lattice-outcome="{basis}"]').text_content().strip()
@@ -119,7 +120,7 @@ def _interactions(page, origin, locale):
         expect(page.locator("[data-lattice-reading]")).to_have_text(outcome)
         expect(slider).to_have_attribute("aria-valuetext", outcome)
         if basis != 5:
-            slider.press(arrow)
+            slider.press("ArrowRight")
 
 
 def run_localization(browser, engine, output):

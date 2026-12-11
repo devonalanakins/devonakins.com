@@ -70,7 +70,7 @@ export function latticeStudy() {
     <div class="lattice-instructions">
       <div class="lattice-control" data-lattice-controls hidden>
         <label for="lattice-basis">Horizontal component of the second vector</label>
-        <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2" aria-describedby="lattice-explanation">
+        <input id="lattice-basis" type="range" dir="ltr" min="2" max="5" step="1" value="2" aria-describedby="lattice-explanation">
         <button type="button" class="button" data-lattice-reset>Reset basis</button>
       </div>
       <p id="lattice-reading" class="lattice-reading" role="status" data-lattice-reading>${reading(model)}</p>
