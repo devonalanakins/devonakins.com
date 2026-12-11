@@ -203,8 +203,8 @@ function migrationNote() {
         <button type="button" class="filter-reset reader-reset" data-reader-reset>Reset reading preferences</button>
       </div></details>
     <nav class="reader-contents" id="reader-contents" tabindex="-1" aria-label="Article contents"><p class="eyebrow">In this note</p>
-      <div class="reader-progress" data-reader-progress hidden><label for="article-progress">Article scroll progress</label>
-        <progress id="article-progress" max="100" value="0"></progress></div><ol>
+      <div class="reader-progress" data-reader-progress hidden><label id="article-progress-label" for="article-progress">Article scroll progress</label>
+        <progress id="article-progress" aria-labelledby="article-progress-label" max="100" value="0"></progress></div><ol>
       <li><a href="#security-lifetime">Start with what the system protects</a></li><li><a href="#primitives">Separate the primitives</a></li>
       <li><a href="#reproduce">What I want to reproduce</a></li><li><a href="#references">References</a></li></ol></nav>
     <section class="reader-body" id="security-lifetime" tabindex="-1"><h2>Start with what the system protects</h2>

@@ -45,6 +45,14 @@ def _pairs(page):
 
 def _interactions(page, origin, locale):
     base = "/editions/" + locale
+    # Resolve the accessible name from reviewed, localized visible text.
+    label = page.locator("#article-progress-label")
+    expect(label).to_be_visible()
+    label_text = label.inner_text().strip()
+    assert label_text and label_text != "Article scroll progress"
+    meter = page.get_by_role("progressbar", name=label_text, exact=True)
+    expect(meter).to_be_visible()
+    expect(meter).to_have_attribute("aria-labelledby", "article-progress-label")
     toggle = page.locator("[data-parallel-toggle]")
     expect(toggle).to_be_checked()
     toggle.uncheck()

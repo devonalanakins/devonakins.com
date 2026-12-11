@@ -65,8 +65,8 @@ test("reader reset restores all preferences even when storage is unavailable", (
 test("native article anchors and hidden enhancement controls remain in server-rendered markup", () => {
   const html = renderEditorialPage("/research/cryptographic-migration/");
   assert.match(html, /data-reader-progress hidden/);
-  assert.match(html, /<label for="article-progress">Article scroll progress<\/label>/);
-  assert.match(html, /<progress id="article-progress" max="100" value="0">/);
+  assert.match(html, /<label id="article-progress-label" for="article-progress">Article scroll progress<\/label>/);
+  assert.match(html, /<progress id="article-progress" aria-labelledby="article-progress-label" max="100" value="0">/);
   assert.match(html, /id="reader-contents" tabindex="-1"/);
   assert.match(html, /href="#reader-contents">Back to contents/);
   for (const id of ["security-lifetime", "primitives", "reproduce", "references"]) {
