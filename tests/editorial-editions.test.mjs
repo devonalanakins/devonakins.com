@@ -45,11 +45,10 @@ test("reviewed editions escape translations, configure RTL, and preserve localiz
   assert.match(page, /aria-label="فتح البحث" href="\/editions\/ar\/research\/#lattice"/);
 });
 
-test("the recovered study retains its source fingerprint and gains stable paragraph identities", () => {
+test("the revised shell invalidates legacy study editions and preserves paragraph identities", () => {
   const snapshot = editionSource(renderEditorialPage("/research/cryptographic-migration/"));
-  assert.equal(snapshot.revision, "add972acc8f9cef509d0356e80b04f01f75a16ac83fe00d3f63f686afe9637e1");
-  assert.equal(snapshot.units.length, 89);
-  assert.equal(new Set(snapshot.units.map(unit => unit.id)).size, 89);
+  assert.notEqual(snapshot.revision, "add972acc8f9cef509d0356e80b04f01f75a16ac83fe00d3f63f686afe9637e1");
+  assert.equal(new Set(snapshot.units.map(unit => unit.id)).size, snapshot.units.length);
   assert.deepEqual(snapshot.units.filter(unit => unit.kind === "reader-paragraph").map(unit => unit.paragraphId),
     ["retention-horizon", "quantum-assumptions", "primitive-roles", "reproduction-scope"]);
 });

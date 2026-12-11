@@ -28,27 +28,27 @@ test("editorial redirects are specific and independent of legacy release variant
   assert.equal((await get("/research/criticality/", false)).status, 200);
 });
 
-test("credentials keep the approved title and live download path while About uses the approved likeness", () => {
+test("credentials keep the approved title and live download path while About uses the approved photograph", () => {
   const resume = renderEditorialPage("/resume/");
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
   assert.match(resume, /href="\/professional\/devon-akins-resume\.pdf" download=/);
   assert.doesNotMatch(resume, /<img|Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes('href="/professional/devon-akins-resume-print.pdf" download='));
-  for (const text of ["Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements.", "Undergraduate Research Assistant, Biophysics", "Independent Mathematics Tutor", "credential expired 2022", "Technical capabilities"]) assert.ok(resume.includes(text), text);
-  assert.match(renderEditorialPage("/about/"), /devon-editorial-likeness-768\.webp/);
+  for (const text of ["Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements.", "Undergraduate Research Assistant (2022–2023)", "Mathematics Tutor, Superprof", "Credential expired in 2022", "Technical skills"]) assert.ok(resume.includes(text), text);
+  assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
 
-test("the hero and About share the disclosed responsive candidate likeness without changing the résumé", () => {
+test("the hero and About share the approved responsive photograph", () => {
   const home = renderEditorialPage("/");
   const about = renderEditorialPage("/about/");
   const portrait = home.match(/<figure class="hero-portrait">([\s\S]*?)<\/figure>/)?.[1];
   assert.ok(portrait);
   for (const markup of [portrait, about]) {
-    assert.match(markup, /src="\/editorial\/devon-editorial-likeness-768\.webp"/);
-    assert.match(markup, /\/editorial\/devon-editorial-likeness-1101\.webp 1101w/);
-    assert.match(markup, /alt="Editorial likeness of Devon Alan Akins wearing a dark jacket"/);
-    assert.match(markup, /width="768" height="960"/);
-    assert.match(markup, /<figcaption>AI-generated editorial portrait<\/figcaption>/);
+    assert.match(markup, /src="\/editorial\/devon-portrait-576\.avif"/);
+    assert.match(markup, /\/editorial\/devon-portrait-1152\.avif 1152w/);
+    assert.match(markup, /alt="Devon Alan Akins wearing a green hoodie and black cap"/);
+    assert.match(markup, /width="576" height="768"/);
+    assert.doesNotMatch(markup, /devon-editorial-likeness/);
   }
   assert.match(portrait, /fetchpriority="high"/);
   assert.doesNotMatch(renderEditorialPage("/resume/"), /<img/);
@@ -63,11 +63,11 @@ test("the current career direction is explicit on the home and research pages wi
     assert.ok(page.includes("post-quantum cryptography (PQC)"));
     assert.ok(page.includes("computational cryptography"));
   }
-  assert.ok(home.includes("Education and writing"));
-  assert.ok(research.includes("AI is a tool for exploring and checking ideas, not evidence"));
-  assert.ok(research.includes("no new cryptographic construction or security guarantee is claimed"));
+  assert.ok(home.includes("Explore the portfolio"));
+  assert.ok(research.includes("AI can help generate questions and check steps"));
+  assert.ok(research.includes("Published references, reproducible methods and independent verification"));
   assert.ok(writing.includes("Educational mission"));
-  assert.ok(about.includes("I plan to return to UCF"));
+  assert.ok(about.includes("Associate of Arts, General Studies (2021)"));
 });
 
 test("the lattice area, first basis cell and projected nodes agree with integer combinations", () => {
@@ -115,17 +115,17 @@ test("the research instrument explains the determinant without requiring JavaScr
   assert.match(page, /id="lattice-unit-grid"/);
 });
 
-test("December 10 profile is consistent across the public editorial pages", () => {
+test("December 11 profile is consistent across the public editorial pages", () => {
   const home = renderEditorialPage("/");
   const professional = renderEditorialPage("/professional/");
   const about = renderEditorialPage("/about/");
   const cv = renderEditorialPage("/resume/");
-  const headline = "Business Operations &amp; Technology Lead, Independent Software Developer";
+  const headline = "Business Operations &amp; Technology Lead | Independent Software Developer &amp; Researcher";
   for (const page of [home, cv]) assert.ok(page.includes(headline));
   for (const page of [home, professional, about, cv]) {
     assert.ok(page.includes("CristyBreathe") && page.includes("IdeaFlow"));
     assert.ok(page.includes("Nona Neuropsychology"));
   }
-  for (const value of ["December 10, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "previous editions", "not yet been synchronized"]) assert.ok(cv.includes(value), value);
+  for (const value of ["December 11, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "print PDF is an earlier edition", "Credential expired in 2022"]) assert.ok(cv.includes(value), value);
   assert.doesNotMatch(cv, /Nona Neuropsychology · 2026–Present/);
 });

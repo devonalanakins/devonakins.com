@@ -2,6 +2,7 @@
 import argparse
 from itertools import product
 import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import signal
@@ -21,7 +22,7 @@ READER_OPTIONS = (
     ("Reading width", "width", ("regular", "narrow", "wide")),
 )
 PAGES = {"home": "/", "engineering": "/engineering/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
-WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
+WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768, 1280: 900,
           1440: 970, 1920: 1080, 2560: 1440}
 
 
@@ -44,11 +45,11 @@ def inspect_page(page, origin, path, width, *, status=200):
         # The redesigned shared shell must render native-style headings and
         # actual rounded, distinct surfaces, not merely declare design tokens.
         cards = page.locator(".directions article")
-        expect(cards).to_have_count(3)
+        expect(cards).to_have_count(4)
         for card in cards.all():
             assert card.evaluate("el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20")
             assert card.evaluate("el => getComputedStyle(el).borderTopWidth === '1px'")
-        assert page.locator(".hero h1").evaluate("el => getComputedStyle(el).fontFamily.includes('system-ui')")
+        assert page.locator(".hero h1").evaluate("el => getComputedStyle(el).fontFamily.includes('Source Serif 4')")
         portrait = page.locator(".hero-portrait img")
         expect(portrait).to_have_count(1)
         expect(portrait).to_be_visible()
@@ -161,7 +162,7 @@ def visitor_journey(context, origin):
     slider.press("ArrowRight")
     expect(slider).to_have_value("5")
     expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 7 square units")
-    slider.press("Home")
+    page.get_by_role("button", name="Reset basis").click()
     expect(slider).to_have_value("2")
     expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 10 square units")
     page.goto(origin + "/journal/")
@@ -230,10 +231,10 @@ def visitor_journey(context, origin):
     page.goto(origin + "/resume/")
     with page.expect_download() as pdf:
         page.get_by_role("link", name="Download application résumé (PDF)").click()
-    assert pdf.value.path().read_bytes().startswith(b"%PDF-")
+    assert sha256(pdf.value.path().read_bytes()).hexdigest() == "568b4894af0a1ba190c50784a6fdc42f10e08a2fe222c30219e6fd855d4dac7f"
     with page.expect_download() as print_pdf:
         page.get_by_role("link", name="Download print edition (PDF)").click()
-    assert print_pdf.value.path().read_bytes().startswith(b"%PDF-")
+    assert sha256(print_pdf.value.path().read_bytes()).hexdigest() == "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496"
     page.close()
 
 
@@ -266,7 +267,7 @@ def sample_mobile(context, origin):
           scriptBytes: performance.getEntriesByType('resource').filter(r =>
             r.initiatorType === 'script' || /\.js$/.test(r.name)).reduce((sum,r)=>sum+r.transferSize,0)
         })""")
-        assert metrics[name]["transferBytes"] < 1_200_000, metrics
+        assert metrics[name]["transferBytes"] <= 500 * 1024, metrics
         assert metrics[name]["scriptBytes"] < 120_000, metrics
         assert 0 < metrics[name]["lcp"] <= 2500, metrics
         assert metrics[name]["cls"] <= .1, metrics
@@ -408,7 +409,7 @@ def run(origin, engines, output):
                 context.close()
             run_localization(browser, engine, output)
             browser.close()
-            print(f"{engine}: editorial routes, ten viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
+            print(f"{engine}: editorial routes, eleven viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 
 
 if __name__ == "__main__":

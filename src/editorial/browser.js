@@ -14,7 +14,9 @@ select.addEventListener("change", () => {
 });
 
 const header = document.querySelector(".site-header");
-header.querySelector(".header-appearance").hidden = false;
+const appearanceLink = header.querySelector(".header-appearance");
+appearanceLink.hidden = false;
+appearanceLink.querySelector("a")?.addEventListener("click", () => select.focus({preventScroll: true}));
 const menu = header.querySelector(".mobile-menu");
 const toggle = menu.querySelector("summary");
 const mobile = matchMedia("(max-width: 1100px)");

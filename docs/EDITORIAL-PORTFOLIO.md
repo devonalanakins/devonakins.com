@@ -1,8 +1,8 @@
 # Spatial Editorial release candidate
 
-The candidate uses the existing Vite renderer and packaged Cloudflare Worker. Research, journal, publications, books, library, search, languages, engineering, professional work, About and résumé share one public shell. Existing bookmarks and the approved PDF bytes are verified. The application résumé and print edition remain the previously approved versions, as the résumé page explains.
+The candidate uses the existing Vite renderer and packaged Cloudflare Worker. Research, journal, publications, books, library, search, languages, engineering, professional work, About and résumé share one public shell. The editorial build serves the December 11, 2026 application résumé unchanged at the canonical download and its alias. The résumé page identifies the earlier print PDF and supports printing the current HTML résumé. Historical build variants retain their prior résumé bytes.
 
-The owner-selected, AI-generated editorial likeness on Home and About is disclosed in the image caption. The previous portrait variants remain in source. The research instrument remains a deterministic geometry demonstration with four integer basis settings. The book art represents a typographic concept for a manuscript in development. See [asset provenance](../evidence/editorial-asset-provenance.md).
+Home and About use the existing owner-approved photograph in responsive AVIF. The earlier generated likeness remains in source history. The research instrument remains a deterministic geometry demonstration with four integer basis settings. The book art represents a typographic concept for a manuscript in development. See [asset provenance](../evidence/editorial-asset-provenance.md).
 
 The language directory tracks course references separately from this publication’s coverage. English is the only approved edition. Add an edition only after independent language review and owner approval against the exact source fingerprint. Keep draft translations outside the build.
 
@@ -14,7 +14,7 @@ Each schema-version-2 record identifies its canonical locale, original public pa
 
 `editionSource(markup)` returns stable semantic unit IDs, serialized source text, decoded `plainText`, an exact text revision, and paragraph IDs where applicable. Structural link changes around translated units also change the affected IDs, even if the visible wording is identical. Unit order is irrelevant; missing, duplicate, foreign, ambiguous, or stale units abort the build. The four study paragraphs have explicit IDs so the reader can pair complete paragraphs without breaking links, emphasis, anchors, or English-original references.
 
-The legacy study-note fingerprint is retained for provenance: `add972acc8f9cef509d0356e80b04f01f75a16ac83fe00d3f63f686afe9637e1`, covering 89 units. The recovered German and Simplified Chinese files are still unreviewed positional drafts. They require explicit migration to the current IDs and fresh independent review; fingerprint continuity does not approve them.
+The legacy study-note fingerprint is retained for provenance: `add972acc8f9cef509d0356e80b04f01f75a16ac83fe00d3f63f686afe9637e1`, covering 89 units. The recovered German and Simplified Chinese files are still unreviewed positional drafts. They require explicit migration to the current IDs and fresh independent review; the updated shell and reader links change the current source fingerprint, and no legacy positional draft can pass current validation.
 
 ### Prepare and review a new edition
 

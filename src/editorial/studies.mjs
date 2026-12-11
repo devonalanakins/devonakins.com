@@ -18,7 +18,7 @@ export function heroLattice() {
   }
   return `<svg class="hero-lattice" viewBox="48 64 594 540" aria-hidden="true">
     <defs><linearGradient id="lattice-light" x1="0" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
-      <stop stop-color="#375678"/><stop offset=".56" stop-color="#77aed0"/><stop offset="1" stop-color="#efd096"/>
+      <stop stop-color="#24645e"/><stop offset=".56" stop-color="#89c9b9"/><stop offset="1" stop-color="#edb88d"/>
     </linearGradient></defs>
     <path d="${edges.join("")}" fill="none" stroke="url(#lattice-light)" stroke-opacity=".62" stroke-width="1.3"/>
     <g fill="url(#lattice-light)">${nodes.join("")}</g>
@@ -71,6 +71,7 @@ export function latticeStudy() {
       <div class="lattice-control" data-lattice-controls hidden>
         <label for="lattice-basis">Horizontal component of the second vector</label>
         <input id="lattice-basis" type="range" min="2" max="5" step="1" value="2" aria-describedby="lattice-explanation">
+        <button type="button" class="button" data-lattice-reset>Reset basis</button>
       </div>
       <p id="lattice-reading" class="lattice-reading" role="status" data-lattice-reading>${reading(model)}</p>
       <div data-lattice-outcomes hidden>${[0, 1, 2, 3].map(shift => {

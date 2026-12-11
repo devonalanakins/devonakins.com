@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { resumeDownloads } from "../src/editorial/profile.mjs";
 import { readFile } from "node:fs/promises";
 import { publicPages } from "../src/public-portfolio.mjs";
 import { editorialPaths } from "../src/editorial/pages.mjs";
@@ -75,17 +77,16 @@ if (isEditorial) {
   assert.match(research, /<h1>AI-Assisted Quantum Cybersecurity<\/h1>/);
   assert.match(research, /post-quantum cryptography \(PQC\)/);
   assert.match(research, /My primary focus is computational cryptography/);
-  assert.match(research, /no new cryptographic construction or security guarantee is claimed/);
+  assert.match(research, /Published references, reproducible methods and independent verification/);
   const careerHome = await (await get("/")).text();
   assert.match(careerHome, /post-quantum cryptography \(PQC\)/);
-  assert.match(careerHome, /<h2>Education and writing<\/h2>/);
-  assert.match(careerHome, /<figure class="hero-portrait"><img src="\/editorial\/devon-editorial-likeness-768\.webp"/);
-  assert.match(careerHome, /<figcaption>AI-generated editorial portrait<\/figcaption>/);
-  for (const asset of ["devon-editorial-likeness-480.webp", "devon-editorial-likeness-768.webp", "devon-editorial-likeness-1101.webp"]) {
+  assert.match(careerHome, /<h2 id="pathways-heading">Explore the portfolio<\/h2>/);
+  assert.match(careerHome, /<figure class="hero-portrait"><img src="\/editorial\/devon-portrait-576\.avif"/);
+  for (const asset of ["devon-portrait-576.avif", "devon-portrait-1152.avif"]) {
     const portraitPath = "/editorial/" + asset;
     const response = await get(portraitPath);
     assert.equal(response.status, 200, portraitPath);
-    assert.ok(response.headers.get("content-type")?.startsWith("image/webp"), portraitPath);
+    assert.ok(response.headers.get("content-type")?.startsWith("image/avif"), portraitPath);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile("dist" + portraitPath), portraitPath);
   }
   assert.match(research, /data-lattice-cell/);
@@ -93,7 +94,7 @@ if (isEditorial) {
   assert.match(note, /csrc.nist.gov\/pubs\/ir\/8547\/final/);
   for (const path of ["/activity/", "/podcast/", "/watch/", "/live/", "/workshop/", "/setup/",
     "/research/psychopharmacology/", "/work/mizvo/", "/404/", "/portrait.webp", "/portfolio-theme.js",
-    "/professional/devon-resume-headshot.webp", "/editorial/workbench.webp"])
+    "/professional/devon-resume-headshot.webp", "/editorial/devon-editorial-likeness-768.webp", "/editorial/workbench.webp"])
     assert.equal((await get(path)).status, 404, path);
   assert.equal((await get("/resume.pdf")).status, 200);
   for (const [category, path] of Object.entries(feedPaths)) {
@@ -124,19 +125,21 @@ assert.deepEqual(
   await readFile("dist/professional/devon-akins-resume.pdf"),
 );
 if (isEditorial) {
-  assert.match(resume, /Business Operations &amp; Technology Lead, Independent Software Developer/);
+  assert.match(resume, /Business Operations &amp; Technology Lead \| Independent Software Developer &amp; Researcher/);
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
-  assert.ok(resume.includes("previous editions") && resume.includes("not yet been synchronized"));
+  assert.ok(resume.includes("December 11, 2026") && resume.includes("print PDF is an earlier edition"));
   assert.ok(resume.includes("CristyBreathe and IdeaFlow"));
   assert.doesNotMatch(resume, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes("Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."));
   const printPath = "/professional/devon-akins-resume-print.pdf";
   assert.ok(resume.includes(`href="${printPath}" download=`));
-  for (const [path, source] of [[printPath, "dist" + printPath], ["/resume.pdf", "dist/professional/devon-akins-resume.pdf"]]) {
+  for (const [path, edition] of [[printPath, resumeDownloads.print], ["/resume.pdf", resumeDownloads.application], [resumeDownloads.application.path, resumeDownloads.application]]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.ok(response.headers.get("content-type")?.startsWith("application/pdf"), path);
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(source), path);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), edition.sha256, path);
+    assert.deepEqual(bytes, await readFile(edition.source || "dist" + edition.path), path);
   }
 }
 for (const path of [

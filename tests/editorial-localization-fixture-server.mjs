@@ -57,13 +57,13 @@ const assets = new Map([
   ...["appearance.js", "source-serif-4.woff2", "source-serif-4-italic.woff2", "favicon.svg",
     "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
     "social-card.jpg", "research-sky-960.webp", "research-sky-1920.webp",
-    "devon-editorial-likeness-480.webp", "devon-editorial-likeness-768.webp", "devon-editorial-likeness-1101.webp"]
+    "devon-portrait-576.avif", "devon-portrait-1152.avif"]
     .map(name => ["/editorial/" + name, "public/editorial/" + name]),
-  ...["devon-akins-resume.pdf", "devon-akins-resume-print.pdf"]
-    .map(name => ["/professional/" + name, "public/professional/" + name]),
+  ["/professional/devon-akins-resume.pdf", "src/editorial/resume-2026-12-11.pdf"],
+  ["/professional/devon-akins-resume-print.pdf", "public/professional/devon-akins-resume-print.pdf"],
 ]);
 const types = {css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
-  woff2: "font/woff2", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp",
+  woff2: "font/woff2", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", avif: "image/avif",
   webmanifest: "application/manifest+json", pdf: "application/pdf"};
 const headers = {"cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"};

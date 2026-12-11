@@ -1,23 +1,16 @@
 import { approvedLaboratoryProjects } from "../publication-manifest.mjs";
 import { heroLattice, latticeStudy } from "./studies.mjs";
-import { publications, feedPaths, displayDate, kindLabel } from "./publications.mjs";
+import { publications, feedPaths, displayDate, kindLabel, siteOrigin as origin } from "./publications.mjs";
 import { languageTargets, languageFor } from "./languages.mjs";
 import { approvedEditions, editionSource, indexEditions, renderReviewedEdition, validateEditionSource } from "./editions.mjs";
+import { profile, resume, resumeDownloads } from "./profile.mjs";
 
-const origin = "https://devonakins.com";
-const name = "Devon Alan Akins";
-const headline = "Business Operations & Technology Lead, Independent Software Developer";
-const role = "Nonclinical Operations & Technology Lead";
-const practice = "Nona Neuropsychology";
+const {name, headline, email, github, region} = profile;
 const discipline = "AI-Assisted Quantum Cybersecurity";
-const email = "hello@devonakins.com";
-const github = "https://github.com/devonalanakins";
-const pdf = "/professional/devon-akins-resume.pdf";
-const printPdf = "/professional/devon-akins-resume-print.pdf";
 const migration = publications.find(record => record.id === "cryptographic-migration");
 if (!migration) throw new Error("The existing study requires an approved publication record");
 const notePath = migration.path;
-const selected = ["merit", "knowledge", "devonakins"].map(slug => {
+const selected = ["merit", "knowledge", "devonakins", "anevum"].map(slug => {
   const project = approvedLaboratoryProjects.find(entry => entry.slug === slug);
   if (!project) throw new Error("Selected project lacks publication approval: " + slug);
   return project;
@@ -29,10 +22,10 @@ const arrow = '<span aria-hidden="true">→</span>';
 const link = (href, label) => `<a class="text-link" href="${html(href)}">${html(label)} ${arrow}</a>`;
 const contact = `<a href="mailto:${email}">${email}</a>`;
 const nav = [
-  ["/research/", "Research"], ["/journal/", "Journal"], ["/library/", "Library"],
-  ["/books/", "Books"], ["/engineering/", "Engineering"], ["/about/", "About"],
+  ["/research/", "Research"], ["/engineering/", "Engineering"], ["/professional/", "Professional"],
+  ["/writing/", "Writing"], ["/about/", "About"],
 ];
-const mobileNav = [...nav, ["/professional/", "Professional"], ["/resume/", "Résumé"], ["/#contact", "Contact"]];
+const mobileNav = [...nav, ["/journal/", "Journal"], ["/books/", "Books"], ["/library/", "Library"], ["/resume/", "Résumé"], ["/#contact", "Contact"]];
 const utilityIcons = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
   languages: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c4 4 4 12 0 16-4-4-4-12 0-16Z"/>',
@@ -43,9 +36,12 @@ const utilityLink = (href, label, icon, path) =>
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">${utilityIcons[icon]}</svg></a>`;
 
 function navigation(path) {
-  const links = collection => collection.map(([href,label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  const links = collection => collection.map(([href, label]) => {
+    const current = path === href ? ' aria-current="page"' : "";
+    return `<a href="${href}"${current}>${label}</a>`;
+  }).join("");
   return `<header class="site-header"><div class="frame header-inner">
-    <a class="brand" href="/"><span class="monogram" aria-hidden="true">DAA</span><span class="brand-name">${name}</span></a>
+    <a class="brand" href="/"${path === "/" ? ' aria-current="page"' : ""}><span class="monogram" aria-hidden="true">DAA</span><span class="brand-name">Devon Akins</span></a>
     <nav class="main-nav desktop-nav" aria-label="Main navigation">${links(nav)}</nav>
     <div class="header-tools">
       ${utilityLink("/search/", "Search", "search", path)}
@@ -60,12 +56,12 @@ function navigation(path) {
 function footer() {
   return `<footer class="site-footer"><div class="frame footer-inner">
     <a class="brand" href="/">${name}</a>
-    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/writing/">Writing</a><a href="/books/">Books</a><a href="/library/">Library</a><a href="/publications/">Publications</a><a href="/search/">Search</a><a href="${feedPaths.all}">RSS</a><a href="/#contact">Contact</a>
+    <div class="footer-links"><a href="/resume/">Résumé</a><a href="/writing/">Writing</a><a href="/books/">Books</a><a href="/library/">Library</a><a href="/publications/">Publications</a><a href="/search/">Search</a><a href="${feedPaths.all}">RSS</a><a href="/#contact">Contact</a><a href="/languages/">Languages</a>
       <label class="appearance" id="appearance" hidden>Appearance <select aria-label="Appearance">
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select></label>
     </div>
-    <div class="footer-secondary"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
+    <div class="footer-secondary">${contact}<a href="${github}">GitHub</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
   </div></footer>`;
 }
 
@@ -75,10 +71,10 @@ function intro(title, description, category = "") {
 }
 
 function portraitImage(sizes, priority = false) {
-  return `<img src="/editorial/devon-editorial-likeness-768.webp"
-    srcset="/editorial/devon-editorial-likeness-480.webp 480w, /editorial/devon-editorial-likeness-768.webp 768w, /editorial/devon-editorial-likeness-1101.webp 1101w"
-    sizes="${html(sizes)}" alt="Editorial likeness of Devon Alan Akins wearing a dark jacket" width="768" height="960"
-    decoding="async"${priority ? ' fetchpriority="high"' : ""}><figcaption>AI-generated editorial portrait</figcaption>`;
+  return `<img src="/editorial/devon-portrait-576.avif"
+    srcset="/editorial/devon-portrait-576.avif 576w, /editorial/devon-portrait-1152.avif 1152w"
+    sizes="${html(sizes)}" alt="Devon Alan Akins wearing a green hoodie and black cap" width="576" height="768"
+    decoding="async"${priority ? ' fetchpriority="high"' : ""}>`;
 }
 
 function hero() {
@@ -86,56 +82,105 @@ function hero() {
     <div class="hero-art" aria-hidden="true"><div class="hero-depth">${heroLattice()}</div></div>
     <div class="frame hero-copy">
       <div class="hero-intro">
-      <p class="eyebrow hero-kicker">Independent publication &amp; portfolio</p>
+      <p class="eyebrow hero-kicker">${html(region)}</p>
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(headline)}</p>
-      <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
-      <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
+      <p class="hero-question">I study how mathematics and computation can help protect information in the quantum era, develop accessible software, and share what I learn through writing and education.</p>
+      <div class="actions"><a class="button primary" href="/research/">Explore research ${arrow}</a><a class="button" href="/resume/">View résumé</a></div>
       <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden><span data-hero-play>Play lattice motion</span><span data-hero-stop hidden>Stop lattice motion</span></button>
       </div>
-      <figure class="hero-portrait">${portraitImage("(max-width: 760px) min(67vw, 250px), (max-width: 1100px) 34vw, 406px", true)}</figure>
+      <figure class="hero-portrait">${portraitImage("(max-width: 639px) min(66vw, 240px), (max-width: 1100px) 32vw, 390px", true)}</figure>
     </div>
   </section>`;
 }
 
+const pathways = [
+  {title: "Research", path: "/research/", label: "Research program", art: "research",
+    description: "Explore computational cryptography, post-quantum cryptography (PQC), and the mathematics that supports them."},
+  {title: "Engineering", path: "/engineering/", label: "Selected projects", art: "engineering",
+    description: "Accessible software, owner-controlled records, and open-source tools for reproducible work."},
+  {title: "Professional", path: "/professional/", label: "Business operations and technology", art: "professional",
+    description: "Nonclinical operations at Nona Neuropsychology, organizational systems for CristyBreathe and IdeaFlow, and independent software development."},
+  {title: "Writing & library", path: "/writing/", label: "Writing and reading", art: "writing",
+    description: "Public study notes, accessible technical education, and manuscripts in development."},
+];
+
+function featureNote() {
+  return `<article class="feature-panel feature-research">
+    <p class="eyebrow">${html(kindLabel(migration.kind))} · ${html(displayDate(migration.publishedAt))}</p>
+    <h2>${html(migration.title)}</h2><p>${html(migration.excerpt)}</p>
+    ${link(notePath, "Read the study note")}</article>`;
+}
+
+function personalInterests({includeAbout = true} = {}) {
+  return `<section class="life-panel" aria-labelledby="life-title">
+    <div><h2 id="life-title">Away from the desk</h2>
+    <p>Fatherhood, bonsai, language learning, chess and making things are part of my life outside work. I also follow the engineering behind Formula One.</p></div>
+    ${includeAbout ? link("/about/", "About Devon") : ""}</section>`;
+}
+
 function home() {
   return `${hero()}
-    <section class="frame directions" aria-label="Research and professional work">
-      <article><h2>Research</h2><p>My independent research focuses on computational cryptography, especially post-quantum cryptography (PQC), with an emphasis on reproducible experiments and formal verification.</p>
-        ${link("/research/", "Research program")}</article>
-      <article><h2>Writing &amp; books</h2><p>Read public study notes, browse the library and follow manuscripts in development.</p>
-        ${link("/journal/", "Open the journal")}</article>
-      <article><h2>Engineering</h2><p>My engineering mission is accessible, secure, open-source software. Selected projects document review evidence, owner-controlled records and accessible publishing.</p>
-        ${link("/engineering/", "Selected projects")}</article>
-    </section>
-    <section class="frame two-column close"><div><h2>Education and writing</h2></div><div><p>I plan to return to the University of Central Florida to strengthen my mathematical foundations. My long-term goal is to make mathematics, computing and scientific inquiry freely accessible through clear explanations, reproducible examples and educational writing.</p>${link("/writing/", "Writing and learning")}</div></section>
-    <section class="study-band"><div class="frame two-column"><div><p class="eyebrow">${html(kindLabel(migration.kind))} · ${html(displayDate(migration.publishedAt))}</p>
-      <h2>${html(migration.title)}</h2></div><div>
-      <p>${html(migration.excerpt)}</p>
-      <div class="inline-links">${link(notePath, "Read the study note")}${link("/journal/", "Browse the journal")}${link(feedPaths.all, "Journal RSS")}</div></div></div></section>
-    <section class="frame two-column close"><div><p class="eyebrow">Author's study</p><h2>The Genius Idiot</h2></div><div><p>A manuscript in development, exploring judgment and the distance between understanding something and knowing how to live with it.</p>
-      <div class="actions"><a class="button primary" href="/books/the-genius-idiot/">Explore the book ${arrow}</a><a class="button" href="/library/">Reading library</a></div></div></section>
-    <section class="frame two-column close"><div><h2>Professional work</h2></div><div>
-      <p>I support organizational systems, marketing and growth planning for CristyBreathe and IdeaFlow, alongside nonclinical operations and technology work at Nona Neuropsychology.</p>
-      <div class="inline-links">${link("/professional/", "Business operations and technology")}${link("/resume/", "Résumé and downloads")}</div></div></section>
-    <section class="frame two-column close" id="contact"><div><h2>Contact</h2></div>
-      <div><p>Email ${contact} about software, research or writing. For appointments and referrals, use the practice’s own contact channels.</p>
-      <p>${link(github, "GitHub profile")} · ${link("/about/", "About Devon")}</p>
-      <p>Away from the desk, I write fiction, care for bonsai and follow motorsport engineering.</p></div>
-    </section>`;
+    <div class="frame home-content">
+      <section aria-labelledby="pathways-heading">
+        <div class="section-heading"><h2 id="pathways-heading">Explore the portfolio</h2>
+          <p>I use worked examples and reproducible code to make mathematics and software easier to learn and verify.</p></div>
+        <div class="directions">${pathways.map(({title, path, label, art, description}) => `<article class="pathway-${art}">
+          <h3>${html(title)}</h3><p>${html(description)}</p>${link(path, label)}</article>`).join("")}</div>
+      </section>
+      <section aria-label="Featured work" class="featured-grid">
+        ${featureNote()}
+        <article class="feature-panel feature-book">${bookConcept()}<div>
+          <p class="eyebrow">Nonfiction manuscript · In development</p><h2>The Genius Idiot</h2>
+          <p>A manuscript on intelligence, learning, judgment, and the human experience.</p>
+          <p class="project-status">Typographic cover concept</p>
+          ${link("/books/the-genius-idiot/", "Explore the manuscript")}</div></article>
+      </section>
+      ${personalInterests()}
+      <section class="contact-panel" id="contact" aria-labelledby="contact-title">
+        <div><h2 id="contact-title">Contact & collaboration</h2>
+        <p>Get in touch about post-quantum cryptography education, accessible software, scientific writing, or teaching. For appointments or referrals, use the practice’s own contact channels.</p></div>
+        <div class="contact-links">${link("mailto:" + email, email)}${link(github, "GitHub profile")}${link(feedPaths.all, "Journal RSS")}</div>
+      </section>
+    </div>`;
+}
+
+function topicIntro(title, description, {tone, category, links = []}) {
+  return `<header class="detail-intro topic-intro topic-${tone}">
+    <div><p class="eyebrow">${html(category)}</p><h1>${html(title)}</h1><p class="lede">${html(description)}</p>
+    ${links.length ? `<div class="actions">${links.map(([href, label], index) =>
+      `<a class="button${index ? "" : " primary"}" href="${html(href)}">${html(label)} ${arrow}</a>`).join("")}</div>` : ""}</div>
+    ${tone === "research" ? `<div aria-hidden="true" class="topic-art">${heroLattice()}</div>` : ""}</header>`;
 }
 
 function research() {
-  return `${intro(discipline, "An early-stage independent research direction at the intersection of computational cryptography, quantum information, and AI-assisted mathematical inquiry.")}
+  return `${topicIntro(discipline, "Independent research in computational cryptography, post-quantum cryptography (PQC), quantum information, and AI-assisted mathematical inquiry.", {
+    tone: "research", category: "Research", links: [["#lattice", "Explore the lattice"], ["/publications/", "Browse publications"]],
+  })}
+    <div class="research-overview">${featureNote()}<section class="feature-panel">
+      <h2>Research scope</h2><p>My primary focus is computational cryptography. I study how mathematical assumptions and computational limits affect the confidentiality, integrity and authenticity of long-lived information.</p>
+      <p>AI can help generate questions and check steps. Published references, reproducible methods and independent verification support any resulting claims.</p>
+    </section></div>
+    <section class="content-section" aria-labelledby="study-path">
+      <div class="section-heading"><h2 id="study-path">Study path</h2><p>Current and planned study</p></div>
+      <ol class="study-path">
+        <li><h3>Foundations</h3><p>Number theory, discrete mathematics, algebra, probability and proof.</p></li>
+        <li><h3>Classical cryptography</h3><p>Primitives, their assumptions and how systems use them.</p></li>
+        <li><h3>Quantum information</h3><p>Algorithms, computation and the physical resources they require.</p></li>
+        <li><h3>Post-quantum methods</h3><p>Reproduce results for established methods using synthetic data.</p></li>
+        <li><h3>Verification</h3><p>Apply formal methods where appropriate and submit claims to independent review.</p></li>
+      </ol>
+    </section>
     ${latticeStudy()}
-    <div class="reading-width">
-      <section><h2>Research scope</h2><p>My primary focus is computational cryptography, especially post-quantum cryptography (PQC). I aim to understand the mathematical assumptions and computational limits that determine the confidentiality, integrity and authenticity of long-lived information. Quantum information theory and geometric models of computation are supporting areas of inquiry; AI is a tool for exploring and checking ideas, not evidence that a theorem or security claim is correct.</p></section>
-      <section><h2>Study path</h2><ol><li>Number theory, discrete mathematics, abstract algebra, probability and proof-writing.</li>
-        <li>Classical cryptographic primitives, their assumptions and their uses.</li><li>Quantum algorithms and the resources their implementations require.</li>
-        <li>Post-quantum constructions and reproducible investigations of established methods using synthetic data.</li><li>Geometry of quantum computation, formal verification where appropriate, and independent review before proposing new mathematical structures.</li></ol></section>
-    </div>
-    <section class="reading-width"><h2>Public study notes</h2>${publicationList(publications.filter(record => record.category === "research"))}<p>${link("/publications/", "All publications")} · ${link(feedPaths.research, "Research RSS")}</p>
-      <p>Earlier speculative physics work remains separate from this research program. New mathematical ideas must be tested against established results and reviewed independently; no new cryptographic construction or security guarantee is claimed.</p></section>`;
+    <section class="content-section" aria-labelledby="evidence-heading">
+      <div class="section-heading"><h2 id="evidence-heading">How to read the evidence</h2></div>
+      <dl class="evidence-grid"><div><dt>Established result</dt><dd>An established finding with a source and stated assumptions.</dd></div>
+      <div><dt>Reproduced result</dt><dd>A specific method and artifact with enough detail for an independent repeat.</dd></div>
+      <div><dt>Independent hypothesis</dt><dd>A testable claim with its assumptions, limits, and remaining questions.</dd></div>
+      <div><dt>Future investigation</dt><dd>A planned line of inquiry. Earlier speculative physics work remains separate from this program.</dd></div></dl>
+    </section>
+    <section class="reading-width content-section"><h2>Public study notes</h2>${publicationList(publications.filter(record => record.category === "research"))}
+      <div class="inline-links">${link("/publications/", "All publications")}${link(feedPaths.research, "Research RSS")}</div></section>`;
 }
 
 function migrationNote() {
@@ -170,49 +215,65 @@ function migrationNote() {
       <li>${link("https://csrc.nist.gov/pubs/fips/205/final", "FIPS 205 · SLH-DSA")}</li>
       <li>${link("https://arxiv.org/abs/quant-ph/9508027", "Peter Shor · Quantum computation for factoring and discrete logarithms")}</li>
       <li>${link("https://doi.org/10.22331/q-2021-04-15-433", "Gidney and Ekerå · An example of conditional quantum resource estimation")}</li>
-    </ul></section></article>`;
+    </ul></section>
+    <section class="reader-body"><h2>Read more</h2><div class="inline-links">${link("/research/", "Research program")}${link(feedPaths.research, "Research RSS")}</div></section></article>`;
 }
 
 function professional() {
-  return `${intro("Business operations and technology", "Organizational systems, practical internal tools and accessible software.")}
+  return `${topicIntro("Business operations and technology", "Organizational systems, accessible software, and practical tools for nonclinical work.", {
+    tone: "professional", category: "Professional experience", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
+  })}
     <div class="professional-grid">
-      <section><h2>CristyBreathe and IdeaFlow</h2><p>I support organizational systems, marketing and growth planning, develop CristyBreathe’s scheduling tools and design IdeaFlow workflows for meeting notes and follow-up.</p></section>
-      <section><h2>Nona Neuropsychology</h2><p class="project-status">${html(role)} · 2026</p><p>I configured and tested the practice voicemail, documented administrative handoffs and translated practice needs into technical requirements.</p></section>
-      <section><h2>Independent software development</h2><p class="project-status">Independent Software Developer &amp; Systems Designer · 2026–present</p><p>I develop accessible web applications and private workspaces with a focus on open-source architecture, data ownership and reproducible testing.</p></section>
-    </div><section class="reading-width"><h2>Clinical responsibility and information privacy</h2><p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation and clinical decisions. My interest in long-lived information and secure software is independent research. Clinical and patient records stay outside portfolio demonstrations.</p>
-    <div class="inline-links">${link("/resume/", "Read the updated résumé")}${link("/#contact", "Professional contact")}</div></section>`;
+      ${resume.experience.map(({title, organization, period, description}) => `<section>
+        <h2>${html(organization || title)}</h2>
+        <p class="project-status">${html([organization && title, period].filter(Boolean).join(" · "))}</p>
+        <p>${html(description)}</p></section>`).join("")}
+    </div><section class="reading-width content-section"><h2>Clinical responsibility and information privacy</h2>
+    <p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation, and clinical decisions. Clinical and patient records stay outside portfolio demonstrations. Use the practice’s own channels for appointments and referrals.</p></section>`;
 }
 
 function engineering() {
-  return `${intro("Engineering", "Accessible, secure, open-source software is my primary engineering mission. These selected projects document prior and current engineering work, not a claim of production readiness.")}
+  return `${topicIntro("Engineering", "I build accessible software and open-source tools with attention to privacy, repeatable testing, and owner control of data.", {
+    tone: "engineering", category: "Selected software and systems", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
+  })}
     <nav aria-label="Selected projects" class="inline-links project-index">${selected.map(project =>
       link("#" + (project.slug === "devonakins" ? "portfolio" : project.slug), project.title)).join("")}</nav>
     <div class="engineering-list">${selected.map(project => {
       const label = project.slug === "devonakins" ? "portfolio" : project.slug;
-      const source = project.url ? link(project.url, "Public source repository") : "";
+      const source = project.url ? link(project.url, project.urlLabel) : "";
       const evidence = project.publication.sourceLinkApproved && project.evidencePath &&
         /^\/(?:tree\/main\/tests|pull\/\d+|actions\/runs\/\d+)$/.test(project.evidencePath)
         ? link(project.url + project.evidencePath, project.evidenceLabel) : "";
-      return `<article id="${label}"><div><h2>${html(project.title)}</h2><p class="project-status">${html(project.status)}</p></div>
-        <div><p>${html(project.summary)}</p><p>${html(project.detail)}</p><p>${html(project.boundary)}</p>
-        <div class="actions">${source}${evidence}</div></div></article>`;
-    }).join("")}</div>`;
+      return `<article id="${label}"><div class="project-heading"><span class="project-mark" aria-hidden="true"></span>
+        <h2>${html(project.title)}</h2><p class="project-status">${html(project.status)}</p><p class="project-role">${html(project.role)}</p></div>
+        <div><p class="project-summary">${html(project.summary)}</p><p>${html(project.detail)}</p><p>${html(project.boundary)}</p>
+        <div class="inline-links">${source}${evidence}</div></div></article>`;
+    }).join("")}</div>
+    <div class="foundation-grid content-section">
+      <section class="feature-panel"><h2>Technical foundation</h2><ul class="skills-list">${resume.skills.map(skill => `<li>${html(skill)}</li>`).join("")}</ul></section>
+      <section class="feature-panel"><h2>Engineering principles</h2><ul>
+        <li>Support keyboard use and accessible reading from the first release.</li>
+        <li>Minimize data collection and keep records under owner control.</li>
+        <li>Link test evidence to the version under review.</li>
+        <li>Use open source and document how to recover or move data.</li>
+      </ul></section>
+    </div>`;
 }
 
-function publicationList(records, { directory = false } = {}) {
+function publicationList(records, { directory = false, filterBy = "category" } = {}) {
   if (!records.length) return '<p class="project-status">No public entries in this collection yet.</p>';
   return `<div class="publication-list">${records.map(record =>
-    `<article class="publication-card"${directory ? ` data-search-entry data-category="${html(record.category)}"` : ""}><p class="eyebrow">${html(kindLabel(record.kind))}</p>
+    `<article class="publication-card"${directory ? ` data-search-entry data-category="${html(record[filterBy])}"` : ""}><p class="eyebrow">${html(kindLabel(record.kind))}</p>
     <h3>${link(record.path, record.title)}</h3>
     <p class="publication-meta"><time datetime="${html(record.publishedAt)}">${html(displayDate(record.publishedAt))}</time>${record.revisedAt ? ` · Revised <time datetime="${html(record.revisedAt)}">${html(displayDate(record.revisedAt))}</time>` : ""}</p>
     <p>${html(record.excerpt)}</p></article>`).join("")}</div>`;
 }
 
-function directoryControls(id, label, example, categories = []) {
+function directoryControls(id, label, example, categories = [], filterLabel = "Category") {
   return `<div class="search-controls" data-search-controls hidden>
     <div class="search-fields"><div><label for="${id}">${label}</label>
       <input id="${id}" data-search-query type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="${example}"></div>
-    ${categories.length ? `<div><label for="${id}-category">Category</label>
+    ${categories.length ? `<div><label for="${id}-category">${html(filterLabel)}</label>
       <select id="${id}-category" data-search-category><option value="">All categories</option>
       ${categories.map(([key, value]) => `<option value="${key}">${value}</option>`).join("")}</select></div>` : ""}
     <button type="button" class="filter-reset" data-search-clear>Clear</button></div>
@@ -225,16 +286,22 @@ function journal() {
       ${directoryControls("journal-query", "Search journal entries", "Try quantum or migration", [["research", "Research"], ["journal", "Essays and writing"]])}
       ${publicationList(publications, { directory: true })}
       <p data-search-empty hidden>No journal entries match these filters.</p></section>
-    <section class="reading-width"><h2>Follow the publication</h2><p>Subscribe through your preferred RSS reader. No account is required.</p>
+    <section class="reading-width content-section"><h2>Follow the publication</h2><p>Subscribe through your preferred RSS reader. No account is required.</p>
       <div class="actions"><a class="button primary" href="${feedPaths.all}">RSS feed ${arrow}</a><a class="button" href="/publications/">Publication index</a><a class="button" href="/books/">Books and manuscripts</a><a class="button" href="/library/">Reading library</a></div></section>`;
 }
 
 function publicationIndex() {
-  return `${intro("Publications", "Browse public work by its actual publication type. Study notes are independent educational writing, not peer-reviewed papers.", "Public index")}
-    <section class="reading-width"><h2>Research</h2>${publicationList(publications.filter(record => record.category === "research"))}
-      <p>${link(feedPaths.research, "Research RSS")}</p></section>
-    <section class="reading-width"><h2>Essays and other writing</h2>${publicationList(publications.filter(record => record.category === "journal"))}
-      <p>${link(feedPaths.all, "All publications RSS")}</p></section>`;
+  const kinds = [...new Set(publications.map(record => record.kind))];
+  return `${intro("Publications", "Browse approved public work by publication type. Study notes document independent educational work.", "Publication index")}
+    <div class="publishing-grid">
+      <section data-search-directory><h2>Public catalog</h2>
+        ${directoryControls("publications-query", "Search publications", "Try migration or cryptography", kinds.map(kind => [kind, kindLabel(kind)]), "Publication type")}
+        ${publicationList(publications, {directory: true, filterBy: "kind"})}
+        <p data-search-empty hidden>No publications match these filters.</p>
+      </section>
+      <aside class="feature-panel publishing-aside"><h2>Essays and other writing</h2><p>No public entries in this collection yet.</p><p>Essays and other writing will appear here as they are released.</p>
+      ${link(feedPaths.research, "Research RSS")}${link(feedPaths.all, "All publications RSS")}</aside>
+    </div>`;
 }
 
 function bookConcept() {
@@ -244,13 +311,13 @@ function bookConcept() {
 function books() {
   return `${intro("Books", "Original writing and manuscripts in development.", "Author's study")}
     <section class="book-feature">${bookConcept()}
-      <div class="book-copy"><p class="eyebrow">In development</p><h2>The Genius Idiot</h2><p>A book about judgment and the distance between understanding something and knowing how to live with it.</p>
+      <div class="book-copy"><p class="eyebrow">In development</p><h2>The Genius Idiot</h2><p>A nonfiction manuscript about intelligence, learning and the human experience, including the role of judgment.</p>
       <p class="project-status">Typographic study · not the final cover</p>${link("/books/the-genius-idiot/", "About the manuscript")}</div></section>
     <section class="reading-width"><h2>Other writing</h2><p><em>Trans Cosmic</em> is speculative fiction in development.</p><p>${link("/journal/", "Read public writing")}</p></section>`;
 }
 
 function geniusIdiot() {
-  return `${intro("The Genius Idiot", "A manuscript about judgment and the distance between understanding something and knowing how to live with it.", "Book · in development")}
+  return `${intro("The Genius Idiot", "A nonfiction manuscript about intelligence, learning and the human experience.", "Book · in development")}
     <section class="book-feature">${bookConcept()}
       <div class="book-copy"><p class="eyebrow">Devon Alan Akins</p><h2>Publication status</h2>
       <p>The manuscript is in development. No release date, excerpt, or purchase link has been announced here.</p>
@@ -262,9 +329,9 @@ function library() {
   return `${intro("Library", "A space for reading, references and the connections between ideas.", "Reading room")}
     <section class="library-stage"><div class="library-shelves" aria-hidden="true"><span></span><span></span><span></span></div>
     <div><h2>Reading collection</h2><p>No reviewed public reading entries have been released yet.</p>
-    <p>Reading records will appear here after their titles, editions and order have been confirmed.</p>
+    <p>Browse the study notes below for public reading and source references.</p>
     <p>${link("/publications/", "Explore the public catalog")}</p></div></section>
-    <section class="reading-width"><h2>Explore public study notes</h2>${publicationList(publications)}
+    <section class="reading-width content-section"><h2>Explore public study notes</h2>${publicationList(publications)}
     <p>${link("/journal/", "Journal")} · ${link("/books/", "Books")}</p></section>`;
 }
 
@@ -319,67 +386,57 @@ function languagesPage(editions) {
 }
 
 function writing() {
-  return `${intro("Writing", "Freely accessible technical education, research notes and creative manuscripts.")}
-    <div class="reading-width">
-      <section><h2>Available to read</h2><p>${link("/journal/", "Browse the journal")} · ${link("/publications/", "Publication index")} · ${link(feedPaths.all, "RSS")}</p>${publicationList(publications)}</section>
-      <section><h2>Educational mission</h2><p>I want to share what I learn through worked mathematical examples, reproducible code, honest accounts of failed experiments and accessible explanations. Future papers and educational books will distinguish established results from original hypotheses.</p></section>
-      <section><h2>Manuscripts in progress</h2><p>${link("/books/", "Author’s study")}</p><p><em>The Genius Idiot</em> explores judgment and the distance between understanding something and knowing how to live with it. <em>Trans Cosmic</em> is speculative fiction in development.</p></section>
+  return `${topicIntro("Writing", "Public study notes, open technical education, and original manuscripts in development.", {
+    tone: "writing", category: "Writing and reading", links: [["/library/", "Explore the library"], ["/publications/", "Publication index"]],
+  })}
+    <section class="book-feature">${bookConcept()}<div class="book-copy">
+      <p class="eyebrow">Nonfiction manuscript · In development</p><h2>The Genius Idiot</h2>
+      <p>Intelligence, judgment, learning and the human experience.</p><p class="project-status">Typographic cover concept</p>
+      ${link("/books/the-genius-idiot/", "About the manuscript")} ${link("/books/", "Browse books")}</div></section>
+    <div class="publishing-grid">
+      <section><h2>Available to read</h2>${publicationList(publications)}</section>
+      <aside class="feature-panel publishing-aside"><h2>Educational mission</h2><p>I use worked examples and reproducible code to explain mathematical and computational ideas. Future publications will identify the evidence and assumptions behind each claim.</p>
+      ${link("/journal/", "Browse the journal")}${link(feedPaths.all, "Journal RSS")}</aside>
     </div>`;
 }
 
 function about() {
-  return `<article class="about"><div>${intro("About Devon", "I’m an independent researcher, software developer, writer and father.")}
-    <div class="reading-width">
-      <p>My professional work spans business operations and technology for CristyBreathe and IdeaFlow, nonclinical operations and technology at Nona Neuropsychology, and independent software development. My independent research direction is AI-assisted quantum cybersecurity, with computational cryptography as its mathematical foundation. I develop accessible software and write about mathematics, science and technology.</p>
-      <p>I earned an Associate of Arts from Valencia College in 2021 and pursued undergraduate mathematics coursework at the University of Arkansas and physics coursework at the University of Central Florida. My academic background also includes undergraduate biophysics research on neural systems and criticality at the University of Arkansas, mathematics tutoring through Superprof, and founding and leading The Bat Signal, a student organization for peer learning in mathematics and science. I plan to return to UCF to deepen my mathematical training and contribute freely accessible educational resources as I learn.</p>
-      <p>Away from work I enjoy Formula One for the engineering, tending bonsai, playing chess and making things. ANEVUM is my family creative studio and original fiction universe.</p>
-      <p>${link("/resume/", "Résumé")} · ${link("/#contact", "Contact")}</p>
-    </div></div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></article>`;
+  return `<section class="about" aria-label="About Devon"><div>
+    ${intro(name, headline, "About")}
+    <p>I work across business operations at Nona Neuropsychology, CristyBreathe and IdeaFlow, independent software development, research and writing. My independent research focuses on computational cryptography and security in the quantum era.</p>
+    <div class="actions"><a class="button primary" href="/resume/">View résumé ${arrow}</a><a class="button" href="/#contact">Contact</a></div>
+    </div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></section>
+    <section class="content-section" aria-labelledby="background-heading">
+      <div class="section-heading"><h2 id="background-heading">Background and experience</h2></div>
+      <div class="professional-grid">
+        <article class="feature-panel"><h3>Education</h3><ul>${resume.education.slice(0,2).map(item => `<li>${html(item)}</li>`).join("")}</ul>${link("/resume/", "Education and training")}</article>
+        <article class="feature-panel"><h3>Research and teaching</h3><ul>${resume.research.slice(1,3).map(item => `<li>${html(item)}</li>`).join("")}</ul>${link("/research/", "Research program")}</article>
+        <article class="feature-panel"><h3>Professional work</h3><p>Business operations and technology, with engineering work in open-source tools and accessible software.</p>${link("/professional/", "Professional experience")}${link("/engineering/", "Engineering projects")}</article>
+      </div>
+    </section>
+    ${personalInterests({ includeAbout: false })}
+    <section class="contact-panel content-section"><div><h2>Contact & collaboration</h2><p>Reach out about software, mathematics education, cryptography, or writing.</p></div>
+      <div class="contact-links">${link("mailto:" + email, email)}${link(github, "GitHub profile")}${link(feedPaths.all, "Journal RSS")}</div></section>`;
 }
 
-export const resume = {
-  profile: "Operations and technology lead with experience setting up practice workflows, designing internal tools, and developing accessible web applications. Background in mathematics, physics, and undergraduate biophysics research.",
-  experience: [
-    ["Business Operations & Technology", "CristyBreathe and IdeaFlow", "Support organizational systems, marketing, and growth planning. Develop CristyBreathe’s scheduling tools and design IdeaFlow workflows for meeting notes and follow-up."],
-    [role + ", " + practice, "2026", "Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."],
-    ["Independent Software Developer & Systems Designer", "2026–present", "Develop accessible web applications and private workspaces with a focus on open-source architecture, data ownership, and reproducible testing."],
-  ],
-  research: [
-    "Independent research — Study computational cryptography and post-quantum information security, with an emphasis on reproducible experiments and formal verification.",
-    "University of Arkansas — Undergraduate Research Assistant, Biophysics (2022–2023). Supported literature review, model investigation and documentation in neural systems and criticality.",
-    "Superprof — Independent Mathematics Tutor (from 2022). Individualized instruction in algebra, calculus and statistics; guided problem-solving and conceptual development.",
-    "The Bat Signal — Founder & President (2022–2023). Led a student organization for peer learning in mathematics and science.",
-  ],
-  engineering: [
-    ["knowledge", "DevonStation Knowledge", "Develop a self-hosted records platform with encryption, revision history, and backups."],
-    ["merit", "Merit", "Develop an open-source Node.js toolkit that ties review evidence to Git revisions."],
-    [null, "ANEVUM", "Founded a family creative studio for fiction, worldbuilding, and interactive projects."],
-  ],
-  education: [
-    "Valencia College — Associate of Arts, General Studies (2021).",
-    "University of Arkansas — Undergraduate mathematics coursework (2023–2024).",
-    "University of Central Florida — Undergraduate physics coursework (2025–2026).",
-    "Former Florida EMT — Training completed 2018; credential expired 2022.",
-  ],
-  capabilities: "Python · TypeScript · JavaScript · React · Node.js · SQL · SQLite · Git · GitHub · Cloudflare Workers",
-};
-
 function résumé() {
-  return `<article class="reading-width resume">${intro(name, headline, "Résumé · December 10, 2026")}
-    <p>Independent software developer · Computational cryptography research</p>
-    <p>Central Florida · ${contact} · <a href="${github}">GitHub</a></p>
+  const {application, print} = resumeDownloads;
+  return `<article class="reading-width resume">${intro(name, headline, "Résumé")}
+    <p class="project-status"><time datetime="${application.date}">${application.label}</time> · ${html(region)}</p>
+    <p>${contact} · <a href="${origin}">devonakins.com</a> · <a href="${github}">GitHub</a></p>
     <div class="resume-download"><div class="actions">
-      <a class="button primary" href="${pdf}" download="Devon_Akins_Resume_Application.pdf">Download application résumé (PDF) — earlier edition</a>
-      <a class="button" href="${printPdf}" download="Devon_Akins_Resume_Print.pdf">Download print edition (PDF) — earlier edition</a>
-    </div><p class="project-status">The profile below reflects the December 10 update. The two downloadable PDFs are previous editions and have not yet been synchronized with this revision.</p></div>
+      <a class="button primary" href="${application.path}" download="${application.filename}">Download application résumé (PDF)</a>
+      <a class="button" href="${print.path}" download="${print.filename}">Download print edition (PDF) — earlier edition</a>
+    </div><p class="project-status">The HTML résumé and application PDF reflect the ${application.label} revision. The print PDF is an earlier edition. Use the browser’s print command for the current HTML version.</p></div>
     <section><h2>Professional profile</h2><p>${html(resume.profile)}</p></section>
-    <section><h2>Professional experience</h2>${resume.experience.map(([title,organization,description]) =>
-      `<h3>${html(title)}</h3><p class="project-status">${html(organization)}</p><p>${html(description)}</p>`).join("")}</section>
-    <section><h2>Research &amp; academic experience</h2><ul>${resume.research.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
-    <section><h2>Selected projects</h2><ul>${resume.engineering.map(([slug,title,description]) =>
-      `<li>${slug ? link("/engineering/#" + slug, title) : html(title)} · ${html(description)}</li>`).join("")}</ul></section>
+    <section><h2>Professional experience</h2>
+      ${resume.experience.map(({title, organization, period, description}) => `<h3>${html(organization ? title + ", " + organization : title)}</h3>
+        ${period ? `<p class="project-status">${html(period)}</p>` : ""}<p>${html(description)}</p>`).join("")}</section>
+    <section><h2>Research, education &amp; writing</h2><ul>${resume.research.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
+    <section><h2>Selected engineering projects</h2><ul>${resume.engineering.map(([slug,title,description]) =>
+      `<li>${link("/engineering/#" + slug, title)} · ${html(description)}</li>`).join("")}</ul></section>
     <section><h2>Education &amp; technical foundation</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
-    <section><h2>Technical capabilities</h2><p>${html(resume.capabilities)}</p></section>
+    <section><h2>Technical skills</h2><p>${html(resume.skills.join(" · "))}</p></section>
   </article>`;
 }
 
@@ -411,11 +468,11 @@ function renderOriginalPage(path, review, editions) {
   const fullTitle = title + " · " + name;
   return `<!doctype html>
 <html lang="en" id="top">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${html(fullTitle)}</title><meta name="description" content="${html(description)}">
 ${review || path === "/404/" ? '<meta name="robots" content="noindex,nofollow">' : ""}
 ${path === "/404/" ? "" : `<link rel="canonical" href="${origin + path}">
-<meta property="og:type" content="website"><meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
+<meta property="og:type" content="${path === notePath ? "article" : "website"}"><meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${origin + path}"><meta property="og:image" content="${origin}/editorial/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Devon Alan Akins · Research, writing and software">
 <meta name="twitter:card" content="summary_large_image">`}

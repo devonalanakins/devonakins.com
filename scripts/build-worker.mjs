@@ -52,16 +52,19 @@ const { feedPaths } = await import("../src/editorial/publications.mjs");
 for (const path of Object.values(feedPaths)) await rm("dist" + path, {force:true});
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
-  await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
   if (editorial) {
-    // Fail closed if either exact owner-selected edition has not been installed.
-    for (const [file, expected] of Object.entries({
-      "devon-akins-resume.pdf": "5f84cac1abec2e0dd9bed6554245921f40c0091aa33caa4d24c5ffb2cd6663ae",
-      "devon-akins-resume-print.pdf": "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496",
-    })) {
-      const bytes = await readFile("dist/professional/" + file);
-      if (createHash("sha256").update(bytes).digest("hex") !== expected)
-        throw new Error("Approved résumé edition missing or changed: " + file);
+    const { resumeDownloads } = await import("../src/editorial/profile.mjs");
+    // Select the new application edition only for the editorial release.
+    // Other release variants keep their own existing download.
+    for (const edition of Object.values(resumeDownloads)) {
+      const destination = "dist" + edition.path;
+      const bytes = await readFile(edition.source || destination);
+      if (createHash("sha256").update(bytes).digest("hex") !== edition.sha256)
+        throw new Error("Approved résumé edition missing or changed: " + edition.path);
+      if (edition.source) {
+        await writeFile(destination, bytes);
+        await writeFile("dist/resume.pdf", bytes);
+      }
     }
     const { editorialPaths } = await import("../src/editorial/pages.mjs");
     editorialStaticPaths = [...editorialPaths];
@@ -73,7 +76,7 @@ if (computational) {
       "appearance.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
       "manifest.webmanifest", "social-card.jpg", "source-serif-4.woff2", "source-serif-4-italic.woff2",
       "OFL-source-serif-4.txt", "research-sky-960.webp", "research-sky-1920.webp",
-      "devon-editorial-likeness-480.webp", "devon-editorial-likeness-768.webp", "devon-editorial-likeness-1101.webp",
+      "devon-portrait-576.avif", "devon-portrait-1152.avif",
     ]);
     for (const file of await readdir("dist/editorial"))
       if (!editorialAssets.has(file)) await rm("dist/editorial/" + file);
@@ -84,6 +87,7 @@ if (computational) {
     // Old external share URLs still resolve to the current portfolio metadata art.
     await writeFile("dist/social-card.jpg", await readFile("dist/editorial/social-card.jpg"));
   } else {
+    await writeFile("dist/resume.pdf", await readFile("dist/professional/devon-akins-resume.pdf"));
     const { css, portfolioInteractions } = await import("../preview/january-2027/jan27.mjs");
     await writeFile("dist/portfolio.css",css);
     await writeFile("dist/portfolio-theme.js",portfolioInteractions);
