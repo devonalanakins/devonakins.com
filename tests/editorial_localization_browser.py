@@ -148,12 +148,22 @@ def run_localization(browser, engine, output):
                         page.on("response", lambda response: errors.append(f"{response.status} {response.url}") if response.status >= 400 else None)
                         _load(page, origin, "/editions/" + locale + NOTE, locale)
                         _pairs(page)
-                        page.screenshot(path=output / f"fixture-{engine}-{locale}-{width}.png", full_page=True)
                         if width == 390:
                             _interactions(page, origin, locale)
                         assert not errors, errors
                     finally:
                         context.close()
+                    # WebKit screenshot preparation injects styles. Isolate that
+                    # harness behavior from the real CSP/interaction checks above.
+                    capture = browser.new_context(viewport={"width": width, "height": height},
+                                                  reduced_motion="reduce", bypass_csp=True)
+                    try:
+                        page = capture.new_page()
+                        _load(page, origin, "/editions/" + locale + NOTE, locale)
+                        _pairs(page)
+                        page.screenshot(path=output / f"fixture-{engine}-{locale}-{width}.png", full_page=True)
+                    finally:
+                        capture.close()
                 nojs = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
                 try:
                     page = nojs.new_page()
