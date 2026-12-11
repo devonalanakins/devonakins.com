@@ -1,4 +1,5 @@
 import { latticeModel } from "./studies.mjs";
+import { animateFeedback, reducedMotion } from "./motion.js";
 
 const controls = document.querySelector("[data-lattice-controls]");
 const slider = controls.querySelector("input");
@@ -10,9 +11,8 @@ const vectors = document.querySelectorAll("[data-lattice-vector]");
 // covers every announced state as well as the initial static explanation.
 const outcomes = new Map([...document.querySelectorAll("[data-lattice-outcome]")]
   .map(outcome => [Number(outcome.dataset.latticeOutcome), outcome.textContent]));
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let transition;
-reduced.addEventListener("change", () => { if (reduced.matches) transition?.cancel(); });
+reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) transition?.cancel(); });
 function updateLattice() {
   if (!outcomes.has(slider.valueAsNumber)) return;
   const model = latticeModel(slider.valueAsNumber - 2);
@@ -28,7 +28,7 @@ function updateLattice() {
   reading.textContent = outcomes.get(model.b);
   slider.setAttribute("aria-valuetext", reading.textContent);
   transition?.cancel();
-  if (!reduced.matches) transition = points.animate([{opacity: .62}, {opacity: 1}], {duration: 170, easing: "ease-out"});
+  transition = animateFeedback(points, [{opacity: .62}, {opacity: 1}]);
 }
 slider.addEventListener("input", updateLattice);
 controls.querySelector("[data-lattice-reset]")?.addEventListener("click", () => {

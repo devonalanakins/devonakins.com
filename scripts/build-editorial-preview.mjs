@@ -4,7 +4,8 @@ import { gunzipSync } from "node:zlib";
 import assets from "../.release/assets.mjs";
 import { editorialPaths } from "../src/editorial/pages.mjs";
 import { editorialRedirects } from "../src/editorial/routes.mjs";
-import { feedPaths } from "../src/editorial/publications.mjs";
+import {publicationAssetPath} from "../src/editorial/article-content.mjs";
+import { feedPaths, reviewedArticles } from "../src/editorial/publications.mjs";
 
 const release = JSON.parse(await readFile(".release/release.json", "utf8"));
 assert.equal(release.variant, "editorial");
@@ -12,8 +13,20 @@ const pages = [...editorialPaths].map(path => path + "index.html");
 const decoded = path => gunzipSync(Buffer.from(assets[path].gzip, "base64")).toString();
 const html = pages.map(decoded).join("\n");
 const builtResources = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
+const graph = JSON.parse(await readFile("dist/.vite/manifest.json", "utf8"));
+const reachable = new Set();
+function include(entry) {
+  if (reachable.has("/" + entry.file)) return;
+  reachable.add("/" + entry.file);
+  for (const file of [...(entry.css ?? []), ...(entry.assets ?? [])]) reachable.add("/" + file);
+  for (const key of [...(entry.imports ?? []), ...(entry.dynamicImports ?? [])]) include(graph[key]);
+}
+for (const entry of Object.values(graph)) {
+  if (builtResources.includes("/" + entry.file)) include(entry);
+}
 const staticAssets = new Set([
-  ...pages, ...builtResources,
+  ...pages, ...builtResources, ...reachable,
+  ...reviewedArticles.flatMap(({metadata, body}) => body.assets.map(asset => publicationAssetPath(metadata.id, asset))),
   ...Object.keys(assets).filter(path => path.startsWith("/editorial/")),
   ...Object.values(feedPaths),
   "/professional/devon-akins-resume.pdf", "/professional/devon-akins-resume-print.pdf", "/resume.pdf", "/sitemap.xml",

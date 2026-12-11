@@ -4,11 +4,14 @@ import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 import {createEditorialSite, prepareEditorialSource} from "../src/editorial/pages.mjs";
+import {fixtureArticle, syntheticPdf, syntheticPlot} from "./editorial-article-fixtures.mjs";
 import {editionSource} from "../src/editorial/editions.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const note = "/research/cryptographic-migration/";
 const originals = createEditorialSite([]);
+const articleFixture = fixtureArticle();
+const readerFixtures = createEditorialSite([], [articleFixture]);
 const prefixes = {ar: "اختبار اصطناعي ", ja: "合成検証 "};
 const paragraphs = {
   ar: "هذا نص عربي اصطناعي لاختبار العرض فقط، وليس ترجمة معتمدة للنشر. ",
@@ -53,7 +56,7 @@ const site = createEditorialSite(records);
 // Exact paths only: no general filesystem handler, directory traversal, private
 // routes, arbitrary source modules, provider requests, or deployed bindings.
 const assets = new Map([
-  ...["style.css", "browser.js", "interactive.js", "studies.mjs"].map(name => ["/src/editorial/" + name, "src/editorial/" + name]),
+  ...["style.css", "spatial.css", "browser.js", "interactive.js", "motion.js", "spatial.js", "spatial-markup.mjs", "studies.mjs"].map(name => ["/src/editorial/" + name, "src/editorial/" + name]),
   ...["appearance.js", "source-serif-4.woff2", "source-serif-4-italic.woff2", "favicon.svg",
     "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
     "social-card.jpg", "research-sky-960.webp", "research-sky-1920.webp",
@@ -80,6 +83,13 @@ export async function startLocalizationFixtureServer() {
       if (request.headers.host !== new URL(origin).host) return send(400, "Invalid fixture host");
       if (!["GET", "HEAD"].includes(request.method)) { request.resume(); return send(405, "Read-only fixture", undefined, {allow: "GET, HEAD"}); }
       const path = new URL(request.url, origin).pathname;
+      if (path === articleFixture.metadata.path) {
+        const label = '<aside class="frame"><p>SYNTHETIC PUBLICATION FIXTURE — layout testing only.</p></aside>';
+        const page = readerFixtures.render(path, {review: true}).replace("<body>", "<body>" + label);
+        return send(200, page, "text/html; charset=utf-8");
+      }
+      if (path === "/publication-assets/fixture-paper/diagram.png") return send(200, syntheticPlot, "image/png");
+      if (path === "/publication-assets/fixture-paper/paper.pdf") return send(200, syntheticPdf, "application/pdf");
       if (site.paths.has(path)) {
         const notice = '<aside class="frame" lang="en" dir="ltr"><p>SYNTHETIC LOCALIZATION FIXTURE — layout and interaction testing only. These are not approved translations.</p></aside>';
         const markup = site.render(path).replace("<body>", '<body data-localization-fixture="true">' + notice)

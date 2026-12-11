@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
 from editorial_localization_browser import run_localization
+from editorial_spatial_browser import run_spatial
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
@@ -348,6 +349,8 @@ def run(origin, engines, output):
             executable = os.getenv(f"{engine.upper()}_EXECUTABLE")
             if executable:
                 options["executable_path"] = executable
+            if engine == "chromium":
+                options["args"] = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
             browser = getattr(playwright, engine).launch(**options)
             discovery = browser.new_context(ignore_https_errors=True)
             sitemap = discovery.request.get(origin + "/sitemap.xml")
@@ -356,6 +359,10 @@ def run(origin, engines, output):
             routes = {urlsplit(element.text).path for element in root.findall(".//{*}loc")}
             assert not any(path.startswith("/christmas/") for path in routes)
             detail_routes = sorted(routes.difference(PAGES.values()))
+            catalog = json.loads(subprocess.check_output(
+                ["node", "--input-type=module", "-e",
+                 'import {publications} from "./src/editorial/publications.mjs"; console.log(JSON.stringify(publications))'],
+                cwd=ROOT, text=True))
             for feed in ("/feed.xml", "/feeds/research.xml"):
                 response = discovery.request.get(origin + feed)
                 assert response.ok, (feed, response.status)
@@ -363,7 +370,9 @@ def run(origin, engines, output):
                 rss = ElementTree.fromstring(response.text())
                 assert rss.tag == "rss" and rss.attrib["version"] == "2.0"
                 items = rss.findall("./channel/item")
-                assert len(items) == 1, feed
+                expected = {record["path"] for record in catalog if feed == "/feed.xml" or record["category"] == "research"}
+                assert {urlsplit(item.findtext("link")).path for item in items} == expected, feed
+                assert len(items) == len(expected), feed
                 for item in items:
                     assert urlsplit(item.findtext("link")).path in routes
                     assert item.findtext("guid") == item.findtext("link")
@@ -384,7 +393,7 @@ def run(origin, engines, output):
                         if width in (390, 768, 1440):
                             inspect_media(page)
 
-                    if width in (390, 1440):
+                    if width in (390, 768, 1440):
                         for path in detail_routes:
                             inspect_page(page, origin, path, width)
                             inspect_media(page)
@@ -404,7 +413,7 @@ def run(origin, engines, output):
                             inspect_media(audit_page)
                             audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.png", full_page=True)
                             axe(audit_page)
-                        if width in (390, 1440):
+                        if width in (390, 768, 1440):
                             for path in detail_routes:
                                 inspect_page(audit_page, origin, path, width)
                                 inspect_media(audit_page)
@@ -492,6 +501,7 @@ def run(origin, engines, output):
                 (output / "chromium-throttled.json").write_text(json.dumps(metrics, indent=2) + "\n")
                 context.close()
             run_localization(browser, engine, output)
+            run_spatial(browser, origin, output, engine)
             browser.close()
             print(f"{engine}: editorial routes, eleven viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 

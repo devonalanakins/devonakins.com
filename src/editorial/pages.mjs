@@ -1,8 +1,11 @@
 import { approvedLaboratoryProjects } from "../publication-manifest.mjs";
+import { spatialStage } from "./spatial-markup.mjs";
 import { heroLattice, latticeStudy } from "./studies.mjs";
-import { publications, feedPaths, displayDate, kindLabel, siteOrigin as origin } from "./publications.mjs";
+import { articleEvidence, articleSections, publicationAssetPath } from "./article-content.mjs";
+import { publications, reviewedArticles, createPublicationCatalog, renderRss, feedPaths, displayDate, kindLabel, siteOrigin as origin } from "./publications.mjs";
 import { languageTargets, languageFor } from "./languages.mjs";
 import { approvedEditions, editionSource, indexEditions, renderReviewedEdition, validateEditionSource } from "./editions.mjs";
+import { editorialRedirects } from "./routes.mjs";
 import { profile, resume, resumeDownloads } from "./profile.mjs";
 
 const {name, headline, email, github, region} = profile;
@@ -36,8 +39,12 @@ const utilityLink = (href, label, icon, path) =>
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">${utilityIcons[icon]}</svg></a>`;
 
 function navigation(path) {
+  const section = path === "/resume/" ? "/about/" :
+    /^\/(?:journal|publications|books|library)\//.test(path) ? "/writing/" :
+    path.startsWith("/research/") ? "/research/" : "";
   const links = collection => collection.map(([href, label]) => {
-    const current = path === href ? ' aria-current="page"' : "";
+    const current = path === href ? ' aria-current="page"' :
+      href === section && !collection.some(([target]) => target === path) ? ' aria-current="true"' : "";
     return `<a href="${href}"${current}>${label}</a>`;
   }).join("");
   return `<header class="site-header"><div class="frame header-inner">
@@ -95,6 +102,7 @@ function hero() {
       </div>
       <figure class="hero-portrait">${portraitImage("(max-width: 639px) min(66vw, 240px), (max-width: 1100px) 32vw, 390px", true)}</figure>
     </div>
+    <div class="frame hero-spatial-panel">${spatialStage("hero", heroLattice("identity-lattice-light"), "A spatial illustration of a regular lattice. Use the camera controls or drag inside the illustration.")}</div>
   </section>`;
 }
 
@@ -157,7 +165,7 @@ function topicIntro(title, description, {tone, category, links = []}) {
     ${tone === "research" ? `<div aria-hidden="true" class="topic-art">${heroLattice()}</div>` : ""}</header>`;
 }
 
-function research() {
+function research(records) {
   return `${topicIntro(discipline, "Independent research in computational cryptography, post-quantum cryptography (PQC), quantum information, and AI-assisted mathematical inquiry.", {
     tone: "research", category: "Research", links: [["#lattice", "Explore the lattice"], ["/publications/", "Browse publications"]],
   })}
@@ -183,14 +191,18 @@ function research() {
       <div><dt>Independent hypothesis</dt><dd>A testable claim with its assumptions, limits, and remaining questions.</dd></div>
       <div><dt>Future investigation</dt><dd>A planned line of inquiry. Earlier speculative physics work remains separate from this program.</dd></div></dl>
     </section>
-    <section class="reading-width content-section"><h2>Public study notes</h2>${publicationList(publications.filter(record => record.category === "research"))}
+    <section class="reading-width content-section"><h2>Public research</h2>${publicationList(records.filter(record => record.category === "research"))}
       <div class="inline-links">${link("/publications/", "All publications")}${link(feedPaths.research, "Research RSS")}</div></section>`;
 }
 
-function migrationNote() {
-  return `<article class="reading-width note" data-reader><p>${link("/research/", "Research program")}</p>
-    ${intro(migration.title, migration.excerpt, kindLabel(migration.kind))}
-    <p class="publication-meta">By ${html(name)} · <time datetime="${html(migration.publishedAt)}">${html(displayDate(migration.publishedAt))}</time> · ${link("/publications/", "Publication index")}</p>
+function articlePage(record, sections, source = null, {privatePreview = false} = {}) {
+  const research = record.category === "research";
+  const index = research ? "/research/" : record.category === "books" ? "/books/" : "/journal/";
+  return `<article class="reading-width note" data-reader><p>${link(index, research ? "Research program" : record.category === "books" ? "Books" : "Journal")}</p>
+    ${intro(record.title, record.excerpt, kindLabel(record.kind))}
+    <p class="publication-meta">By ${html(name)} · <time datetime="${html(record.publishedAt)}">${html(displayDate(record.publishedAt))}</time>${record.revisedAt ? ` · Revised <time datetime="${html(record.revisedAt)}">${html(displayDate(record.revisedAt))}</time>` : ""} · ${link("/publications/", "Publication index")}</p>
+    ${source ? `<p class="article-evidence">${html(articleEvidence(source))}</p>${source.body.assets.filter(asset => !privatePreview && asset.role === "download").map(asset =>
+      `<a class="button article-download" href="${publicationAssetPath(record.id, asset)}" download="${html(asset.file)}">${html(asset.label)} (PDF)</a>`).join("")}` : ""}
     <details class="reader-settings"><summary>Reading preferences</summary>
       <p data-reader-nojs>The article is readable without scripts; adjustable reading preferences require JavaScript.</p>
       <div data-reader-controls hidden class="reader-controls">
@@ -202,42 +214,72 @@ function migrationNote() {
           <select id="reader-width" data-reader-width><option value="regular">Comfortable</option><option value="narrow">Compact</option><option value="wide">Wide</option></select></div>
         <button type="button" class="filter-reset reader-reset" data-reader-reset>Reset reading preferences</button>
       </div></details>
-    <nav class="reader-contents" id="reader-contents" tabindex="-1" aria-label="Article contents"><p class="eyebrow">In this note</p>
+    <div class="reader-layout"><nav class="reader-contents" id="reader-contents" tabindex="-1" aria-label="Article contents"><p class="eyebrow">${record.kind === "study-note" ? "In this note" : "On this page"}</p>
       <div class="reader-progress" data-reader-progress hidden><label id="article-progress-label" for="article-progress">Article scroll progress</label>
         <progress id="article-progress" aria-labelledby="article-progress-label" max="100" value="0"></progress></div><ol>
-      <li><a href="#security-lifetime">Start with what the system protects</a></li><li><a href="#primitives">Separate the primitives</a></li>
-      <li><a href="#reproduce">What I want to reproduce</a></li><li><a href="#references">References</a></li></ol></nav>
-    <section class="reader-body" id="security-lifetime" tabindex="-1"><h2>Start with what the system protects</h2>
-      <p data-reader-paragraph id="retention-horizon">Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
-    <section class="reader-body" id="primitives" tabindex="-1"><h2>Separate the primitives</h2>
-      <p data-reader-paragraph id="quantum-assumptions">A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
-      <p data-reader-paragraph id="primitive-roles">NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p></section>
-    <section class="reader-body" id="reproduce" tabindex="-1"><h2>What I want to reproduce</h2>
-      <p data-reader-paragraph id="reproduction-scope">My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
-      <p>${link("/research/#lattice", "Explore the lattice model")}</p></section>
-    <section class="reader-body" id="references" tabindex="-1"><h2>References</h2><ul>
+      ${sections.map(section => `<li><a href="#${html(section.id)}">${html(section.title)}</a></li>`).join("")}</ol></nav>
+    <div class="reader-sections">${sections.map(section => `<section class="reader-body" id="${html(section.id)}" tabindex="-1"><h2>${html(section.title)}</h2>
+      ${section.content}</section>`).join("\n")}
+    <a class="reader-return" href="#reader-contents">Back to contents</a>
+    <section class="reader-body"><h2>Read more</h2><div class="inline-links">${link(index, research ? "Research program" : record.category === "books" ? "Books" : "Journal")}${link("/publications/", "Publication index")}${link(research ? feedPaths.research : feedPaths.all, research ? "Research RSS" : "Journal RSS")}</div></section></div></div></article>`;
+}
+
+export function renderPrivateArticleReview(article) {
+  const title = html(article.metadata.title);
+  return `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>Private draft review · ${title}</title>
+<style>body{max-width:68ch;margin:2rem auto;padding:0 1rem;font:1.1rem/1.6 Georgia,serif;overflow-wrap:anywhere}
+pre,.article-scroll{overflow:auto;background:#eee;padding:1rem}th,td{padding:.4rem;text-align:start}
+[hidden]{display:none}body>p:first-child{padding:.8rem;border:1px solid currentColor}</style>
+<p>Private draft for review. Asset previews show alternative text and captions.</p>
+<main>${articlePage(article.metadata, articleSections(article, {privatePreview: true}), article, {privatePreview: true})}</main></html>`;
+}
+
+function migrationNote() {
+  return articlePage(migration, [
+    {id: "security-lifetime", title: "Start with what the system protects", content: `<p data-reader-paragraph id="retention-horizon">Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p>`},
+    {id: "primitives", title: "Separate the primitives", content: `<p data-reader-paragraph id="quantum-assumptions">A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
+      <p data-reader-paragraph id="primitive-roles">NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p>`},
+    {id: "reproduce", title: "What I want to reproduce", content: `<p data-reader-paragraph id="reproduction-scope">My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
+      <p>${link("/research/#lattice", "Explore the lattice model")}</p>`},
+    {id: "references", title: "References", content: `<ul>
       <li>${link("https://csrc.nist.gov/pubs/ir/8547/final", "NIST IR 8547 · Transition to Post-Quantum Cryptography Standards")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/203/final", "FIPS 203 · ML-KEM")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/204/final", "FIPS 204 · ML-DSA")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/205/final", "FIPS 205 · SLH-DSA")}</li>
       <li>${link("https://arxiv.org/abs/quant-ph/9508027", "Peter Shor · Quantum computation for factoring and discrete logarithms")}</li>
       <li>${link("https://doi.org/10.22331/q-2021-04-15-433", "Gidney and Ekerå · An example of conditional quantum resource estimation")}</li>
-    </ul></section>
-    <a class="reader-return" href="#reader-contents">Back to contents</a>
-    <section class="reader-body"><h2>Read more</h2><div class="inline-links">${link("/research/", "Research program")}${link("/publications/", "Publication index")}${link(feedPaths.research, "Research RSS")}</div></section></article>`;
+    </ul>`},
+  ]);
 }
 
 function professional() {
   return `${topicIntro("Business operations and technology", "Organizational systems, accessible software, and practical tools for nonclinical work.", {
     tone: "professional", category: "Professional experience", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
   })}
-    <div class="professional-grid">
+    <div class="professional-grid experience-timeline">
       ${resume.experience.map(({title, organization, period, description}) => `<section>
         <h2>${html(organization || title)}</h2>
         <p class="project-status">${html([organization && title, period].filter(Boolean).join(" · "))}</p>
         <p>${html(description)}</p></section>`).join("")}
     </div><section class="reading-width content-section"><h2>Clinical responsibility and information privacy</h2>
     <p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation, and clinical decisions. Clinical and patient records stay outside portfolio demonstrations. Use the practice’s own channels for appointments and referrals.</p></section>`;
+}
+
+const projectDiagrams = {
+  merit: ["Git revision", "Review contract and receipt", "Independent review"],
+  knowledge: ["Owner edits", "Encrypted revisions", "Recovery and backups"],
+  devonakins: ["Reviewed content", "Static build and browser checks", "Cloudflare Worker"],
+  anevum: ["Original fiction", "Worldbuilding", "Selected interactive work"],
+};
+
+function projectDiagram(project) {
+  return `<figure class="project-diagram project-diagram-${project.slug}">
+    <figcaption>${project.slug === "anevum" ? "Studio work" : "System overview"}</figcaption>
+    <ol>${projectDiagrams[project.slug].map(step => `<li>${html(step)}</li>`).join("")}</ol></figure>`;
 }
 
 function engineering() {
@@ -252,9 +294,9 @@ function engineering() {
       const evidence = project.publication.sourceLinkApproved && project.evidencePath &&
         /^\/(?:tree\/main\/tests|pull\/\d+|actions\/runs\/\d+)$/.test(project.evidencePath)
         ? link(project.url + project.evidencePath, project.evidenceLabel) : "";
-      return `<article id="${label}"><div class="project-heading"><span class="project-mark" aria-hidden="true"></span>
+      return `<article id="${label}"><div class="project-heading">
         <h2>${html(project.title)}</h2><p class="project-status">${html(project.status)}</p><p class="project-role">${html(project.role)}</p></div>
-        <div><p class="project-summary">${html(project.summary)}</p><p>${html(project.detail)}</p><p>${html(project.boundary)}</p>
+        <div><p class="project-summary">${html(project.summary)}</p>${projectDiagram(project)}<p>${html(project.detail)}</p><p>${html(project.boundary)}</p>
         <div class="inline-links">${source}${evidence}</div></div></article>`;
     }).join("")}</div>
     <div class="foundation-grid content-section">
@@ -289,69 +331,82 @@ function directoryControls(id, label, example, categories = [], filterLabel = "C
     ${ranked ? `<p id="${id}-hint" class="search-hint">Press Enter to focus the first result.</p>` : ""}</div>`;
 }
 
-function journal() {
+function journal(records) {
   return `${intro("Journal", "An independent collection of research notes, writing and educational work.", "Public reading room")}
     <section class="reading-width" data-search-directory><h2>Latest writing</h2>
-      ${directoryControls("journal-query", "Search journal entries", "Try quantum or migration", [["research", "Research"], ["journal", "Essays and writing"]])}
-      ${publicationList(publications, { directory: true })}
+      ${directoryControls("journal-query", "Search journal entries", "Try quantum or migration", [["research", "Research"], ["journal", "Essays and writing"], ...(records.some(record => record.category === "books") ? [["books", "Books"]] : [])])}
+      ${publicationList(records, { directory: true })}
       <p data-search-empty hidden>No journal entries match these filters.</p></section>
     <section class="reading-width content-section"><h2>Follow the publication</h2><p>Subscribe through your preferred RSS reader. No account is required.</p>
       <div class="actions"><a class="button primary" href="${feedPaths.all}">RSS feed ${arrow}</a><a class="button" href="/publications/">Publication index</a><a class="button" href="/books/">Books and manuscripts</a><a class="button" href="/library/">Reading library</a></div></section>`;
 }
 
-function publicationIndex() {
-  const kinds = [...new Set(publications.map(record => record.kind))];
+function publicationIndex(records) {
+  const kinds = [...new Set(records.map(record => record.kind))];
   return `${intro("Publications", "Browse approved public work by publication type. Study notes document independent educational work.", "Publication index")}
     <div class="publishing-grid">
       <section data-search-directory><h2>Public catalog</h2>
         ${directoryControls("publications-query", "Search publications", "Try migration or cryptography", kinds.map(kind => [kind, kindLabel(kind)]), "Publication type", "All types")}
-        ${publicationList(publications, {directory: true, filterBy: "kind"})}
+        ${publicationList(records, {directory: true, filterBy: "kind"})}
         <p data-search-empty hidden>No publications match these filters.</p>
       </section>
-      <aside class="feature-panel publishing-aside"><h2>Essays and other writing</h2><p>No public entries in this collection yet.</p><p>Essays and other writing will appear here as they are released.</p>
+      <aside class="feature-panel publishing-aside"><h2>Essays and other writing</h2>${records.some(record => record.category === "journal")
+      ? `<p>${link("/journal/", "Browse writing by date")}</p>`
+      : "<p>No public entries in this collection yet.</p>"}
       ${link(feedPaths.research, "Research RSS")}${link(feedPaths.all, "All publications RSS")}</aside>
     </div>`;
 }
 
-function bookConcept() {
-  return '<div class="book-stage" aria-hidden="true"><div class="book-volume"><span>DEVON ALAN AKINS</span><strong>The Genius Idiot</strong><span>MANUSCRIPT</span></div></div>';
+function bookConcept(interactive = false) {
+  const cover = '<div class="book-stage" aria-hidden="true"><div class="book-volume"><span>DEVON ALAN AKINS</span><strong>The Genius Idiot</strong><span>MANUSCRIPT</span></div></div>';
+  if (!interactive) return cover;
+  return `<div class="book-display" data-book>${cover}
+    <div class="book-controls" role="group" aria-label="Manuscript preview" data-book-controls hidden>
+      <button type="button" class="button" data-book-angle="-54">Show page edges</button>
+      <button type="button" class="button" data-book-angle="48">Show spine</button>
+      <button type="button" class="button" data-book-angle="-14">Reset cover</button>
+    </div></div>`;
 }
 
-function books() {
+function books(records) {
+  const released = records.filter(record => record.category === "books");
   return `${intro("Books", "Original writing and manuscripts in development.", "Author's study")}
-    <section class="book-feature">${bookConcept()}
+    <section class="book-feature">${bookConcept(true)}
       <div class="book-copy"><p class="eyebrow">In development</p><h2>The Genius Idiot</h2><p>A nonfiction manuscript about intelligence, learning and the human experience, including the role of judgment.</p>
       <p class="project-status">Typographic study · not the final cover</p>${link("/books/the-genius-idiot/", "About the manuscript")}</div></section>
+    ${released.length ? `<section class="reading-width"><h2>Published books</h2>${publicationList(released)}</section>` : ""}
     <section class="reading-width"><h2>Other writing</h2><p><em>Trans Cosmic</em> is speculative fiction in development.</p><p>${link("/journal/", "Read public writing")}</p></section>`;
 }
 
 function geniusIdiot() {
   return `${intro("The Genius Idiot", "A nonfiction manuscript about intelligence, learning and the human experience.", "Book · in development")}
-    <section class="book-feature">${bookConcept()}
+    <section class="book-feature">${bookConcept(true)}
       <div class="book-copy"><p class="eyebrow">Devon Alan Akins</p><h2>Publication status</h2>
       <p>The manuscript is in development. No release date, excerpt, or purchase link has been announced here.</p>
       <p class="project-status">Typographic cover concept</p>
       <div class="inline-links">${link("/books/", "Back to books")}${link("/journal/", "Public writing")}${link(feedPaths.all, "Subscribe to published updates")}</div></div></section>`;
 }
 
-function library() {
+function library(records) {
   return `${intro("Library", "A space for reading, references and the connections between ideas.", "Reading room")}
-    <section class="library-stage"><div class="library-shelves" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div><h2>Reading collection</h2><p>No reviewed public reading entries have been released yet.</p>
-    <p>Browse the study notes below for public reading and source references.</p>
-    <p>${link("/publications/", "Explore the public catalog")}</p></div></section>
-    <section class="reading-width content-section"><h2>Explore public study notes</h2>${publicationList(publications)}
-    <p>${link("/journal/", "Journal")} · ${link("/books/", "Books")}</p></section>`;
+    <div class="collection-grid">
+      <section class="feature-panel collection-notes"><h2>Study notes</h2><p>Public notes on mathematical and computational ideas.</p>${link("/research/", "Browse research")}</section>
+      <section class="feature-panel collection-sources"><h2>References</h2><p>Source material cited in the published work.</p>${link(notePath + "#references", "Sources on cryptographic migration")}</section>
+      <section class="feature-panel collection-books"><h2>Books and manuscripts</h2><p>Original long-form writing and manuscript updates.</p>${link("/books/", "Browse books")}</section>
+    </div>
+    <section class="reading-width content-section"><h2>Public reading collection</h2>
+    ${publicationList(records)}
+    <p>No reviewed public reading entries have been released yet.</p></section>`;
 }
 
-function searchPage(editions) {
+function searchPage(editions, pages, topics) {
   // This directory is built exclusively from the existing public renderer map.
   // Do not index drafts, private routes, repository data, or live activity.
   const category = path => path.startsWith("/research/") ? "research" :
     /^\/(?:books|writing|journal|publications|library)\//.test(path) ? "writing" :
     /^\/(?:professional|engineering|about|resume)\//.test(path) ? "work" : "site";
   const records = [...pages].filter(([path]) => path !== "/404/" && path !== "/search/")
-    .map(([path, [title, description]]) => ({ path, title, description, type: category(path), locale: "en" }));
+    .map(([path, [title, description]]) => ({ path, title, description, type: category(path), locale: "en", topics: topics.get(path) }));
   for (const edition of editions.values()) records.push({
     path: edition.route, title: edition.title, description: edition.description,
     type: category(edition.sourcePath), locale: edition.locale,
@@ -359,13 +414,13 @@ function searchPage(editions) {
   return `<div class="site-search-page">${intro("Search", "Find public pages, research notes and books. Queries stay in this browser.", "Explore the publication")}
     <section class="site-search" data-search-directory>
       ${directoryControls("site-query", "Search public titles and descriptions", "Try cryptography, books or engineering", [["research", "Research"], ["writing", "Writing and reading"], ["work", "Professional and engineering"], ["site", "Site information"]], "Category", "All categories", { ranked: true })}
-      <h2>Public directory</h2><div class="publication-list" data-search-results>${records.map(({path, title, description, type, locale}) =>
-        `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto" translate="no"><h3><a class="text-link" href="${html(path)}">${html(title)}</a></h3><p>${html(description)}</p></article>`).join("")}</div>
+      <h2>Public directory</h2><div class="publication-list" data-search-results>${records.map(({path, title, description, type, locale, topics}) =>
+        `<article class="publication-card" data-search-entry data-category="${type}"${topics?.length ? ` data-search-topics="${html(topics.join(" "))}"` : ""} lang="${html(locale)}" dir="auto" translate="no"><h3><a class="text-link" href="${html(path)}">${html(title)}</a></h3><p>${html(description)}</p></article>`).join("")}</div>
       <div class="search-empty" data-search-empty hidden><p>No matching public pages. Try another search term.</p>
       <button class="filter-reset" type="button" data-search-empty-reset>Reset search</button></div></section></div>`;
 }
 
-function languagesPage(editions) {
+function languagesPage(editions, pages) {
   const originalPaths = [...pages.keys()].filter(path => path !== "/404/" && path !== "/languages/");
   return `${intro("Languages", "Find the original and reviewed language editions of this publication.", "Reading across languages")}
     <div class="locale-intro"><p>English is the original edition. A translation becomes available after review against the matching source revision.</p>
@@ -395,16 +450,16 @@ function languagesPage(editions) {
     </ul></details>`;
 }
 
-function writing() {
+function writing(records) {
   return `${topicIntro("Writing", "Public study notes, open technical education, and original manuscripts in development.", {
     tone: "writing", category: "Writing and reading", links: [["/library/", "Explore the library"], ["/publications/", "Publication index"]],
   })}
-    <section class="book-feature">${bookConcept()}<div class="book-copy">
+    <section class="book-feature">${bookConcept(true)}<div class="book-copy">
       <p class="eyebrow">Nonfiction manuscript · In development</p><h2>The Genius Idiot</h2>
       <p>Intelligence, judgment, learning and the human experience.</p><p class="project-status">Typographic cover concept</p>
       ${link("/books/the-genius-idiot/", "About the manuscript")} ${link("/books/", "Browse books")}</div></section>
     <div class="publishing-grid">
-      <section><h2>Available to read</h2>${publicationList(publications)}</section>
+      <section><h2>Available to read</h2>${publicationList(records)}</section>
       <aside class="feature-panel publishing-aside"><h2>Educational mission</h2><p>I use worked examples and reproducible code to explain mathematical and computational ideas. Future publications will identify the evidence and assumptions behind each claim.</p>
       ${link("/journal/", "Browse the journal")}${link(feedPaths.all, "Journal RSS")}</aside>
     </div>`;
@@ -450,41 +505,53 @@ function résumé() {
   </article>`;
 }
 
-const pages = new Map([
+function pageRegistry(records, articles) {
+  const topics = new Map(articles.map(article => [article.metadata.path, article.body.topics.map(topic => topic.replaceAll("-", " "))]));
+  const pages = new Map([
   ["/", ["Portfolio", "Devon Alan Akins: business operations and technology, independent software development, computational and post-quantum cryptography research, writing and free education.", home]],
-  ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", research]],
+  ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", () => research(records)]],
   [notePath, [migration.title, migration.excerpt, migrationNote]],
-  ["/journal/", ["Journal", "Public research notes, writing and educational work.", journal]],
-  ["/publications/", ["Publications", "Public writing indexed by its publication type.", publicationIndex]],
+  ["/journal/", ["Journal", "Public research notes, writing and educational work.", () => journal(records)]],
+  ["/publications/", ["Publications", "Public writing indexed by its publication type.", () => publicationIndex(records)]],
   ["/professional/", ["Professional", "Business operations and technology for CristyBreathe and IdeaFlow, nonclinical work at Nona Neuropsychology, and independent software development.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
-  ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", writing]],
-  ["/books/", ["Books", "Original books and manuscripts in development.", books]],
+  ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", () => writing(records)]],
+  ["/books/", ["Books", "Original books and manuscripts in development.", () => books(records)]],
   ["/books/the-genius-idiot/", ["The Genius Idiot", "A manuscript in development about judgment and understanding.", geniusIdiot]],
-  ["/library/", ["Library", "Reading collection and public study notes.", library]],
-  ["/search/", ["Search", "Find public pages, research notes and books.", searchPage]],
-  ["/languages/", ["Languages", "Find the original and reviewed language editions.", languagesPage]],
+  ["/library/", ["Library", "Reading collection and public study notes.", () => library(records)]],
+  ["/search/", ["Search", "Find public pages, research notes and books.", editions => searchPage(editions, pages, topics)]],
+  ["/languages/", ["Languages", "Find the original and reviewed language editions.", editions => languagesPage(editions, pages)]],
   ["/about/", ["About", "Devon Alan Akins’s background, research, engineering and personal interests.", about]],
   ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<div class="inline-links">${link("/", "Return to the portfolio")}${link("/search/", "Search the publication")}</div>`]],
 ]);
 
-for (const record of publications) {
-  if (!pages.has(record.path)) throw new Error("Approved publication has no public renderer: " + record.id);
+  for (const article of articles) {
+    const {metadata} = article;
+    if (pages.has(metadata.path) || Object.hasOwn(editorialRedirects, metadata.path))
+      throw new Error("Publication route collision: " + metadata.path);
+    pages.set(metadata.path, [metadata.title, metadata.excerpt,
+      () => articlePage(metadata, articleSections(article), article)]);
+  }
+  return pages;
 }
-function renderOriginalPage(path, review, editions) {
+const publicPages = pageRegistry(publications, reviewedArticles);
+
+function renderOriginalPage(path, review, editions, pages = publicPages, records = publications) {
   if (!pages.has(path)) throw new RangeError("Unknown editorial source route: " + path);
   const [title, description, render] = pages.get(path);
   const fullTitle = title + " · " + name;
+  const publication = records.find(record => record.path === path);
   return `<!doctype html>
 <html lang="en" id="top">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${html(fullTitle)}</title><meta name="description" content="${html(description)}">
 ${review || path === "/404/" ? '<meta name="robots" content="noindex,nofollow">' : ""}
 ${path === "/404/" ? "" : `<link rel="canonical" href="${origin + path}">
-<meta property="og:type" content="${path === notePath ? "article" : "website"}"><meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
+<meta property="og:type" content="${publication ? "article" : "website"}"><meta property="og:title" content="${html(fullTitle)}"><meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${origin + path}"><meta property="og:image" content="${origin}/editorial/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Devon Alan Akins · Research, writing and software">
+${publication ? `<meta property="article:published_time" content="${publication.publishedAt}">${publication.revisedAt ? `<meta property="article:modified_time" content="${publication.revisedAt}">` : ""}` : ""}
 <meta name="twitter:card" content="summary_large_image">`}
 ${path === "/404/" ? "" : `<link rel="alternate" type="application/rss+xml" title="${html(name)} — Journal" href="${feedPaths.all}"><link rel="alternate" type="application/rss+xml" title="${html(name)} — Research" href="${feedPaths.research}">`}
 <link rel="icon" href="/editorial/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/editorial/apple-touch-icon.png"><link rel="manifest" href="/editorial/manifest.webmanifest">
@@ -492,6 +559,7 @@ ${path === "/404/" ? "" : `<link rel="alternate" type="application/rss+xml" titl
 <script src="/editorial/appearance.js"></script><link rel="stylesheet" href="/src/editorial/style.css">
 <script type="module" src="/src/editorial/browser.js"></script>
 ${path === "/research/" ? '<script type="module" src="/src/editorial/interactive.js"></script>' : ""}
+${path === "/" || path === "/research/" ? '<script type="module" src="/src/editorial/spatial.js"></script>' : ""}
 </head>
 <body><a class="skip" href="#main-content">Skip to content</a>${navigation(path)}
 <main id="main-content" tabindex="-1">${path === "/" ? render(editions) : `<div class="frame detail-content">${render(editions)}</div>`}</main>
@@ -503,7 +571,7 @@ ${footer()}</body></html>`;
 // Search/language pages can therefore be translated before their planned
 // edition records have been approved; publication still uses the factory below.
 export function prepareEditorialSource(path, plans = []) {
-  if (!pages.has(path) || path === "/404/" || !Array.isArray(plans))
+  if (!publicPages.has(path) || path === "/404/" || !Array.isArray(plans))
     throw new Error("Invalid editorial source plan");
   const planned = new Map();
   const text = (value, limit) => typeof value === "string" && value.trim() === value &&
@@ -512,7 +580,7 @@ export function prepareEditorialSource(path, plans = []) {
   for (const plan of plans) {
     if (!plan || Object.getPrototypeOf(plan) !== Object.prototype ||
         Object.keys(plan).sort().join(",") !== "description,locale,sourcePath,title" ||
-        !languageFor(plan.locale) || plan.locale === "en" || !pages.has(plan.sourcePath) || plan.sourcePath === "/404/" ||
+        !languageFor(plan.locale) || plan.locale === "en" || !publicPages.has(plan.sourcePath) || plan.sourcePath === "/404/" ||
         !text(plan.title, 200) || !text(plan.description, 600)) throw new Error("Invalid editorial source plan");
     const route = "/editions/" + plan.locale.toLowerCase() + plan.sourcePath;
     if (planned.has(route)) throw new Error("Duplicate editorial source plan");
@@ -525,9 +593,13 @@ export function prepareEditorialSource(path, plans = []) {
 // All editions are validated before a route, search result, sitemap entry, or
 // language link can be exposed. Factories let tests use synthetic reviewed data
 // without mutating the production manifest or publishing a fixture.
-export function createEditorialSite(records = approvedEditions) {
+export function createEditorialSite(records = approvedEditions, articleSources) {
+  const catalog = articleSources === undefined
+    ? {records: publications, articles: reviewedArticles}
+    : createPublicationCatalog(articleSources);
+  const pages = articleSources === undefined ? publicPages : pageRegistry(catalog.records, catalog.articles);
   const editions = new Map([...indexEditions(records, pages)].sort(([a], [b]) => a.localeCompare(b, "en")));
-  const source = path => renderOriginalPage(path, false, editions);
+  const source = path => renderOriginalPage(path, false, editions, pages, catalog.records);
   for (const edition of editions.values()) validateEditionSource(source(edition.sourcePath), edition);
   const paths = new Set([...pages.keys(), ...editions.keys()]);
   const alternatives = original => [...editions.values()].filter(item => item.sourcePath === original);
@@ -537,15 +609,15 @@ export function createEditorialSite(records = approvedEditions) {
   function render(path, { review = false } = {}) {
     const edition = editions.get(path);
     const original = edition?.sourcePath ?? path;
-    let page = renderOriginalPage(original, review, editions);
+    let page = renderOriginalPage(original, review, editions, pages, catalog.records);
     if (edition) {
       page = renderReviewedEdition(page, edition, editions, pages)
         .replace(`property="og:url" content="${origin + original}"`, `property="og:url" content="${origin + path}"`)
         .replace(`rel="canonical" href="${origin + original}"`, `rel="canonical" href="${origin + path}"`);
-      if (edition.parallelLabel && original === notePath) {
+      if (edition.parallelLabel && catalog.records.some(record => record.path === original)) {
         page = page.replace('class="reading-width note" data-reader', 'class="reading-width note" data-reader data-parallel')
-          .replace('<nav class="reader-contents"', `<label class="parallel-control" data-parallel-control hidden>
-            <input type="checkbox" data-parallel-toggle checked> ${html(edition.parallelLabel)}</label><nav class="reader-contents"`);
+          .replace('<div class="reader-layout">', `<label class="parallel-control" data-parallel-control hidden>
+            <input type="checkbox" data-parallel-toggle checked> ${html(edition.parallelLabel)}</label><div class="reader-layout">`);
       }
       page = page.replace('<main id="main-content" tabindex="-1">', `<main id="main-content" tabindex="-1">
         <div class="frame edition-return"><a href="${html(original)}" lang="en" dir="ltr">Read the English original</a>${page.includes("data-edition-fallback") ? '<p class="edition-fallback-help" lang="en" dir="ltr">EN links open pages in English.</p>' : ""}</div>`);
@@ -590,7 +662,8 @@ export function createEditorialSite(records = approvedEditions) {
       })),
     };
   }
-  return Object.freeze({ get paths() { return new Set(paths); }, render, source, sitemap, coverage });
+  return Object.freeze({ get paths() { return new Set(paths); }, render, source, sitemap, coverage,
+    rss: category => renderRss(category, catalog.records) });
 }
 
 const editorialSite = createEditorialSite();

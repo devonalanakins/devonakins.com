@@ -196,6 +196,29 @@ def run_localization(browser, engine, output):
                         assert not violations, (locale, path, violations)
                 finally:
                     audit.close()
+            for theme in ("light", "dark"):
+                with browser.new_context(viewport={"width": 320, "height": 740}, color_scheme=theme,
+                                         reduced_motion="reduce", bypass_csp=True) as context:
+                    context.add_init_script(path=AXE)
+                    page = context.new_page()
+                    response = page.goto(origin + "/research/fixture-paper/")
+                    assert response.status == 200 and "noindex" in response.headers["x-robots-tag"]
+                    expect(page.get_by_role("progressbar", name="Article scroll progress")).to_be_visible()
+                    expect(page.locator("math")).to_have_attribute("aria-label", "One plus one equals two")
+                    expect(page.locator("pre code")).to_contain_text("<fictional-markup>")
+                    expect(page.get_by_role("heading", name="Version history")).to_be_visible()
+                    expect(page.get_by_role("table", name="Example layout table")).to_be_visible()
+                    expect(page.get_by_role("link", name="Synthetic PDF download (PDF)")).to_be_visible()
+                    page.get_by_role("img", name="A single test pixel").evaluate("image => image.decode()")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                    violations = page.evaluate("""async () => (await axe.run({runOnly:{type:'tag',
+                      values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v => v.id)""")
+                    assert not violations, violations
+                    page.screenshot(path=output / f"fixture-{engine}-publication-{theme}.png", full_page=True)
+                    page.emulate_media(media="print")
+                    expect(page.locator("math")).to_be_visible()
+                    expect(page.locator(".reader-settings")).to_be_hidden()
+                    expect(page.locator(".article-download")).to_be_hidden()
             (output / f"fixture-{engine}-result.json").write_text(json.dumps({
                 "synthetic": True, "engine": engine, "status": "passed", "viewports": [320, 390, 1440],
                 "coverage": ["RTL/CJK", "four paragraph pairs", "no JavaScript", "toggle and print",

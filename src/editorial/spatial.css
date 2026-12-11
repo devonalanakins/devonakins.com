@@ -1,0 +1,49 @@
+@media screen {
+  .hero-spatial-panel { position: relative; margin-block: -1rem clamp(16px, 3vw, 42px); }
+  .hero-spatial-panel:has([data-spatial-toolbar][hidden]) { display: none; }
+  .spatial-toolbar, .spatial-controls, .book-controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+  .spatial-toolbar { margin-block: .45rem .75rem; min-width: 0; }
+  .spatial-toolbar .button, .spatial-controls .button, .book-controls .button {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    background: transparent;
+    cursor: pointer;
+  }
+  .spatial-status, .spatial-help { font: .84rem/1.55 var(--sans); }
+  .spatial-status:empty { display: none; }
+  .spatial-help { margin-block: .6rem; }
+  .spatial-controls .button { padding-inline: .65rem; }
+  .spatial-viewport {
+    position: relative; isolation: isolate; overflow: hidden;
+    border: 1px solid #64898d; border-radius: clamp(14px, 2.5vw, 24px);
+    background:
+      radial-gradient(ellipse at 58% 43%, #1c4147, transparent 74%),
+      radial-gradient(ellipse at 85% 90%, #392a23, #091a24 73%);
+  }
+  .spatial-hero .spatial-viewport { block-size: clamp(220px, 34vw, 450px); }
+  .spatial-hero .spatial-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+  .spatial-hero .spatial-poster svg { position: static; inline-size: 100%; block-size: 95%; }
+  .spatial-research .spatial-viewport { aspect-ratio: 560 / 364; }
+  .spatial-research .spatial-poster svg { inline-size: 100%; border: 0; border-radius: 0; background: transparent; }
+  .spatial-canvas { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; cursor: grab; pointer-events: none; }
+  .spatial-canvas:active { cursor: grabbing; }
+  .spatial-canvas canvas { display: block; inline-size: 100%; block-size: 100%; }
+  [data-spatial-state="active"] .spatial-poster { visibility: hidden; }
+  [data-spatial-state="active"] .spatial-canvas { pointer-events: auto; }
+  .lattice-study .spatial-controls { margin-block: .6rem; }
+  .hero-spatial-panel .spatial-status, .hero-spatial-panel .spatial-help { color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-spatial-state="active"] canvas { animation: open-spatial var(--motion-standard, 220ms) ease-out both; }
+    @keyframes open-spatial { from { opacity: .25; } to { opacity: 1; } }
+    :is(.spatial-controls, .book-controls) button:active { scale: .97; }
+  }
+  @media (forced-colors: active) {
+    .spatial-viewport { border-color: CanvasText; }
+    .spatial-controls .button, .spatial-toolbar .button { border-color: ButtonText; }
+  }
+}
+@media print {
+  .hero-spatial-panel, .spatial-toolbar, .spatial-controls, .spatial-canvas, .book-controls { display: none !important; }
+  [data-spatial-state="active"] .spatial-poster { visibility: visible; }
+}

@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { renderEditorialPage } from "../src/editorial/pages.mjs";
 
 const source = readFileSync(new URL("../src/editorial/browser.js", import.meta.url), "utf8");
-const readerCode = source.slice(source.indexOf("// Reading settings are separate"));
+const readerCode = source.slice(source.indexOf("// Reading settings are separate"), source.indexOf("const book ="));
 function fixture(denied = false) {
   const data = new Map([["devonakins-editorial-reader-paper", "sepia"]]);
   const fields = Object.fromEntries(["paper", "size", "width"].map(key => [key, {value: "", addEventListener(_, fn) { this.change = fn; }}]));

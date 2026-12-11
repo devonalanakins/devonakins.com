@@ -10,6 +10,7 @@ const mime = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".woff2": "font/woff2",
@@ -50,6 +51,7 @@ let editorialStaticPaths;
 const { feedPaths } = await import("../src/editorial/publications.mjs");
 // Feed paths are reserved for the editorial variant, including on repeated builds.
 for (const path of Object.values(feedPaths)) await rm("dist" + path, {force:true});
+await rm("dist/publication-assets", {recursive: true, force: true});
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
   if (editorial) {
@@ -68,7 +70,9 @@ if (computational) {
     }
     const { editorialPaths } = await import("../src/editorial/pages.mjs");
     editorialStaticPaths = [...editorialPaths];
-    const { renderRss } = await import("../src/editorial/publications.mjs");
+    const { renderRss, reviewedArticles } = await import("../src/editorial/publications.mjs");
+    const { buildArticleAssets } = await import("./editorial-publication-assets.mjs");
+    await buildArticleAssets(reviewedArticles);
     await mkdir("dist/feeds", {recursive:true});
     for (const [category, path] of Object.entries(feedPaths))
       await writeFile("dist" + path, renderRss(category));
@@ -102,7 +106,7 @@ if (computational) {
     rm("dist/portfolio-shell.css", { force: true }),
   ]);
 }
-const files = await walk("dist");
+const files = (await walk("dist")).filter(file => file !== "dist/.vite/manifest.json");
 const assets = {};
 let original = 0,
   compressed = 0;

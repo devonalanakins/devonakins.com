@@ -1,4 +1,6 @@
-export function heroLattice() {
+import { spatialStage } from "./spatial-markup.mjs";
+
+export function heroLattice(gradient = "lattice-light") {
   const side = 5;
   const project = (x, y, z) => [330 + 72 * x - 64 * y, 325 + 24 * x + 29 * y - 57 * z];
   const nodes = [];
@@ -17,11 +19,11 @@ export function heroLattice() {
     }
   }
   return `<svg class="hero-lattice" viewBox="48 64 594 540" aria-hidden="true">
-    <defs><linearGradient id="lattice-light" x1="0" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
+    <defs><linearGradient id="${gradient}" x1="0" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
       <stop stop-color="#24645e"/><stop offset=".56" stop-color="#89c9b9"/><stop offset="1" stop-color="#edb88d"/>
     </linearGradient></defs>
-    <path d="${edges.join("")}" fill="none" stroke="url(#lattice-light)" stroke-opacity=".62" stroke-width="1.3"/>
-    <g fill="url(#lattice-light)">${nodes.join("")}</g>
+    <path d="${edges.join("")}" fill="none" stroke="url(#${gradient})" stroke-opacity=".62" stroke-width="1.3"/>
+    <g fill="url(#${gradient})">${nodes.join("")}</g>
   </svg>`;
 }
 
@@ -30,15 +32,21 @@ export function latticeModel(shift = 0) {
   const b = 2 + shift;
   const point = (x, y) => [280 + 21 * x, 182 - 21 * y];
   const points = [];
+  const coordinates = [];
   for (let j = -14; j <= 14; j++) {
     for (let i = -14; i <= 14; i++) {
-      const [x, y] = point(4 * i + b * j, i + 3 * j);
-      if (x >= 12 && x <= 548 && y >= 12 && y <= 352) points.push([x, y]);
+      const coordinate = [4 * i + b * j, i + 3 * j];
+      const [x, y] = point(...coordinate);
+      if (x >= 12 && x <= 548 && y >= 12 && y <= 352) {
+        points.push([x, y]);
+        coordinates.push(coordinate);
+      }
     }
   }
   const origin = point(0, 0);
   return {
-    b, area: 12 - b, points,
+    b, area: 12 - b, points, coordinates,
+    vertices: [[0, 0], [4, 1], [4 + b, 4], [b, 3]],
     cell: [origin, point(4, 1), point(4 + b, 4), point(b, 3)].map(p => p.join(",")).join(" "),
     basis: [`M${origin.join(" ")}L${point(4, 1).join(" ")}`, `M${origin.join(" ")}L${point(b, 3).join(" ")}`],
   };
@@ -55,7 +63,7 @@ export function latticeStudy() {
     <div class="lattice-copy"><h2 id="lattice-heading">How a basis builds a lattice</h2>
     <p>Take every integer combination of two vectors. The resulting points form a lattice. The outlined fundamental cell has these vectors for sides.</p>
     </div>
-    <figure><svg viewBox="0 0 560 364" role="img" aria-labelledby="lattice-plot-title">
+    <figure>${spatialStage("research", `<svg viewBox="0 0 560 364" role="img" aria-labelledby="lattice-plot-title">
       <title id="lattice-plot-title">Integer combinations of the two stated basis vectors</title>
       <defs><pattern id="lattice-unit-grid" x="7" y="14" width="21" height="21" patternUnits="userSpaceOnUse">
         <path d="M21 0H0V21" fill="none" stroke="#b7d6f2" stroke-opacity=".17" stroke-width=".7"/>
@@ -66,7 +74,7 @@ export function latticeStudy() {
       <polygon data-lattice-cell points="${model.cell}"/>
       <g data-lattice-points>${latticePoints(model.points)}</g>
       <path data-lattice-vector d="${model.basis[0]}"/><path data-lattice-vector d="${model.basis[1]}"/>
-    </svg><figcaption>Each grid square is one unit on both axes. Each dot is one integer combination; the two vectors start at the origin (0, 0) and the fundamental cell is outlined in brass.</figcaption></figure>
+    </svg>`, "Spatial view shows the same two-dimensional lattice on a plane. Moving the camera preserves the basis and area.")}<figcaption>Each grid square is one unit on both axes. Each dot is one integer combination; the two vectors start at the origin (0, 0) and the fundamental cell is outlined in brass.</figcaption></figure>
     <div class="lattice-instructions">
       <div class="lattice-control" data-lattice-controls hidden>
         <label for="lattice-basis">Horizontal component of the second vector</label>

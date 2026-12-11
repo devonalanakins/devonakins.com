@@ -47,6 +47,7 @@ export default defineConfig({
   ],
   build: {
     target: "es2022",
+    manifest: process.env.EDITORIAL_PORTFOLIO === "1",
     // Keep legacy site styles out of the portrait interface. Its global
     // reduced-motion rules otherwise override visitor-selected animation.
     cssCodeSplit: true,

@@ -5,9 +5,9 @@ import { runInNewContext } from "node:vm";
 import { latticeModel, latticeStudy } from "../src/editorial/studies.mjs";
 import { editionSource } from "../src/editorial/editions.mjs";
 
-const browser = await readFile(new URL("../src/editorial/browser.js", import.meta.url), "utf8");
-const interactive = (await readFile(new URL("../src/editorial/interactive.js", import.meta.url), "utf8"))
-  .replace(/^import[^\n]*\n/, "");
+const withoutImports = code => code.replace(/^import[^\n]*\n/gm, "");
+const browser = withoutImports(await readFile(new URL("../src/editorial/browser.js", import.meta.url), "utf8"));
+const interactive = withoutImports(await readFile(new URL("../src/editorial/interactive.js", import.meta.url), "utf8"));
 
 // Minimal DOM/event boundary; the production enhancement scripts run unchanged.
 // These tests exercise state transitions, not the spelling of implementation code.
@@ -137,7 +137,7 @@ function browserFixture({locale = "en", directory = false, ranked = false, paire
   }
   runInNewContext(browser, {
     document, Intl, URL,
-    matchMedia: query => query.includes("prefers-reduced-motion") ? reduced : Object.assign(new Element(), {matches:false}),
+    reduced, matchMedia: query => query.includes("prefers-reduced-motion") ? reduced : Object.assign(new Element(), {matches:false}),
     ResizeObserver: class { observe() {} }, IntersectionObserver: class { observe() {} },
     CSS: {supports:() => false}, requestAnimationFrame: () => 1,
     addEventListener: (type, listener) => window.addEventListener(type, listener),
@@ -354,7 +354,7 @@ function latticeFixture(values = new Map([[2,"面积十"], [3,"面积九"], [4,"
   document.lists.set("[data-lattice-vector]", [new Element(), new Element()]);
   document.lists.set("[data-lattice-outcome]", [...values].map(([b,text]) => Object.assign(new Element(text), {dataset:{latticeOutcome:String(b)}})));
   document.createElementNS = () => new Element();
-  runInNewContext(interactive, {document, latticeModel, matchMedia:() => Object.assign(new Element(), {matches:true})});
+  runInNewContext(interactive, {document, latticeModel, animateFeedback() {}, reducedMotion: Object.assign(new Element(), {matches:true})});
   return {controls, slider, reading, cell, points};
 }
 

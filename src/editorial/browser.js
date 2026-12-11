@@ -1,3 +1,5 @@
+import { reducedMotion as reduced } from "./motion.js";
+
 const root = document.documentElement;
 const header = document.querySelector(".site-header");
 const appearance = document.querySelector(".appearance");
@@ -82,7 +84,6 @@ menu.addEventListener("click", event => {
   }
 });
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 971px) and (pointer: fine)");
 const depth = document.querySelector(".hero-depth");
 const progress = header.querySelector(".progress");
@@ -162,7 +163,7 @@ for (const directory of document.querySelectorAll("[data-search-directory]")) {
   const normalize = value => value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").toLowerCase().trim().replace(/\s+/g, " ");
   const entries = [...directory.querySelectorAll("[data-search-entry]")].map((element, index) => ({
     element, index, title: normalize(element.querySelector("h3")?.textContent ?? ""),
-    searchable: normalize(element.textContent),
+    searchable: normalize(element.textContent + " " + (element.dataset.searchTopics || "")),
   }));
   let composing = false;
   let firstMatch = null;
@@ -325,4 +326,15 @@ if (reader) {
       schedule();
     }
   }
+}
+
+
+const book = document.querySelector("[data-book]");
+if (book) {
+  const controls = book.querySelector("[data-book-controls]");
+  controls.addEventListener("click", event => {
+    const button = event.target.closest("[data-book-angle]");
+    if (button) book.style.setProperty("--book-angle", button.dataset.bookAngle + "deg");
+  });
+  controls.hidden = false;
 }
