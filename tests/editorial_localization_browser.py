@@ -209,7 +209,10 @@ def run_localization(browser, engine, output):
                     expect(page.get_by_role("heading", name="Version history")).to_be_visible()
                     expect(page.get_by_role("table", name="Example layout table")).to_be_visible()
                     expect(page.get_by_role("link", name="Synthetic PDF download (PDF)")).to_be_visible()
-                    page.get_by_role("img", name="A single test pixel").evaluate("image => image.decode()")
+                    figure = page.get_by_role("img", name="A single test pixel")
+                    figure.scroll_into_view_if_needed()
+                    figure.evaluate("image => image.decode()")
+                    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
                     violations = page.evaluate("""async () => (await axe.run({runOnly:{type:'tag',
                       values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v => v.id)""")
