@@ -884,3 +884,24 @@ a { color: var(--link); text-underline-offset: .23em; }
 @media (forced-colors: active) {
   .header-appearance[open] > summary, .appearance-panel, .appearance-panel select { border: 1px solid ButtonText; }
 }
+
+/* Article navigation follows the reading surface, without another sticky bar. */
+@media screen {
+  .site-header[data-article-progress] .progress { animation: none; }
+  html[dir="rtl"] .site-header[data-article-progress] .progress { transform-origin: right; }
+  .reader-reset { grid-column: 1 / -1; justify-self: start; max-inline-size: 100%;
+    font: 600 .875rem/1.4 var(--sans); }
+  .reader-progress { display: grid; gap: .35rem; margin-block-start: .7rem;
+    color: var(--muted); font: 600 .875rem/1.4 var(--sans); }
+  .reader-progress progress { inline-size: 100%; block-size: .65rem; accent-color: var(--link); }
+  .reader-contents ol { margin-block-end: 0; }
+  .reader-contents li a { min-block-size: 44px; padding-block: .6rem;
+    padding-inline: .65rem; border-inline-start: 3px solid transparent; }
+  .reader-contents a[aria-current="location"] { border-inline-start-color: var(--link);
+    font-weight: 700; text-decoration-thickness: 2px; }
+  .reader-return { display: inline-flex; align-items: center; min-block-size: 44px;
+    margin-block: .5rem 1rem; font: 600 .95rem/1.4 var(--sans); }
+  .note[data-reader-size="large"] .reader-body { font-size: 1.3rem; }
+  .note .reader-body h2 { margin-block-end: .65em; }
+}
+@media print { .reader-return { display: none !important; } }

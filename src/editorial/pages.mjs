@@ -200,19 +200,22 @@ function migrationNote() {
           <select id="reader-size" data-reader-size><option value="regular">Default</option><option value="large">Large</option><option value="largest">Extra large</option></select></div>
         <div class="reader-field"><label for="reader-width">Reading width</label>
           <select id="reader-width" data-reader-width><option value="regular">Comfortable</option><option value="narrow">Compact</option><option value="wide">Wide</option></select></div>
+        <button type="button" class="filter-reset reader-reset" data-reader-reset>Reset reading preferences</button>
       </div></details>
-    <nav class="reader-contents" aria-label="Article contents"><p class="eyebrow">In this note</p><ol>
+    <nav class="reader-contents" id="reader-contents" tabindex="-1" aria-label="Article contents"><p class="eyebrow">In this note</p>
+      <div class="reader-progress" data-reader-progress hidden><label for="article-progress">Article scroll progress</label>
+        <progress id="article-progress" max="100" value="0"></progress></div><ol>
       <li><a href="#security-lifetime">Start with what the system protects</a></li><li><a href="#primitives">Separate the primitives</a></li>
       <li><a href="#reproduce">What I want to reproduce</a></li><li><a href="#references">References</a></li></ol></nav>
-    <section class="reader-body" id="security-lifetime"><h2>Start with what the system protects</h2>
+    <section class="reader-body" id="security-lifetime" tabindex="-1"><h2>Start with what the system protects</h2>
       <p data-reader-paragraph id="retention-horizon">Someone who records an encrypted connection today could keep the ciphertext and revisit it if the key-establishment scheme later becomes practical to break. For information that must stay confidential for decades, the retention horizon is part of migration planning. Stored information protected by a symmetric key has a different exposure. For example, risk can reappear if a quantum-vulnerable public-key scheme wraps that key.</p></section>
-    <section class="reader-body" id="primitives"><h2>Separate the primitives</h2>
+    <section class="reader-body" id="primitives" tabindex="-1"><h2>Separate the primitives</h2>
       <p data-reader-paragraph id="quantum-assumptions">A sufficiently capable fault-tolerant quantum computer could use Shor’s algorithms against the factoring or discrete-logarithm assumptions underlying common RSA and elliptic-curve schemes. Physical resource estimates depend on hardware, error correction and operating assumptions. Symmetric encryption has a different security analysis.</p>
       <p data-reader-paragraph id="primitive-roles">NIST’s ML-KEM establishes shared secrets. ML-DSA and SLH-DSA are digital signature standards. Signatures help check origin and integrity, while applications normally use symmetric algorithms to encrypt bulk data. These roles belong in separate inventories before migration.</p></section>
-    <section class="reader-body" id="reproduce"><h2>What I want to reproduce</h2>
+    <section class="reader-body" id="reproduce" tabindex="-1"><h2>What I want to reproduce</h2>
       <p data-reader-paragraph id="reproduction-scope">My starting point is to map which algorithms appear in a synthetic record system, identify dependencies such as certificates and key wrapping, and document a repeatable test of existing implementations. The lattice drawing illustrates geometry. It gives no evidence about the security of a real scheme.</p>
       <p>${link("/research/#lattice", "Explore the lattice model")}</p></section>
-    <section class="reader-body" id="references"><h2>References</h2><ul>
+    <section class="reader-body" id="references" tabindex="-1"><h2>References</h2><ul>
       <li>${link("https://csrc.nist.gov/pubs/ir/8547/final", "NIST IR 8547 · Transition to Post-Quantum Cryptography Standards")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/203/final", "FIPS 203 · ML-KEM")}</li>
       <li>${link("https://csrc.nist.gov/pubs/fips/204/final", "FIPS 204 · ML-DSA")}</li>
@@ -220,7 +223,8 @@ function migrationNote() {
       <li>${link("https://arxiv.org/abs/quant-ph/9508027", "Peter Shor · Quantum computation for factoring and discrete logarithms")}</li>
       <li>${link("https://doi.org/10.22331/q-2021-04-15-433", "Gidney and Ekerå · An example of conditional quantum resource estimation")}</li>
     </ul></section>
-    <section class="reader-body"><h2>Read more</h2><div class="inline-links">${link("/research/", "Research program")}${link(feedPaths.research, "Research RSS")}</div></section></article>`;
+    <a class="reader-return" href="#reader-contents">Back to contents</a>
+    <section class="reader-body"><h2>Read more</h2><div class="inline-links">${link("/research/", "Research program")}${link("/publications/", "Publication index")}${link(feedPaths.research, "Research RSS")}</div></section></article>`;
 }
 
 function professional() {

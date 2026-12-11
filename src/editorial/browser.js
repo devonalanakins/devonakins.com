@@ -117,9 +117,11 @@ if (orbitToggle && orbit) {
 }
 let visible = false;
 let frame = 0;
+let updateArticleProgress;
 function draw() {
   frame = 0;
-  if (!nativeProgress || reduced.matches) {
+  if (updateArticleProgress) updateArticleProgress();
+  else if (!nativeProgress || reduced.matches) {
     const height = root.scrollHeight - innerHeight;
     progress.style.scale = `${height ? Math.min(1, Math.max(0, scrollY / height)) : 0} 1`;
   } else {
@@ -249,6 +251,7 @@ const reader = document.querySelector("[data-reader]");
 if (reader) {
   const controls = reader.querySelector("[data-reader-controls]");
   const nojs = reader.querySelector("[data-reader-nojs]");
+  const resetPreferences = [];
   for (const [key, attribute, choices, fallback] of [
     ["paper", "readerPaper", ["system", "light", "sepia", "dark"], "system"],
     ["size", "readerSize", ["regular", "large", "largest"], "regular"],
@@ -263,12 +266,18 @@ if (reader) {
     } catch {}
     field.value = value;
     reader.dataset[attribute] = value;
-    field.addEventListener("change", () => {
-      const next = choices.includes(field.value) ? field.value : fallback;
+    function apply(value) {
+      const next = choices.includes(value) ? value : fallback;
+      field.value = next;
       reader.dataset[attribute] = next;
       try { localStorage.setItem(storageKey, next); } catch {}
-    });
+    }
+    field.addEventListener("change", () => apply(field.value));
+    resetPreferences.push(() => apply(fallback));
   }
+  reader.querySelector("[data-reader-reset]")?.addEventListener("click", () => {
+    for (const reset of resetPreferences) reset();
+  });
   nojs.hidden = true;
   controls.hidden = false;
   const parallel = reader.querySelector("[data-parallel-toggle]");
@@ -276,5 +285,44 @@ if (reader) {
     parallel.checked = reader.hasAttribute("data-parallel");
     parallel.closest("[data-parallel-control]").hidden = false;
     parallel.addEventListener("change", () => reader.toggleAttribute("data-parallel", parallel.checked));
+  }
+
+  // Measure scroll through the article body, not the footer or related links.
+  // This is position only, never evidence that a visitor read the content.
+  const outline = reader.querySelector(".reader-contents");
+  const meterRegion = reader.querySelector("[data-reader-progress]");
+  const meter = meterRegion?.querySelector("progress");
+  if (outline && meter) {
+    const sections = [...outline.querySelectorAll('a[href^="#"]')]
+      .map(link => ({link, section: document.getElementById(link.getAttribute("href").slice(1))}))
+      .filter(({section}) => section && reader.contains(section));
+    if (sections.length) {
+      header.dataset.articleProgress = "";
+      meterRegion.hidden = false;
+      updateArticleProgress = () => {
+        const line = header.getBoundingClientRect().bottom + 17;
+        const boxes = sections.map(({section}) => section.getBoundingClientRect());
+        const first = boxes[0], last = boxes.at(-1);
+        const span = last.bottom - first.top - Math.max(0, innerHeight - line);
+        const fraction = first.top > line ? 0 : last.bottom <= innerHeight + 1 ? 1 : span > 0
+          ? Math.min(1, Math.max(0, (line - first.top) / span)) : 1;
+        progress.style.scale = `${fraction} 1`;
+        const percent = Math.round(fraction * 100);
+        if (meter.value !== percent) meter.value = percent;
+        let current = boxes.findLastIndex(box => box.top <= line);
+        // In the gap between two sections, prefer the next visible heading.
+        if (current >= 0 && current + 1 < boxes.length && boxes[current].bottom <= line &&
+            boxes[current + 1].top < innerHeight) current++;
+        for (const [index, {link}] of sections.entries()) {
+          if (index === current) {
+            if (link.getAttribute("aria-current") !== "location") link.setAttribute("aria-current", "location");
+          } else if (link.hasAttribute("aria-current")) link.removeAttribute("aria-current");
+        }
+      };
+      new ResizeObserver(schedule).observe(reader);
+      addEventListener("hashchange", schedule);
+      addEventListener("pageshow", schedule);
+      schedule();
+    }
   }
 }
