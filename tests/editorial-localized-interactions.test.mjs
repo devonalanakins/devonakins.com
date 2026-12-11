@@ -32,7 +32,11 @@ class Element {
   addEventListener(type, listener) {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
-  fire(type) { for (const listener of this.listeners.get(type) ?? []) listener({target:this}); }
+  fire(type, detail = {}) {
+    const event = {target:this, defaultPrevented:false, preventDefault() { this.defaultPrevented = true; }, ...detail};
+    for (const listener of this.listeners.get(type) ?? []) listener(event);
+    return event;
+  }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
   hasAttribute(name) { return this.attributes.has(name); }
@@ -43,7 +47,7 @@ class Element {
   animate() { this.animations = (this.animations ?? 0) + 1; return {cancel() {}}; }
 }
 
-function browserFixture({locale = "en", directory = false, paired = false,
+function browserFixture({locale = "en", directory = false, ranked = false, paired = false,
   languageSwitch = false, languageDirectory = false, href = "https://devonakins.com/"} = {}) {
   const document = new Element();
   const window = new Element();
@@ -94,9 +98,26 @@ function browserFixture({locale = "en", directory = false, paired = false,
     const total = add(count, "[data-search-total]");
     const empty = add(panel, "[data-search-empty]");
     const clear = add(panel, "[data-search-clear]");
-    const entries = [new Element("بحث التشفير"), new Element("كتب وكتابة")];
+    const entries = ranked ? [
+      ["Portfolio", "engineering and writing", "site"],
+      ["Engineering evidence", "public software", "work"],
+      ["Engineering", "public software", "work"],
+      ["Résumé", "career and engineering", "work"],
+      ["日本語", "Japanese reading", "writing"],
+    ].map(([title, description, category]) => {
+      const element = new Element(title + " " + description);
+      element.dataset.category = category;
+      add(element, "h3", new Element(title));
+      add(element, "a", new Element(title));
+      return element;
+    }) : [new Element("بحث التشفير"), new Element("كتب وكتابة")];
+    const resultList = ranked ? add(panel, "[data-search-results]") : null;
+    if (resultList) resultList.children = [...entries];
+    const category = ranked ? add(panel, "[data-search-category]") : null;
+    if (category) category.value = "";
+    const emptyReset = ranked ? add(panel, "[data-search-empty-reset]") : null;
     panel.lists.set("[data-search-entry]", entries);
-    search = {input, count, total, empty, clear, entries};
+    search = {input, count, total, empty, clear, entries, resultList, category, emptyReset};
   }
   let reader, parallel;
   if (paired) {
@@ -158,6 +179,54 @@ test("local Arabic search changes only the localized number and preserves review
   assert.equal(search.total.textContent, "٢");
   assert.equal(search.input.focused, true);
   assert.equal(search.count.textContent, "النتائج:");
+});
+
+test("site search ranks title matches in DOM order, supports keyboard focus and restores curated order", () => {
+  const {search, window} = browserFixture({directory:true, ranked:true});
+  const {input, entries, resultList, category, total, empty, emptyReset} = search;
+  const visible = () => Array.from(resultList.children).filter(entry => !entry.hidden).map(entry => entry.querySelector("h3").textContent);
+  assert.deepEqual(Array.from(resultList.children), entries);
+  input.value = "  ENGINEERING  ";
+  input.fire("input");
+  assert.deepEqual(visible(), ["Engineering", "Engineering evidence", "Portfolio", "Résumé"]);
+  assert.equal(total.textContent, "4");
+  assert.equal(input.fire("keydown", {key:"Enter"}).defaultPrevented, true);
+  assert.equal(entries[2].querySelector("a").focused, true);
+  category.value = "site";
+  category.fire("change");
+  assert.deepEqual(visible(), ["Portfolio"]);
+  input.value = "resume";
+  input.fire("input");
+  assert.equal(empty.hidden, false);
+  assert.equal(input.fire("keydown", {key:"Enter"}).defaultPrevented, false);
+  emptyReset.fire("click");
+  assert.equal(input.focused, true);
+  assert.equal(category.value, "");
+  assert.deepEqual(Array.from(resultList.children), entries);
+  input.value = "resume";
+  window.fire("pageshow");
+  assert.deepEqual(visible(), ["Résumé"]);
+  assert.equal(total.textContent, "1");
+});
+
+test("site search waits for IME composition and never treats confirmation as navigation", () => {
+  const {search} = browserFixture({directory:true, ranked:true});
+  const {input, total, entries} = search;
+  input.value = "engineering";
+  input.fire("input");
+  input.fire("compositionstart");
+  input.value = "日";
+  input.fire("input", {isComposing:true});
+  input.fire("search");
+  assert.equal(total.textContent, "4");
+  assert.equal(input.fire("keydown", {key:"Enter"}).defaultPrevented, false);
+  input.value = "日本語";
+  input.fire("compositionend");
+  assert.equal(total.textContent, "1");
+  assert.equal(input.fire("keydown", {key:"Enter", keyCode:229}).defaultPrevented, false);
+  assert.equal(input.fire("keydown", {key:"Enter", isComposing:true}).defaultPrevented, false);
+  assert.equal(input.fire("keydown", {key:"Enter"}).defaultPrevented, true);
+  assert.equal(entries[4].querySelector("a").focused, true);
 });
 
 test("the bilingual checkbox preserves the initial no-script paired reading mode", () => {

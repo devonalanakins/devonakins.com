@@ -89,6 +89,9 @@ def _interactions(page, origin, locale):
     expect(page.locator("[data-search-entry]:visible")).to_have_count(expected)
     expect(page.locator("[data-search-total]")).to_have_text(_number(expected, locale))
     expect(page.locator("[data-search-label]")).to_have_text("نتائج الاختبار" if locale == "ar" else "検証結果")
+    first = page.locator("[data-search-entry]:visible h3 a").first
+    query.press("Enter")
+    expect(first).to_be_focused()
     query.fill("fixture-no-matches-987654")
     expect(page.locator("[data-search-total]")).to_have_text(_number(0, locale))
     expect(page.locator("[data-search-empty]")).to_be_visible()

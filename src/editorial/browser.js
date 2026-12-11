@@ -118,32 +118,65 @@ for (const directory of document.querySelectorAll("[data-search-directory]")) {
   const count = directory.querySelector("[data-search-count]");
   const total = count.querySelector("[data-search-total]");
   const empty = directory.querySelector("[data-search-empty]");
-  const normalize = value => value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").toLowerCase();
-  const entries = [...directory.querySelectorAll("[data-search-entry]")].map(element => ({
-    element, searchable: normalize(element.textContent),
+  const resultList = directory.querySelector("[data-search-results]");
+  const normalize = value => value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").toLowerCase().trim().replace(/\s+/g, " ");
+  const entries = [...directory.querySelectorAll("[data-search-entry]")].map((element, index) => ({
+    element, index, title: normalize(element.querySelector("h3")?.textContent ?? ""),
+    searchable: normalize(element.textContent),
   }));
+  let composing = false;
+  let firstMatch = null;
   function filter() {
-    const terms = normalize(input.value.slice(0, 120)).trim().split(/\s+/).filter(Boolean);
+    const phrase = normalize(input.value.slice(0, 120));
+    const terms = [...new Set(phrase.split(" ").filter(Boolean))];
     let matches = 0;
-    for (const {element, searchable} of entries) {
+    for (const entry of entries) {
+      const {element, searchable} = entry;
       const match = (!category?.value || category.value === element.dataset.category) &&
         terms.every(term => searchable.includes(term));
       element.hidden = !match;
       if (match) matches++;
     }
+    // Only the site-wide directory is ranked. Journal dates, publication
+    // order, and language listings keep their curated source order.
+    if (resultList) {
+      const scores = entries.map(entry => ({entry,
+        tier: !phrase ? 0 : entry.title === phrase ? 3 : entry.title.startsWith(phrase) ? 2 : entry.title.includes(phrase) ? 1 : 0,
+        titleHits: terms.filter(term => entry.title.includes(term)).length,
+      }));
+      if (phrase) scores.sort((a, b) => Number(a.entry.element.hidden) - Number(b.entry.element.hidden) ||
+        b.tier - a.tier || b.titleHits - a.titleHits || a.entry.index - b.entry.index);
+      const ordered = scores.map(({entry}) => entry.element);
+      // Move the existing cards, not clones: DOM, visual and tab order agree.
+      if (ordered.some((element, index) => resultList.children[index] !== element)) resultList.replaceChildren(...ordered);
+      firstMatch = ordered.find(element => !element.hidden)?.querySelector("a") ?? null;
+    }
     empty.hidden = matches !== 0;
     // A fixed, translated "Results" label avoids assuming English plural rules.
-    total.textContent = resultNumbers.format(matches);
+    const formatted = resultNumbers.format(matches);
+    if (total.textContent !== formatted) total.textContent = formatted;
   }
-  input.addEventListener("input", filter);
-  input.addEventListener("search", filter);
+  input.addEventListener("compositionstart", () => { composing = true; });
+  input.addEventListener("compositionend", () => { composing = false; filter(); });
+  input.addEventListener("input", event => { if (!composing && !event.isComposing) filter(); });
+  input.addEventListener("search", () => { if (!composing) filter(); });
+  if (resultList) input.addEventListener("keydown", event => {
+    // An IME's Enter confirms composition, not navigation (including WebKit).
+    if (event.key !== "Enter" || composing || event.isComposing || event.keyCode === 229 || !firstMatch) return;
+    event.preventDefault();
+    firstMatch.focus();
+  });
   category?.addEventListener("change", filter);
-  directory.querySelector("[data-search-clear]").addEventListener("click", () => {
+  function reset() {
     input.value = "";
     if (category) category.value = "";
     filter();
     input.focus();
-  });
+  }
+  directory.querySelector("[data-search-clear]").addEventListener("click", reset);
+  directory.querySelector("[data-search-empty-reset]")?.addEventListener("click", reset);
+  // Reconcile browser-restored field values after back/forward navigation.
+  addEventListener("pageshow", filter);
   controls.hidden = false;
   filter();
 }

@@ -28,6 +28,10 @@ Localized URLs use `/editions/<canonical-lowercase-locale>/<original-path>`. A c
 
 The bilingual reader starts with both language versions visible, including without JavaScript. Its native checkbox hides or reveals the original; narrow screens stack the pair, wide screens use two columns, and print uses readable sequential paragraphs. Logical layout and language tags preserve RTL and CJK behavior. Dynamic search counts use the document locale, while motion and lattice controls reuse reviewed DOM text instead of inserting English strings.
 
+### Public directory interaction
+
+The site-wide search ranks existing rendered public cards by exact title, title prefix, title phrase and title-term matches, then preserves original order for ties. The DOM order follows the visible ranking for keyboard and assistive-technology navigation. Clearing restores the original directory order. Journal, publication and language directories retain curated order. Filtering is in memory only; it neither writes queries to storage nor requests a search service. Enter focuses the first matching site-wide link only outside input-method composition. No-script visitors retain the entire original public directory. Localized cards keep their reviewed title, text, language and destination; no new translated content is inferred.
+
 ### Measure actual coverage
 
 ```sh

@@ -269,15 +269,16 @@ function publicationList(records, { directory = false, filterBy = "category" } =
     <p>${html(record.excerpt)}</p></article>`).join("")}</div>`;
 }
 
-function directoryControls(id, label, example, categories = [], filterLabel = "Category", allLabel = "All categories") {
+function directoryControls(id, label, example, categories = [], filterLabel = "Category", allLabel = "All categories", { ranked = false } = {}) {
   return `<div class="search-controls" data-search-controls hidden>
     <div class="search-fields"><div><label for="${id}">${label}</label>
-      <input id="${id}" data-search-query type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="${example}"></div>
+      <input id="${id}" data-search-query type="search" maxlength="120" autocomplete="off" spellcheck="false" dir="auto"${ranked ? ` enterkeyhint="search" aria-describedby="${id}-hint"` : ""} placeholder="${example}"></div>
     ${categories.length ? `<div><label for="${id}-category">${html(filterLabel)}</label>
       <select id="${id}-category" data-search-category><option value="">${html(allLabel)}</option>
       ${categories.map(([key, value]) => `<option value="${key}">${value}</option>`).join("")}</select></div>` : ""}
     <button type="button" class="filter-reset" data-search-clear>Clear</button></div>
-    <p role="status" data-search-count class="project-status"><span data-search-label>Results</span>: <span data-search-total></span></p></div>`;
+    <p role="status" data-search-count class="project-status"><span data-search-label>Results</span>: <span data-search-total></span></p>
+    ${ranked ? `<p id="${id}-hint" class="search-hint">Press Enter to focus the first result.</p>` : ""}</div>`;
 }
 
 function journal() {
@@ -347,12 +348,13 @@ function searchPage(editions) {
     path: edition.route, title: edition.title, description: edition.description,
     type: category(edition.sourcePath), locale: edition.locale,
   });
-  return `${intro("Search", "Find public pages, research notes and books. Queries stay in this browser.", "Explore the publication")}
-    <section class="reading-width" data-search-directory>
-      ${directoryControls("site-query", "Search public titles and descriptions", "Try cryptography, books or engineering", [["research", "Research"], ["writing", "Writing and reading"], ["work", "Professional and engineering"], ["site", "Site information"]])}
-      <h2>Public directory</h2><div class="publication-list">${records.map(({path, title, description, type, locale}) =>
+  return `<div class="site-search-page">${intro("Search", "Find public pages, research notes and books. Queries stay in this browser.", "Explore the publication")}
+    <section class="site-search" data-search-directory>
+      ${directoryControls("site-query", "Search public titles and descriptions", "Try cryptography, books or engineering", [["research", "Research"], ["writing", "Writing and reading"], ["work", "Professional and engineering"], ["site", "Site information"]], "Category", "All categories", { ranked: true })}
+      <h2>Public directory</h2><div class="publication-list" data-search-results>${records.map(({path, title, description, type, locale}) =>
         `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto" translate="no"><h3><a class="text-link" href="${html(path)}">${html(title)}</a></h3><p>${html(description)}</p></article>`).join("")}</div>
-      <p data-search-empty hidden>No matching public pages. Try another search term.</p></section>`;
+      <div class="search-empty" data-search-empty hidden><p>No matching public pages. Try another search term.</p>
+      <button class="filter-reset" type="button" data-search-empty-reset>Reset search</button></div></section></div>`;
 }
 
 function languagesPage(editions) {

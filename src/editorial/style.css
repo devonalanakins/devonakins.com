@@ -516,6 +516,32 @@ a { color: var(--link); text-underline-offset: .23em; }
 }
 .search-fields select { display: block; margin-block-start: 8px; }
 .filter-reset { width: auto; cursor: pointer; }
+/* Site-wide discovery is a compact reading grid, not a second dashboard. */
+@media screen {
+  .site-search-page { max-width: 68rem; margin-inline: auto; }
+  .site-search-page .detail-intro { padding-block-end: clamp(20px, 3vw, 36px); margin-block-end: clamp(22px, 3vw, 36px); }
+  .site-search .search-controls { margin-block-start: 0; }
+  .site-search .search-fields > div:nth-child(2) { flex: 0 1 17rem; }
+  .site-search [data-search-count] { margin-block-start: .9rem; }
+  .search-hint { margin-block-start: .35rem; color: var(--muted); font: .875rem/1.5 var(--sans); }
+  .site-search .publication-list { grid-template-columns: minmax(0, 1fr); }
+  .site-search .publication-card { padding: clamp(16px, 2.8vw, 26px); }
+  .site-search .publication-card h3 { margin-block-end: .45rem; }
+  .site-search .publication-card h3 a { display: inline-flex; align-items: center; min-block-size: 44px;
+    font: 600 clamp(1.15rem, 1.05rem + .45vw, 1.45rem)/1.25 var(--serif); }
+  .site-search .publication-card:focus-within { border-color: var(--link); }
+  .search-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem;
+    padding: clamp(18px, 3vw, 28px); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+  .search-empty p { flex: 1 1 18rem; }
+  @media (min-width: 800px) {
+    .site-search .publication-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .site-search .search-fields > div:first-child { flex-basis: 100%; }
+    .site-search .search-fields > div:nth-child(2) { flex: 1 1 9rem; }
+    .search-empty .filter-reset { width: 100%; }
+  }
+}
 .locale-intro { max-width: 66ch; margin-block: 0 2rem; }
 .original-directory { margin-block-start: 2.5rem; }
 .original-directory summary, .original-directory a { min-height: 44px; }
