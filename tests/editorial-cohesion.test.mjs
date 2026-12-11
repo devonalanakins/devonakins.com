@@ -115,17 +115,26 @@ test("the research instrument explains the determinant without requiring JavaScr
   assert.match(page, /id="lattice-unit-grid"/);
 });
 
-test("December 11 profile is consistent across the public editorial pages", () => {
+test("the public profile leads with cybersecurity, Nona Neuropsychology and writing while retaining the approved résumé", () => {
   const home = renderEditorialPage("/");
   const professional = renderEditorialPage("/professional/");
   const about = renderEditorialPage("/about/");
+  const engineering = renderEditorialPage("/engineering/");
   const cv = renderEditorialPage("/resume/");
   const headline = "Business Operations &amp; Technology Lead | Independent Software Developer &amp; Researcher";
-  for (const page of [home, cv]) assert.ok(page.includes(headline));
+  assert.ok(cv.includes(headline));
+  for (const page of [home, about]) assert.ok(page.includes("Independent cybersecurity researcher and writer"));
+  assert.deepEqual([...home.matchAll(/class="pathway-([a-z]+)"/g)].map(([, id]) => id),
+    ["research", "professional", "writing", "engineering"]);
   for (const page of [home, professional, about, cv]) {
-    assert.ok(page.includes("CristyBreathe") && page.includes("IdeaFlow"));
     assert.ok(page.includes("Nona Neuropsychology"));
   }
+  for (const page of [home, professional, about]) assert.doesNotMatch(page, /CristyBreathe|IdeaFlow|DevonStation/);
+  const apps = engineering.match(/<section[^>]+aria-labelledby="independent-apps"[^>]*>([\s\S]+?)<\/section>/)?.[1];
+  assert.ok(apps);
+  assert.doesNotMatch(apps, /href=/);
+  for (const name of ["CristyBreathe", "IdeaFlow", "DevonStation"]) assert.ok(apps.includes(`<strong>${name}</strong>`), name);
+  assert.ok(cv.includes("CristyBreathe and IdeaFlow"));
   for (const value of ["December 11, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "print PDF is an earlier edition", "Credential expired in 2022"]) assert.ok(cv.includes(value), value);
   assert.doesNotMatch(cv, /Nona Neuropsychology · 2026–Present/);
 });

@@ -32,6 +32,7 @@ export const resume = {
       description: "Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements. Support nonclinical operations and organizational development.",
     },
     {
+      type: "project",
       title: "Business Operations & Technology",
       organization: "CristyBreathe and IdeaFlow",
       description: "Support organizational systems, marketing, and growth planning. Develop scheduling tools for CristyBreathe and design IdeaFlow workflows for meeting notes and follow-up.",

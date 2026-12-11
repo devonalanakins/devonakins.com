@@ -10,14 +10,17 @@ import { profile, resume, resumeDownloads } from "./profile.mjs";
 
 const {name, headline, email, github, region} = profile;
 const discipline = "AI-Assisted Quantum Cybersecurity";
+const portfolioFocus = "Independent cybersecurity researcher and writer";
 const migration = publications.find(record => record.id === "cryptographic-migration");
 if (!migration) throw new Error("The existing study requires an approved publication record");
 const notePath = migration.path;
-const selected = ["merit", "knowledge", "devonakins", "anevum"].map(slug => {
+function approvedProject(slug) {
   const project = approvedLaboratoryProjects.find(entry => entry.slug === slug);
   if (!project) throw new Error("Selected project lacks publication approval: " + slug);
   return project;
-});
+}
+const selected = ["merit", "knowledge", "devonakins", "anevum"].map(approvedProject);
+const independentApps = ["cristybreathe", "ideaflow", "devonstation"].map(approvedProject);
 
 const html = value => String(value).replace(/[&<>"']/g, char =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
@@ -95,8 +98,8 @@ function hero() {
       <div class="hero-intro">
       <p class="eyebrow hero-kicker">${html(region)}</p>
       <h1 id="hero-title">${name}</h1>
-      <p class="hero-role">${html(headline)}</p>
-      <p class="hero-question">I study how mathematics and computation can help protect information in the quantum era, develop accessible software, and share what I learn through writing and education.</p>
+      <p class="hero-role">${html(portfolioFocus)}</p>
+      <p class="hero-question">I study how to protect long-lived information in the quantum era and write about what I learn. At Nona Neuropsychology, I lead nonclinical operations and technology.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore research ${arrow}</a><a class="button" href="/resume/">View résumé</a></div>
       <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden><span data-hero-play>Play lattice motion</span><span data-hero-stop hidden>Stop lattice motion</span></button>
       </div>
@@ -107,14 +110,14 @@ function hero() {
 }
 
 const pathways = [
-  {title: "Research", path: "/research/", label: "Research program", art: "research",
+  {title: "Cybersecurity research", path: "/research/", label: "Research program", art: "research",
     description: "Explore computational cryptography, post-quantum cryptography (PQC), and the mathematics that supports them."},
-  {title: "Engineering", path: "/engineering/", label: "Selected projects", art: "engineering",
-    description: "Accessible software, owner-controlled records, and open-source tools for reproducible work."},
-  {title: "Professional", path: "/professional/", label: "Business operations and technology", art: "professional",
-    description: "Nonclinical operations at Nona Neuropsychology, organizational systems for CristyBreathe and IdeaFlow, and independent software development."},
+  {title: "Nona Neuropsychology", path: "/professional/", label: "Professional experience", art: "professional",
+    description: "Practice operations, administrative workflows, and the technology that supports them."},
   {title: "Writing & library", path: "/writing/", label: "Writing and reading", art: "writing",
     description: "Public study notes, accessible technical education, and manuscripts in development."},
+  {title: "Engineering", path: "/engineering/", label: "Selected projects", art: "engineering",
+    description: "Accessible software, owner-controlled records, and open-source tools for reproducible work."},
 ];
 
 function featureNote() {
@@ -257,11 +260,11 @@ function migrationNote() {
 }
 
 function professional() {
-  return `${topicIntro("Business operations and technology", "Organizational systems, accessible software, and practical tools for nonclinical work.", {
+  return `${topicIntro("Nonclinical operations and technology", "I work on the administrative processes and technical systems that help Nona Neuropsychology run day to day.", {
     tone: "professional", category: "Professional experience", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
   })}
     <div class="professional-grid experience-timeline">
-      ${resume.experience.map(({title, organization, period, description}) => `<section>
+      ${resume.experience.filter(({type}) => type !== "project").map(({title, organization, period, description}) => `<section>
         <h2>${html(organization || title)}</h2>
         <p class="project-status">${html([organization && title, period].filter(Boolean).join(" · "))}</p>
         <p>${html(description)}</p></section>`).join("")}
@@ -307,7 +310,11 @@ function engineering() {
         <li>Link test evidence to the version under review.</li>
         <li>Use open source and document how to recover or move data.</li>
       </ul></section>
-    </div>`;
+    </div>
+    <section class="reading-width content-section" aria-labelledby="independent-apps">
+      <h2 id="independent-apps">Independent apps</h2>
+      <ul>${independentApps.map(({title, summary}) => `<li><strong>${html(title)}</strong> · ${html(summary)}</li>`).join("")}</ul>
+    </section>`;
 }
 
 function publicationList(records, { directory = false, filterBy = "category" } = {}) {
@@ -467,8 +474,8 @@ function writing(records) {
 
 function about() {
   return `<section class="about" aria-label="About Devon"><div>
-    ${intro(name, headline, "About")}
-    <p>I work across business operations at Nona Neuropsychology, CristyBreathe and IdeaFlow, independent software development, research and writing. My independent research focuses on computational cryptography and security in the quantum era.</p>
+    ${intro(name, portfolioFocus, "About")}
+    <p>My independent research focuses on computational cryptography, post-quantum security and AI security. I write about cryptography and mathematics and lead nonclinical operations and technology at Nona Neuropsychology.</p>
     <div class="actions"><a class="button primary" href="/resume/">View résumé ${arrow}</a><a class="button" href="/#contact">Contact</a></div>
     </div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></section>
     <section class="content-section" aria-labelledby="background-heading">
@@ -476,7 +483,7 @@ function about() {
       <div class="professional-grid">
         <article class="feature-panel"><h3>Education</h3><ul>${resume.education.slice(0,2).map(item => `<li>${html(item)}</li>`).join("")}</ul>${link("/resume/", "Education and training")}</article>
         <article class="feature-panel"><h3>Research and teaching</h3><ul>${resume.research.slice(1,3).map(item => `<li>${html(item)}</li>`).join("")}</ul>${link("/research/", "Research program")}</article>
-        <article class="feature-panel"><h3>Professional work</h3><p>Business operations and technology, with engineering work in open-source tools and accessible software.</p>${link("/professional/", "Professional experience")}${link("/engineering/", "Engineering projects")}</article>
+        <article class="feature-panel"><h3>Professional work</h3><p>Nonclinical operations and technology at Nona Neuropsychology, alongside engineering work in open-source tools and accessible software.</p>${link("/professional/", "Professional experience")}${link("/engineering/", "Engineering projects")}</article>
       </div>
     </section>
     ${personalInterests({ includeAbout: false })}
@@ -508,12 +515,12 @@ function résumé() {
 function pageRegistry(records, articles) {
   const topics = new Map(articles.map(article => [article.metadata.path, article.body.topics.map(topic => topic.replaceAll("-", " "))]));
   const pages = new Map([
-  ["/", ["Portfolio", "Devon Alan Akins: business operations and technology, independent software development, computational and post-quantum cryptography research, writing and free education.", home]],
+  ["/", ["Portfolio", "Devon Alan Akins: independent cybersecurity and post-quantum cryptography research, nonclinical technology leadership at Nona Neuropsychology, and writing.", home]],
   ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", () => research(records)]],
   [notePath, [migration.title, migration.excerpt, migrationNote]],
   ["/journal/", ["Journal", "Public research notes, writing and educational work.", () => journal(records)]],
   ["/publications/", ["Publications", "Public writing indexed by its publication type.", () => publicationIndex(records)]],
-  ["/professional/", ["Professional", "Business operations and technology for CristyBreathe and IdeaFlow, nonclinical work at Nona Neuropsychology, and independent software development.", professional]],
+  ["/professional/", ["Professional", "Nonclinical operations and technology leadership at Nona Neuropsychology, plus independent software development.", professional]],
   ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
   ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", () => writing(records)]],
   ["/books/", ["Books", "Original books and manuscripts in development.", () => books(records)]],
@@ -521,7 +528,7 @@ function pageRegistry(records, articles) {
   ["/library/", ["Library", "Reading collection and public study notes.", () => library(records)]],
   ["/search/", ["Search", "Find public pages, research notes and books.", editions => searchPage(editions, pages, topics)]],
   ["/languages/", ["Languages", "Find the original and reviewed language editions.", editions => languagesPage(editions, pages)]],
-  ["/about/", ["About", "Devon Alan Akins’s background, research, engineering and personal interests.", about]],
+  ["/about/", ["About", "Devon Alan Akins’s background in cybersecurity research, writing, and nonclinical operations and technology at Nona Neuropsychology.", about]],
   ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<div class="inline-links">${link("/", "Return to the portfolio")}${link("/search/", "Search the publication")}</div>`]],
 ]);
