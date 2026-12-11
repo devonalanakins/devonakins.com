@@ -78,7 +78,11 @@ async function start() {
   pixelRatio = density();
   setState("loading");
   try {
-    const {createRenderer} = await import("./spatial-renderer.js");
+    // Let the loading feedback paint before a cached module can begin GPU work.
+    const feedbackPainted = new Promise(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    const [{createRenderer}] = await Promise.all([import("./spatial-renderer.js"), feedbackPainted]);
     if (token !== activation) return;
     renderer = createRenderer(kind, model());
     renderer.canvas.addEventListener("webglcontextlost", contextLost);
