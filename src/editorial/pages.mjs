@@ -90,7 +90,6 @@ function hero() {
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(headline)}</p>
       <p class="hero-question">Exploring how mathematics and computation can help protect information in the quantum era.</p>
-      <p class="hero-summary">I work on business operations, organizational systems and accessible open-source software. My independent research focuses on computational cryptography, especially post-quantum cryptography (PQC), with an emphasis on reproducible experiments and formal verification.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore the research ${arrow}</a><a class="button" href="/professional/">Professional work</a></div>
       <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden>Play lattice motion</button>
       </div>
@@ -102,7 +101,7 @@ function hero() {
 function home() {
   return `${hero()}
     <section class="frame directions" aria-label="Research and professional work">
-      <article><h2>Research</h2><p>How can cryptography, quantum computation, geometry and AI-assisted mathematical inquiry help us understand and protect long-lived information?</p>
+      <article><h2>Research</h2><p>My independent research focuses on computational cryptography, especially post-quantum cryptography (PQC), with an emphasis on reproducible experiments and formal verification.</p>
         ${link("/research/", "Research program")}</article>
       <article><h2>Writing &amp; books</h2><p>Read public study notes, browse the library and follow manuscripts in development.</p>
         ${link("/journal/", "Open the journal")}</article>
@@ -311,8 +310,10 @@ function languagesPage() {
         </li>`;
       }).join("")}</ul>
       <p data-search-empty hidden>No languages match your search.</p>
-      <div hidden>${originalPaths.map(path => `<a data-language-path href="${html(path)}"></a>`).join("")}</div>
-    </section>`;
+    </section>
+    <details class="original-directory"><summary>All pages in English</summary><ul>
+      ${originalPaths.map(path => `<li><a data-language-path href="${html(path)}">${html(pages.get(path)[0])}</a></li>`).join("")}
+    </ul></details>`;
 }
 
 function writing() {

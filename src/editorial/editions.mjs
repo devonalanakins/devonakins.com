@@ -8,7 +8,7 @@ export const approvedEditions = Object.freeze([]);
 const escape = value => value.replace(/[&<>"']/g, token =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[token]);
 const attribute = /\b(aria-label|alt|placeholder|title)="([^"]*)"/g;
-const metadata = /\b(?:name="description"|property="og:(?:title|description)")/;
+const metadata = /\b(?:name="description"|property="og:(?:title|description|image:alt)")/;
 const htmlToken = /<!--[^]*?-->|<(?:[^'"<>]|"[^"]*"|'[^']*')*>|[^<]+/g;
 const cleanText = (value, limit) => typeof value === "string" && value.trim() === value &&
   value.length > 0 && value.length <= limit && value.isWellFormed() &&
@@ -29,7 +29,7 @@ export function indexEditions(records, originalPaths) {
         entry.translator === entry.reviewer || !cleanText(entry.approval, 160) ||
         !cleanText(entry.title, 200) || !cleanText(entry.description, 600) ||
         (entry.parallelLabel !== undefined && !cleanText(entry.parallelLabel, 80)) ||
-        !Array.isArray(entry.translation) || !entry.translation.every(text => cleanText(text, 5000))) {
+        !Array.isArray(entry.translation) || !Array.from(entry.translation).every(text => cleanText(text, 5000))) {
       throw new Error("Invalid public edition or missing independent translation review");
     }
     const route = editionRoute(language.locale, entry.sourcePath);

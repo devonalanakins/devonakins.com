@@ -57,8 +57,11 @@ def inspect_page(page, origin, path, width, *, status=200):
         intro_box = page.locator(".hero-intro").bounding_box()
         assert image_box and intro_box, (path, width)
         assert image_box["x"] >= 0 and image_box["x"] + image_box["width"] <= width + 1, (width, image_box)
-        assert (image_box["x"] >= intro_box["x"] + intro_box["width"] - 1 or
-                image_box["y"] + image_box["height"] <= intro_box["y"] + 1), (width, image_box, intro_box)
+        separate_rows = (image_box["y"] >= intro_box["y"] + intro_box["height"] - 1 or
+                         image_box["y"] + image_box["height"] <= intro_box["y"] + 1)
+        separate_columns = (image_box["x"] >= intro_box["x"] + intro_box["width"] - 1 or
+                            image_box["x"] + image_box["width"] <= intro_box["x"] + 1)
+        assert separate_rows or separate_columns, (width, image_box, intro_box)
     return response
 
 
@@ -208,6 +211,10 @@ def visitor_journey(context, origin):
     expect(page.locator(".locale-entry:visible h3")).to_have_attribute("lang", "ja")
     language_query.fill("no-language-matches")
     expect(page.get_by_text("No languages match your search.")).to_be_visible()
+    for unapproved in ("/editions/de/", "/editions/zh-hans/research/cryptographic-migration/"):
+        response = context.request.get(origin + unapproved)
+        assert response.status == 404
+        assert "noindex" in response.headers["x-robots-tag"]
     page.get_by_role("link", name="Open the English original").click()
     expect(page).to_have_url(origin + NOTE + "#references")
     page.goto(origin + "/books/")
@@ -260,6 +267,8 @@ def sample_mobile(context, origin):
         })""")
         assert metrics[name]["transferBytes"] < 1_200_000, metrics
         assert metrics[name]["scriptBytes"] < 120_000, metrics
+        assert 0 < metrics[name]["lcp"] <= 2500, metrics
+        assert metrics[name]["cls"] <= .1, metrics
     page.close()
     return metrics
 
