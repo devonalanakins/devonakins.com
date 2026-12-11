@@ -363,6 +363,15 @@ export function createHandler(assets, release, options = {}) {
           status: 400,
           headers: securityHeaders,
         });
+      // Retired seasonal routes stay unavailable even if a stale asset map
+      // or a configured photo bucket survives a release transition.
+      if (release.variant === "editorial" && /^\/christmas(?:\/|$)/i.test(path)) {
+        return new Response(request.method === "HEAD" ? null : "Not found", {
+          status: 404,
+          headers: {...securityHeaders, "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"},
+        });
+      }
       // Exactly the approved Christmas assets; the R2 namespace is never listed or exposed.
       if (options.laboratoryCandidate === true && approvedPhotoPath(path)) {
         return secured(await serveApprovedPhoto(request, path, env?.CHRISTMAS_APPROVED_MEDIA), request.method === "HEAD");
