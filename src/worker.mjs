@@ -480,9 +480,12 @@ export function createHandler(assets, release, options = {}) {
         }
         if (status === 404 || path === "/404/") headers.set("X-Robots-Tag", "noindex, nofollow");
       }
-      if (status === 404) headers.set("Cache-Control", "no-store");
+      const editorialReview = release.variant === "editorial" && options.editorialReview === true;
+      if (editorialReview) headers.set("X-Robots-Tag", "noindex, nofollow");
+      if (status === 404 || editorialReview) headers.set("Cache-Control", "no-store");
       if (
         status === 200 &&
+        !editorialReview &&
         request.headers.get("If-None-Match") === selected.etag
       )
         return new Response(null, { status: 304, headers });

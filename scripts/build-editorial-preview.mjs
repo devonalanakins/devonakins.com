@@ -4,6 +4,7 @@ import { gunzipSync } from "node:zlib";
 import assets from "../.release/assets.mjs";
 import { editorialPaths } from "../src/editorial/pages.mjs";
 import { editorialRedirects } from "../src/editorial/routes.mjs";
+import { feedPaths } from "../src/editorial/publications.mjs";
 
 const release = JSON.parse(await readFile(".release/release.json", "utf8"));
 assert.equal(release.variant, "editorial");
@@ -14,6 +15,7 @@ const builtResources = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].m
 const staticAssets = new Set([
   ...pages, ...builtResources,
   ...Object.keys(assets).filter(path => path.startsWith("/editorial/")),
+  ...Object.values(feedPaths),
   "/professional/devon-akins-resume.pdf", "/professional/devon-akins-resume-print.pdf", "/resume.pdf", "/sitemap.xml",
 ]);
 const previewAssets = Object.fromEntries([...staticAssets].map(path => {
@@ -21,7 +23,7 @@ const previewAssets = Object.fromEntries([...staticAssets].map(path => {
   return [path, assets[path]];
 }));
 
-// A binding-free review Worker. The preserved seasonal experience remains on its existing origin.
+// A binding-free review Worker using the approved editorial static output.
 const runtime = `
 const files = ${JSON.stringify(previewAssets)};
 const aliases = ${JSON.stringify(editorialRedirects)};
@@ -38,11 +40,17 @@ const safety = {
 export default {
   fetch(request) {
     const url = new URL(request.url);
-    const path = url.pathname;
     const head = request.method === "HEAD";
     const reply = (body, headers = {}, status = 200) =>
       new Response(head ? null : body, {status, headers: {...safety, ...headers}});
     if (!head && request.method !== "GET") return reply("Method not allowed", {Allow:"GET, HEAD"}, 405);
+    let path;
+    try { path = decodeURIComponent(url.pathname); }
+    catch { return reply("Bad request", {"Content-Type":"text/plain; charset=utf-8"}, 400); }
+    if (path.includes("\\\\") || path.includes("\\0"))
+      return reply("Bad request", {"Content-Type":"text/plain; charset=utf-8"}, 400);
+    if (/^\\/christmas(?:\\/|$)/i.test(path))
+      return reply("Not found", {"Content-Type":"text/plain; charset=utf-8"}, 404);
     if (path === "/_health") return reply(JSON.stringify(release), {"Content-Type":"application/json"});
     if (path === "/robots.txt") return reply("User-agent: *\\nDisallow: /\\n", {"Content-Type":"text/plain"});
     const withoutIndex = path.replace(/\\/index\\.html$/, "/");
@@ -52,8 +60,6 @@ export default {
       destination.search = url.search;
       return reply(null, {Location:destination.href}, 308);
     }
-    if (normalized === "/christmas/" || normalized === "/christmas/book/")
-      return reply(null, {Location:"https://devonakins.com" + normalized}, 307);
     if (path !== normalized && publishedPaths.has(normalized)) {
       url.pathname = normalized;
       return reply(null, {Location:url.href}, 308);

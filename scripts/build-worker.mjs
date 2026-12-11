@@ -36,6 +36,7 @@ async function walk(dir) {
 // other design variants retain their original assets and behavior.
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
+const editorialReview = editorial && process.env.EDITORIAL_REVIEW === "1";
 if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
   await rm("dist/professional/cinematic",{recursive:true,force:true});
   if (editorial) {
@@ -162,14 +163,14 @@ await writeFile(".release/content.mjs",await readFile("src/content.mjs"));
 await writeFile(".release/publication-manifest.mjs",await readFile("src/publication-manifest.mjs"));
 await writeFile(
   ".release/worker.mjs",
-  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}editorialPaths:${JSON.stringify(editorialStaticPaths)},professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
+  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}editorialPaths:${JSON.stringify(editorialStaticPaths)},editorialReview:${editorialReview},professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
 );
 await writeFile(
   ".release/release.json",
   JSON.stringify(
     {
       ...release,
-      editorialReview: editorial && process.env.EDITORIAL_REVIEW === "1",
+      editorialReview,
       assetCount: files.length,
       originalBytes: original,
       compressedBytes: compressed,

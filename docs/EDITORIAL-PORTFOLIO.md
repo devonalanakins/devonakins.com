@@ -1,16 +1,12 @@
-# Editorial portfolio release candidate
+# Spatial Editorial release candidate
 
-The home and work journal replace the presentation on `/` and `/work/`. The candidate builds on the active computational release. It retains the existing Worker, routes, bindings, deeper public pages, and private-service boundaries. The 404 template also adopts the new visual system. Legacy bookmarks and the public Christmas archive are exercised by the release verifier.
+The candidate uses the existing Vite renderer and packaged Cloudflare Worker. Research, journal, publications, books, library, search, languages, engineering, professional work, About and résumé share one public shell. Existing bookmarks and the approved PDF bytes are verified. The application résumé and print edition remain the previously approved versions, as the résumé page explains.
 
-## Visual and content decisions
+The owner-selected, AI-generated editorial likeness on Home and About is disclosed in the image caption. The previous portrait variants remain in source. The research instrument remains a deterministic geometry demonstration with four integer basis settings. The book art represents a typographic concept for a manuscript in development. See [asset provenance](../evidence/editorial-asset-provenance.md).
 
-The locked primary board supplied the wide ivory and navy composition, gold rules, serif typography, portrait placement, and ruled journal grid. The hero uses Devon’s selected portrait with the green hoodie and black cap. The site serves 576- and 1152-pixel AVIF derivatives of the supplied image, with desktop and mobile framing applied in CSS. The photograph is presented against decorative studio art. The 1536-pixel studio art is from the handoff. The procedural sky reaches 3840 pixels and the mathematical drawings and mountain layers are vector assets. New journal stills are independent generated illustrations with 758 × 502 optimized crops. The microphone and coding imagery are based on the repository's existing editorial illustrations. These assets illustrate topics and do not establish any pictured location, device, episode, or research result.
+The language directory tracks course references separately from this publication’s coverage. English is the only approved edition. Add an edition only after independent language review and owner approval against the exact source fingerprint. Keep draft translations outside the build.
 
-The headline uses the published résumé's nonclinical title pending confirmation of the requested CEO title from Nona Neuropsychology's approved organizational record. The approved résumé and established professional email are retained. Open Lab Live is labeled in development. Project descriptions identify direction and available evidence without claiming unpublished results.
-
-Source Serif 4 v5.3.1 Latin variable fonts are self-hosted under the SIL Open Font License supplied with the files. The social card and small-site icon are editorial-specific. Board images and synthetic portrait crops are never packaged.
-
-## Verify and package
+## Verify and package locally
 
 ```sh
 npm ci
@@ -21,15 +17,18 @@ npm audit
 export LABORATORY_SITE_CANDIDATE=1 COMPUTATIONAL_PORTFOLIO=1 EDITORIAL_PORTFOLIO=1
 npm run build
 node scripts/verify-computational-release.mjs
-python tests/editorial_browser.py --engines chromium webkit
+python3 tests/editorial_browser.py --engines chromium webkit
+
+EDITORIAL_REVIEW=1 npm run build
+node scripts/verify-computational-release.mjs
 node scripts/build-editorial-preview.mjs
 ```
 
-The preview package includes the two editorial pages and their assets. The noindex Worker is isolated, has no production bindings, and forwards its named legacy links to the existing apex. The full release is the separate artifact at `.release/worker.mjs`. Browser checks exercise the full Worker locally in CI. The same browser script can check the isolated hosted preview by setting `--origin`.
+The opt-in preview package contains the editorial routes, their public assets, both approved RSS feeds and the résumé downloads. It uses no production bindings and sends noindex and no-store headers. Keep the review package isolated until approval. Both editorial packages deny old Christmas pages and photo URLs. The repository history, original archive and older release variants preserve the historical experience.
 
 ## Production cutover and rollback
 
-1. Resolve title and final design/media approval on the draft PR. Require the existing CI and editorial browser review, then approve the exact tested main revision under the established production controls.
-2. Record the currently active production version and confirm `https://devonakins.com/_health` immediately before dispatch. At preparation time the observed commit was `2e8585d6a008a6731a0104c2dc8d8bfad4eecc4c` and the Cloudflare version was `c6916c1f-1ef1-40da-b628-eba741c172b7`.
-3. Use the existing protected GitHub deploy workflow with `release_variant=editorial`, the exact main SHA, `laboratory_confirmation=EDITORIAL-CUTOVER-APPROVED`, and existing publication settings set to preserve. The workflow verifies the built Worker and then the actual apex. Check both page paths, redirects, résumé, private exclusions, and version identity again using the public production observer.
-4. If public verification fails, restore the Cloudflare version recorded immediately before dispatch and verify health, home, work, and preserved routes again. Follow the reviewed Git revert path for any subsequent source rollback. The Cloudflare production observability setting remains as configured.
+1. Require Devon’s approval of the exact tested release candidate, including the portrait and social art. Resolve any content approvals, inspect the exact PR head and wait for the existing CI gates on the proposed main revision.
+2. In the individually authorized Cloudflare account, record the active Worker version, deployment and matching `/_health` revision immediately before any separately authorized release. Keep that version as the rollback target.
+3. Use the existing protected release workflow and observe the exact production revision, canonical pages, RSS, résumé hashes, privacy exclusions and retired URL responses before calling the release live.
+4. If the release must be rolled back, restore the recorded previous Worker version through the authorized rollback procedure and verify the restored revision and observed behavior. Treat changes to source history as a separate decision.

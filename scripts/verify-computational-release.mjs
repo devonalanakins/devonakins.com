@@ -55,9 +55,16 @@ for (const path of retained) {
     html.includes('rel="canonical" href="https://devonakins.com' + path + '"'),
     path,
   );
-  assert.doesNotMatch(html, /noindex|Portfolio design review/);
+  if (release.editorialReview) {
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, path);
+    assert.match(r.headers.get("x-robots-tag") || "", /noindex/, path);
+    assert.equal(r.headers.get("cache-control"), "no-store", path);
+  } else {
+    assert.doesNotMatch(html, /noindex|Portfolio design review/);
+  }
   if (isEditorial) {
-    assert.match(r.headers.get("cache-control"), /(?:^|,\s*)no-transform(?:,|$)/, path);
+    if (!release.editorialReview)
+      assert.match(r.headers.get("cache-control"), /(?:^|,\s*)no-transform(?:,|$)/, path);
     assert.doesNotMatch(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/i, path);
     assert.match(html, /class="site-header"/, path);
     assert.doesNotMatch(html, /(?:devon-resume-headshot|\/portrait\.webp|pf-header)/, path);
