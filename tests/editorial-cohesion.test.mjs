@@ -11,7 +11,7 @@ test("the editorial routes share one shell, with a canonical and a single headin
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, path);
     assert.match(html, /class="site-header"/);
     assert.doesNotMatch(html, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i, path);
-    assert.match(html, /href="\/christmas\/">Christmas ’93 Arcade/);
+    assert.doesNotMatch(html, /(?:href|src)="\/christmas(?:\/|")/i);
     if (path !== "/404/") assert.ok(html.includes('rel="canonical" href="https://devonakins.com' + path + '"'));
     else assert.match(html, /noindex,nofollow/);
   }
