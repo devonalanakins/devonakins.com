@@ -72,7 +72,7 @@ if (computational) {
       "appearance.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
       "manifest.webmanifest", "social-card.jpg", "source-serif-4.woff2", "source-serif-4-italic.woff2",
       "OFL-source-serif-4.txt", "research-sky-960.webp", "research-sky-1920.webp",
-      "devon-portrait-576.avif", "devon-portrait-1152.avif",
+      "devon-editorial-likeness-480.webp", "devon-editorial-likeness-768.webp", "devon-editorial-likeness-1101.webp",
     ]);
     for (const file of await readdir("dist/editorial"))
       if (!editorialAssets.has(file)) await rm("dist/editorial/" + file);

@@ -14,9 +14,10 @@ select.addEventListener("change", () => {
 });
 
 const header = document.querySelector(".site-header");
+header.querySelector(".header-appearance").hidden = false;
 const menu = header.querySelector(".mobile-menu");
 const toggle = menu.querySelector("summary");
-const mobile = matchMedia("(max-width: 970px)");
+const mobile = matchMedia("(max-width: 1100px)");
 new ResizeObserver(() => root.style.setProperty("--nav-height", `${header.offsetHeight}px`)).observe(header);
 
 function closeMenu(returnFocus = false) {
@@ -46,6 +47,27 @@ const wide = matchMedia("(min-width: 971px) and (pointer: fine)");
 const depth = document.querySelector(".hero-depth");
 const progress = header.querySelector(".progress");
 const nativeProgress = CSS.supports("animation-timeline: scroll()");
+const orbitToggle = document.querySelector("[data-hero-motion]");
+const orbit = depth?.querySelector(".hero-lattice");
+function setOrbit(playing) {
+  if (!orbitToggle) return;
+  depth.classList.toggle("orbit-playing", playing);
+  orbitToggle.setAttribute("aria-pressed", String(playing));
+  orbitToggle.textContent = playing ? "Stop lattice motion" : "Play lattice motion";
+}
+if (orbitToggle && orbit) {
+  function updateMotionPreference() {
+    orbitToggle.hidden = reduced.matches;
+    if (reduced.matches) setOrbit(false);
+  }
+  orbitToggle.addEventListener("click", () => setOrbit(!depth.classList.contains("orbit-playing")));
+  orbit.addEventListener("animationend", () => setOrbit(false));
+  reduced.addEventListener("change", updateMotionPreference);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) setOrbit(false);
+  });
+  updateMotionPreference();
+}
 let visible = false;
 let frame = 0;
 function draw() {
@@ -66,6 +88,7 @@ function schedule() {
 if (depth) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (!visible) setOrbit(false);
     schedule();
   }).observe(depth.parentElement);
 }
@@ -75,13 +98,13 @@ addEventListener("resize", schedule, { passive: true });
 schedule();
 
 // Local search indexes only the explicitly rendered public directory.
-const directory = document.querySelector("[data-search-directory]");
-if (directory) {
+for (const directory of document.querySelectorAll("[data-search-directory]")) {
   const controls = directory.querySelector("[data-search-controls]");
-  const input = directory.querySelector("#site-query");
+  const input = directory.querySelector("[data-search-query]");
+  const category = directory.querySelector("[data-search-category]");
   const count = directory.querySelector("[data-search-count]");
   const empty = directory.querySelector("[data-search-empty]");
-  const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  const normalize = value => value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").toLowerCase();
   const entries = [...directory.querySelectorAll("[data-search-entry]")].map(element => ({
     element, searchable: normalize(element.textContent),
   }));
@@ -89,17 +112,43 @@ if (directory) {
     const terms = normalize(input.value.slice(0, 120)).trim().split(/\s+/).filter(Boolean);
     let matches = 0;
     for (const {element, searchable} of entries) {
-      const match = terms.every(term => searchable.includes(term));
+      const match = (!category?.value || category.value === element.dataset.category) &&
+        terms.every(term => searchable.includes(term));
       element.hidden = !match;
       if (match) matches++;
     }
     empty.hidden = matches !== 0;
-    count.textContent = matches + (matches === 1 ? " matching page" : " matching pages");
+    count.textContent = matches + (matches === 1 ? " result" : " results");
   }
   input.addEventListener("input", filter);
   input.addEventListener("search", filter);
+  category?.addEventListener("change", filter);
+  directory.querySelector("[data-search-clear]").addEventListener("click", () => {
+    input.value = "";
+    if (category) category.value = "";
+    filter();
+    input.focus();
+  });
   controls.hidden = false;
   filter();
+}
+
+const languageLink = header.querySelector('a[href^="/languages/?from="]');
+if (languageLink) {
+  const anchor = location.hash.slice(1);
+  if (/^[a-z0-9-]{1,80}$/.test(anchor) && document.getElementById(anchor)) {
+    const target = new URL(languageLink.href);
+    target.searchParams.set("anchor", anchor);
+    languageLink.href = target.href;
+  }
+}
+const originalLink = document.querySelector("[data-language-original]");
+if (originalLink) {
+  const params = new URL(location.href).searchParams;
+  const origin = params.get("from");
+  const route = [...document.querySelectorAll("[data-language-path]")].find(link => link.getAttribute("href") === origin);
+  const anchor = params.get("anchor");
+  if (route) originalLink.href = route.href + (/^[a-z0-9-]{1,80}$/.test(anchor ?? "") ? "#" + anchor : "");
 }
 
 // Reading settings are separate from the website's global appearance.
@@ -130,4 +179,9 @@ if (reader) {
   }
   nojs.hidden = true;
   controls.hidden = false;
+  const parallel = reader.querySelector("[data-parallel-toggle]");
+  if (parallel) {
+    parallel.closest("[data-parallel-control]").hidden = false;
+    parallel.addEventListener("change", () => reader.toggleAttribute("data-parallel", parallel.checked));
+  }
 }

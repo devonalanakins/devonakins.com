@@ -72,12 +72,13 @@ if (isEditorial) {
   const careerHome = await (await get("/")).text();
   assert.match(careerHome, /post-quantum cryptography \(PQC\)/);
   assert.match(careerHome, /<h2>Education and writing<\/h2>/);
-  assert.match(careerHome, /<figure class="hero-portrait"><img src="\/editorial\/devon-portrait-576\.avif"/);
-  for (const asset of ["devon-portrait-576.avif", "devon-portrait-1152.avif"]) {
+  assert.match(careerHome, /<figure class="hero-portrait"><img src="\/editorial\/devon-editorial-likeness-768\.webp"/);
+  assert.match(careerHome, /<figcaption>AI-generated editorial portrait<\/figcaption>/);
+  for (const asset of ["devon-editorial-likeness-480.webp", "devon-editorial-likeness-768.webp", "devon-editorial-likeness-1101.webp"]) {
     const portraitPath = "/editorial/" + asset;
     const response = await get(portraitPath);
     assert.equal(response.status, 200, portraitPath);
-    assert.ok(response.headers.get("content-type")?.startsWith("image/avif"), portraitPath);
+    assert.ok(response.headers.get("content-type")?.startsWith("image/webp"), portraitPath);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile("dist" + portraitPath), portraitPath);
   }
   assert.match(research, /data-lattice-cell/);

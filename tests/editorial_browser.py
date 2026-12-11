@@ -1,5 +1,6 @@
 """Exercise the actual editorial Worker pages and preserve reproducible browser evidence."""
 import argparse
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -12,14 +13,20 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
+NOTE = "/research/cryptographic-migration/"
+READER_OPTIONS = (
+    ("Paper", "paper", ("system", "light", "sepia", "dark")),
+    ("Text size", "size", ("regular", "large", "largest")),
+    ("Reading width", "width", ("regular", "narrow", "wide")),
+)
 PAGES = {"home": "/", "engineering": "/engineering/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
 WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768,
           1440: 970, 1920: 1080, 2560: 1440}
 
 
-def inspect_page(page, origin, path, width):
+def inspect_page(page, origin, path, width, *, status=200):
     response = page.goto(origin + path, wait_until="load")
-    assert response and response.ok, (path, width, response.status)
+    assert response and response.status == status, (path, width, response.status)
     expect(page.locator("main h1")).to_be_visible()
     expect(page.locator("main h1")).to_have_count(1)
     page.evaluate("document.fonts.ready")
@@ -68,6 +75,36 @@ def axe(page):
       runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
     })).violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)}))""")
     assert not issues, issues
+
+
+def reader_combinations(context, origin, *, storage_denied=False):
+    page = context.new_page()
+    if storage_denied:
+        page.add_init_script("""Object.defineProperty(window, "localStorage", {
+          get() { throw new DOMException("Unavailable", "SecurityError"); }
+        });""")
+    page.goto(origin + NOTE)
+    summary = page.get_by_text("Reading preferences", exact=True)
+    summary.focus()
+    page.keyboard.press("Enter")
+    reader = page.locator("[data-reader]")
+    fields = [page.get_by_label(label, exact=True) for label, _, _ in READER_OPTIONS]
+    for field in fields:
+        page.keyboard.press("Tab")
+        expect(field).to_be_focused()
+    for combination in product(*(choices for _, _, choices in READER_OPTIONS)):
+        for field, value in zip(fields, combination):
+            field.select_option(value)
+        for (_, key, _), value in zip(READER_OPTIONS, combination):
+            expect(reader).to_have_attribute(f"data-reader-{key}", value)
+    appearance = page.get_by_role("combobox", name="Appearance")
+    appearance.select_option("light")
+    expect(reader).to_have_attribute("data-reader-paper", "dark")
+    page.reload()
+    for _, key, options in READER_OPTIONS:
+        expected = options[0] if storage_denied else options[-1]
+        expect(reader).to_have_attribute(f"data-reader-{key}", expected)
+    page.close()
 
 
 def visitor_journey(context, origin):
@@ -125,6 +162,10 @@ def visitor_journey(context, origin):
     expect(page.locator("[data-lattice-reading]")).to_contain_text("Cell area 10 square units")
     page.goto(origin + "/journal/")
     expect(page.get_by_role("heading", name="Journal", exact=True)).to_be_visible()
+    page.get_by_label("Category", exact=True).select_option("journal")
+    expect(page.get_by_text("No journal entries match these filters.")).to_be_visible()
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(page.get_by_label("Search journal entries")).to_be_focused()
     page.get_by_role("link", name="Why long-lived data needs cryptographic migration").click()
     expect(page).to_have_url(origin + "/research/cryptographic-migration/")
     expect(page.get_by_role("heading", name="References")).to_be_visible()
@@ -151,6 +192,24 @@ def visitor_journey(context, origin):
     expect(page.locator("[data-search-empty]")).to_be_visible()
     query.fill("")
     assert page.locator("[data-search-entry]:visible").count() > 1
+    page.get_by_label("Category", exact=True).select_option("research")
+    expect(page.locator("[data-search-entry]:visible")).to_have_count(2)
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(query).to_be_focused()
+    page.goto(origin + NOTE + "#references")
+    page.get_by_role("link", name="Languages", exact=True).click()
+    expect(page.get_by_role("link", name="Open the English original")).to_have_attribute("href", origin + NOTE + "#references")
+    language_query = page.get_by_label("Search languages by name")
+    language_query.fill("العربية")
+    expect(page.locator(".locale-entry:visible")).to_have_count(1)
+    expect(page.locator(".locale-entry:visible h3")).to_have_attribute("dir", "rtl")
+    language_query.fill("日本語")
+    expect(page.locator(".locale-entry:visible")).to_have_count(1)
+    expect(page.locator(".locale-entry:visible h3")).to_have_attribute("lang", "ja")
+    language_query.fill("no-language-matches")
+    expect(page.get_by_text("No languages match your search.")).to_be_visible()
+    page.get_by_role("link", name="Open the English original").click()
+    expect(page).to_have_url(origin + NOTE + "#references")
     page.goto(origin + "/books/")
     expect(page.locator(".book-feature")).to_be_visible()
     page.get_by_role("link", name="About the manuscript").click()
@@ -275,19 +334,46 @@ def run(origin, engines, output):
                                 inspect_media(audit_page)
                                 name = path.strip("/").replace("/", "-")
                                 audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.jpg", quality=78)
-                                if theme == "light":
-                                    axe(audit_page)
+                                axe(audit_page)
+                            inspect_page(audit_page, origin, "/404/", width, status=404)
+                            audit_page.screenshot(path=output / f"{engine}-404-{width}-{theme}.png", full_page=True)
+                            axe(audit_page)
                         audit.close()
             context = browser.new_context(viewport={"width":390, "height":844}, reduced_motion="reduce", ignore_https_errors=True)
             visitor_journey(context, origin)
             context.close()
+            for storage_denied in (False, True):
+                context = browser.new_context(viewport={"width":390, "height":844}, ignore_https_errors=True)
+                reader_combinations(context, origin, storage_denied=storage_denied)
+                context.close()
 
             context = browser.new_context(java_script_enabled=False, viewport={"width":320, "height":680}, ignore_https_errors=True)
             page = context.new_page()
-            for path in [*PAGES.values(), "/writing/", "/research/cryptographic-migration/", "/journal/", "/publications/", "/search/", "/books/", "/library/"]:
+            for path in sorted(routes):
                 inspect_page(page, origin, path, 320)
                 page.locator(".mobile-menu summary").click()
                 expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
+            page.goto(origin + NOTE)
+            page.get_by_text("Reading preferences", exact=True).click()
+            expect(page.get_by_text("The article is readable without scripts", exact=False)).to_be_visible()
+            expect(page.get_by_label("Paper", exact=True)).to_be_hidden()
+            page.get_by_role("link", name="References", exact=True).click()
+            expect(page).to_have_url(origin + NOTE + "#references")
+            expect(page.get_by_role("heading", name="References", exact=True)).to_be_visible()
+            context.close()
+
+            context = browser.new_context(viewport={"width":390, "height":844}, ignore_https_errors=True,
+                                          reduced_motion="no-preference")
+            page = context.new_page()
+            page.goto(origin + "/")
+            orbit = page.get_by_role("button", name="Play lattice motion")
+            expect(orbit).to_be_visible()
+            orbit.click()
+            expect(page.get_by_role("button", name="Stop lattice motion")).to_have_attribute("aria-pressed", "true")
+            page.get_by_role("button", name="Stop lattice motion").click()
+            expect(orbit).to_have_attribute("aria-pressed", "false")
+            page.emulate_media(reduced_motion="reduce", forced_colors="active")
+            expect(orbit).to_be_hidden()
             context.close()
 
             context = browser.new_context(viewport={"width":1440, "height":900}, ignore_https_errors=True)

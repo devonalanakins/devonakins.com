@@ -35,19 +35,20 @@ test("credentials keep the approved title and live download path while About use
   assert.doesNotMatch(resume, /<img|Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes('href="/professional/devon-akins-resume-print.pdf" download='));
   for (const text of ["Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements.", "Undergraduate Research Assistant, Biophysics", "Independent Mathematics Tutor", "credential expired 2022", "Technical capabilities"]) assert.ok(resume.includes(text), text);
-  assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
+  assert.match(renderEditorialPage("/about/"), /devon-editorial-likeness-768\.webp/);
 });
 
-test("the hero and About reuse the approved responsive portrait without changing the application resume", () => {
+test("the hero and About share the disclosed responsive candidate likeness without changing the résumé", () => {
   const home = renderEditorialPage("/");
   const about = renderEditorialPage("/about/");
   const portrait = home.match(/<figure class="hero-portrait">([\s\S]*?)<\/figure>/)?.[1];
   assert.ok(portrait);
   for (const markup of [portrait, about]) {
-    assert.match(markup, /src="\/editorial\/devon-portrait-576\.avif"/);
-    assert.match(markup, /\/editorial\/devon-portrait-1152\.avif 1152w/);
-    assert.match(markup, /alt="Devon Alan Akins wearing a green hoodie and black cap"/);
-    assert.match(markup, /width="576" height="768"/);
+    assert.match(markup, /src="\/editorial\/devon-editorial-likeness-768\.webp"/);
+    assert.match(markup, /\/editorial\/devon-editorial-likeness-1101\.webp 1101w/);
+    assert.match(markup, /alt="Editorial likeness of Devon Alan Akins wearing a dark jacket"/);
+    assert.match(markup, /width="768" height="960"/);
+    assert.match(markup, /<figcaption>AI-generated editorial portrait<\/figcaption>/);
   }
   assert.match(portrait, /fetchpriority="high"/);
   assert.doesNotMatch(renderEditorialPage("/resume/"), /<img/);
