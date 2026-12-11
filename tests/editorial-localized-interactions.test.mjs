@@ -42,13 +42,14 @@ class Element {
   hasAttribute(name) { return this.attributes.has(name); }
   toggleAttribute(name, enabled) { if (enabled) this.setAttribute(name, ""); else this.attributes.delete(name); }
   closest(selector) { return this.querySelector(selector); }
+  contains(element) { return this === element || [...this.queries.values()].some(child => child.contains(element)); }
   focus() { this.focused = true; }
   replaceChildren(...children) { this.children = children; }
   animate() { this.animations = (this.animations ?? 0) + 1; return {cancel() {}}; }
 }
 
 function browserFixture({locale = "en", directory = false, ranked = false, paired = false,
-  languageSwitch = false, languageDirectory = false, href = "https://devonakins.com/"} = {}) {
+  languageSwitch = false, languageDirectory = false, storageDenied = true, savedAppearance = null, href = "https://devonakins.com/"} = {}) {
   const document = new Element();
   const window = new Element();
   const location = new URL(href);
@@ -58,7 +59,8 @@ function browserFixture({locale = "en", directory = false, ranked = false, paire
   document.getElementById = id => ["primitive-roles", "security-lifetime"].includes(id) ? new Element() : null;
   const add = (parent, selector, value = new Element()) => (parent.queries.set(selector, value), value);
   const appearance = add(document, ".appearance");
-  add(appearance, "select");
+  const appearanceSelect = add(appearance, "select");
+  if (savedAppearance === "light" || savedAppearance === "dark") root.dataset.appearance = savedAppearance;
   const header = add(document, ".site-header");
   let languageLink, originalLink;
   if (languageSwitch) {
@@ -75,9 +77,12 @@ function browserFixture({locale = "en", directory = false, ranked = false, paire
       return link;
     }));
   }
-  add(header, ".header-appearance");
+  const picker = add(header, ".header-appearance");
+  const quickSelect = add(picker, "select");
+  const pickerToggle = add(picker, "summary");
   const menu = add(header, ".mobile-menu");
-  add(menu, "summary");
+  const menuToggle = add(menu, "summary");
+  const storage = new Map(savedAppearance === null ? [] : [["devonakins-editorial-appearance", savedAppearance]]);
   add(header, ".progress");
   const depth = add(document, ".hero-depth");
   const orbit = add(depth, ".hero-lattice");
@@ -136,11 +141,71 @@ function browserFixture({locale = "en", directory = false, ranked = false, paire
     ResizeObserver: class { observe() {} }, IntersectionObserver: class { observe() {} },
     CSS: {supports:() => false}, requestAnimationFrame: () => 1,
     addEventListener: (type, listener) => window.addEventListener(type, listener),
-    localStorage: {getItem:() => null, setItem() { throw new Error("Unexpected preference write"); }},
+    localStorage: {getItem(key) { if (storageDenied) throw new Error("Storage denied"); return storage.get(key) ?? null; },
+      setItem(key, value) { if (storageDenied) throw new Error("Storage denied"); storage.set(key, value); }},
     location,
   });
-  return {document, window, location, motion, play, stop, orbit, reduced, search, reader, parallel, languageLink, originalLink};
+  return {document, window, location, motion, play, stop, orbit, reduced, search, reader, parallel, languageLink, originalLink, root, appearanceSelect, picker, quickSelect, pickerToggle, menu, menuToggle, storage};
 }
+
+test("header and footer appearance controls share validated preferences, including restored pages and other tabs", () => {
+  const {root, appearanceSelect, quickSelect, window, storage} = browserFixture({storageDenied:false, savedAppearance:"dark"});
+  const key = "devonakins-editorial-appearance";
+  assert.equal(quickSelect.value, "dark");
+  assert.equal(appearanceSelect.value, "dark");
+  quickSelect.value = "light";
+  quickSelect.fire("change");
+  assert.equal(root.dataset.appearance, "light");
+  assert.equal(appearanceSelect.value, "light");
+  assert.equal(storage.get(key), "light");
+  appearanceSelect.value = "system";
+  appearanceSelect.fire("change");
+  assert.equal(root.dataset.appearance, undefined);
+  assert.equal(quickSelect.value, "system");
+  storage.set(key, "dark");
+  window.fire("storage", {key:"unrelated"});
+  assert.equal(quickSelect.value, "system");
+  window.fire("storage", {key});
+  assert.equal(quickSelect.value, "dark");
+  storage.set(key, "invalid");
+  window.fire("pageshow", {persisted:true});
+  assert.equal(root.dataset.appearance, undefined);
+  assert.equal(appearanceSelect.value, "system");
+  assert.equal(quickSelect.value, "system");
+  storage.set(key, "light");
+  window.fire("storage", {key:null});
+  assert.equal(quickSelect.value, "light");
+});
+
+test("appearance stays usable when browser storage is denied", () => {
+  const {root, quickSelect, appearanceSelect, window} = browserFixture();
+  quickSelect.value = "dark";
+  quickSelect.fire("change");
+  window.fire("pageshow", {persisted:true});
+  assert.equal(root.dataset.appearance, "dark");
+  assert.equal(appearanceSelect.value, "dark");
+});
+
+test("header disclosures close each other and restore focus on Escape", () => {
+  const {document, picker, pickerToggle, quickSelect, menu, menuToggle} = browserFixture();
+  menu.open = true;
+  menu.fire("toggle");
+  picker.open = true;
+  picker.fire("toggle");
+  assert.equal(menu.open, false);
+  document.activeElement = quickSelect;
+  assert.equal(document.fire("keydown", {key:"Escape"}).defaultPrevented, true);
+  assert.equal(picker.open, false);
+  assert.equal(pickerToggle.focused, true);
+  menu.open = true;
+  document.activeElement = menuToggle;
+  document.fire("pointerdown", {target:new Element()});
+  assert.equal(menu.open, false);
+  assert.equal(menuToggle.focused, true);
+  picker.open = true;
+  document.fire("focusin", {target:new Element()});
+  assert.equal(picker.open, false);
+});
 
 test("motion interaction retains approved CJK labels through play, stop and reduced motion", () => {
   const {document, motion, play, stop, orbit, reduced} = browserFixture({locale:"zh-Hans"});

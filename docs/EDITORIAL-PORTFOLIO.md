@@ -68,3 +68,7 @@ The opt-in preview package contains the editorial routes, their public assets, b
 2. In the individually authorized Cloudflare account, record the active Worker version, deployment and matching `/_health` revision immediately before any separately authorized release. Keep that version as the rollback target.
 3. Use the existing protected release workflow and observe the exact production revision, canonical pages, RSS, résumé hashes, privacy exclusions and retired URL responses before calling the release live.
 4. If the release must be rolled back, restore the recorded previous Worker version through the authorized rollback procedure and verify the restored revision and observed behavior. Treat changes to source history as a separate decision.
+
+### Global appearance and navigation
+
+The header appearance disclosure applies System, Light or Dark without scrolling away from the current page. Its native select and the existing footer control share one validated local preference; changes synchronize across tabs and restored history entries when storage is available. Reader paper remains independent. The mobile menu and appearance disclosure are mutually exclusive; Escape returns focus to the summary, while pointer and keyboard focus outside close an open panel. The mobile menu includes Publications. Without scripts, the appearance controls are hidden and native navigation remains usable.

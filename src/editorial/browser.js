@@ -1,42 +1,80 @@
 const root = document.documentElement;
+const header = document.querySelector(".site-header");
 const appearance = document.querySelector(".appearance");
 const select = appearance.querySelector("select");
-appearance.hidden = false;
-select.value = root.dataset.appearance || "system";
-select.addEventListener("change", () => {
-  if (select.value === "system") delete root.dataset.appearance;
-  else root.dataset.appearance = select.value;
-  try {
-    localStorage.setItem("devonakins-editorial-appearance", select.value);
-  } catch {
-    // The choice still applies when storage is unavailable.
-  }
-});
-
-const header = document.querySelector(".site-header");
-const appearanceLink = header.querySelector(".header-appearance");
-appearanceLink.hidden = false;
-appearanceLink.querySelector("a")?.addEventListener("click", () => select.focus({preventScroll: true}));
+const picker = header.querySelector(".header-appearance");
+const quickSelect = picker.querySelector("select");
+const pickerToggle = picker.querySelector("summary");
 const menu = header.querySelector(".mobile-menu");
 const toggle = menu.querySelector("summary");
 const mobile = matchMedia("(max-width: 1100px)");
+const appearanceKey = "devonakins-editorial-appearance";
+const choices = ["system", "light", "dark"];
+
+function setAppearance(value, persist = false) {
+  const choice = choices.includes(value) ? value : "system";
+  if (choice === "system") delete root.dataset.appearance;
+  else root.dataset.appearance = choice;
+  select.value = quickSelect.value = choice;
+  if (persist) {
+    try { localStorage.setItem(appearanceKey, choice); } catch {
+      // The choice still applies when storage is unavailable.
+    }
+  }
+}
+setAppearance(root.dataset.appearance);
+for (const field of [select, quickSelect])
+  field.addEventListener("change", () => setAppearance(field.value, true));
+// Reconcile changes from another tab, and restored documents after history navigation.
+addEventListener("storage", event => {
+  if (event.key === appearanceKey || event.key === null) {
+    try { setAppearance(localStorage.getItem(appearanceKey)); } catch {}
+  }
+});
+addEventListener("pageshow", event => {
+  if (event.persisted) {
+    try { setAppearance(localStorage.getItem(appearanceKey)); } catch {}
+  }
+});
+appearance.hidden = false;
+picker.hidden = false;
 new ResizeObserver(() => root.style.setProperty("--nav-height", `${header.offsetHeight}px`)).observe(header);
 
-function closeMenu(returnFocus = false) {
-  menu.open = false;
-  if (returnFocus) toggle.focus();
+const disclosures = [[picker, pickerToggle], [menu, toggle]];
+function close(panel, summary, returnFocus = false) {
+  if (!panel.open) return;
+  panel.open = false;
+  if (returnFocus) summary.focus({preventScroll: true});
 }
-mobile.addEventListener("change", () => closeMenu());
+for (const [panel, summary] of disclosures) {
+  panel.addEventListener("toggle", () => {
+    if (!panel.open) return;
+    for (const [other, otherSummary] of disclosures)
+      if (other !== panel) close(other, otherSummary);
+  });
+}
+mobile.addEventListener("change", () => close(menu, toggle));
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && menu.open) closeMenu(true);
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  const active = disclosures.find(([panel]) => panel.open && panel.contains(document.activeElement));
+  const open = active ?? disclosures.find(([panel]) => panel.open);
+  if (open) {
+    event.preventDefault();
+    close(...open, true);
+  }
 });
 document.addEventListener("pointerdown", event => {
-  if (menu.open && !menu.contains(event.target)) closeMenu(menu.contains(document.activeElement));
+  for (const [panel, summary] of disclosures)
+    if (panel.open && !panel.contains(event.target)) close(panel, summary, panel.contains(document.activeElement));
+});
+document.addEventListener("focusin", event => {
+  for (const [panel, summary] of disclosures)
+    if (panel.open && !panel.contains(event.target)) close(panel, summary);
 });
 menu.addEventListener("click", event => {
   const link = event.target.closest("a");
   if (!link) return;
-  closeMenu();
+  close(menu, toggle);
   const target = link.hash && link.pathname === location.pathname && document.getElementById(link.hash.slice(1));
   if (target) {
     target.tabIndex = -1;

@@ -860,3 +860,27 @@ a { color: var(--link); text-underline-offset: .23em; }
   .note a, .resume a { color: black; text-decoration: underline; }
   .note h2, .resume h2, .resume h3 { break-after: avoid; }
 }
+
+/* Immediate site appearance: native disclosure and select, independent of reader paper. */
+@media screen {
+  .header-appearance > summary { list-style: none; cursor: pointer; }
+  .header-appearance > summary::-webkit-details-marker { display: none; }
+  .header-appearance[open] > summary { background: #253940; }
+  .appearance-panel {
+    position: absolute; inset-block-start: calc(100% + 8px);
+    inset-inline-end: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    inline-size: min(18rem, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+    max-block-size: max(0px, calc(100dvh - var(--nav-height, 72px) - 16px)); overflow: auto;
+    overscroll-behavior: contain; padding: 16px; border: 1px solid #8195ad;
+    border-radius: 18px; background: #131f30; color: var(--night-text);
+    box-shadow: 0 18px 44px #00000055; color-scheme: dark;
+  }
+  .appearance-panel label { display: block; font: 600 .92rem/1.4 var(--sans); margin-block-end: .55rem; }
+  .appearance-panel select { width: 100%; min-height: 44px; padding: .55rem .75rem;
+    border: 1px solid #8298aa; border-radius: 12px; background: #1b3147; color: var(--night-text); font: inherit; }
+  .header-appearance > summary:focus-visible, .appearance-panel select:focus-visible { outline-color: #a6e5d8; }
+  .mobile-nav { max-block-size: max(0px, min(75dvh, calc(100dvh - var(--nav-height, 72px) - 16px), 560px)); }
+}
+@media (forced-colors: active) {
+  .header-appearance[open] > summary, .appearance-panel, .appearance-panel select { border: 1px solid ButtonText; }
+}

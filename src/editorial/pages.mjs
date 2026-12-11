@@ -25,7 +25,7 @@ const nav = [
   ["/research/", "Research"], ["/engineering/", "Engineering"], ["/professional/", "Professional"],
   ["/writing/", "Writing"], ["/about/", "About"],
 ];
-const mobileNav = [...nav, ["/journal/", "Journal"], ["/books/", "Books"], ["/library/", "Library"], ["/resume/", "Résumé"], ["/#contact", "Contact"]];
+const mobileNav = [...nav, ["/journal/", "Journal"], ["/publications/", "Publications"], ["/books/", "Books"], ["/library/", "Library"], ["/resume/", "Résumé"], ["/#contact", "Contact"]];
 const utilityIcons = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
   languages: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c4 4 4 12 0 16-4-4-4-12 0-16Z"/>',
@@ -46,7 +46,11 @@ function navigation(path) {
     <div class="header-tools">
       ${utilityLink("/search/", "Search", "search", path)}
       ${utilityLink(path === "/languages/" ? path : "/languages/?from=" + encodeURIComponent(path), "Languages", "languages", path)}
-      <span class="header-appearance" hidden>${utilityLink("#appearance", "Appearance settings", "appearance", path)}</span>
+      <details class="header-appearance" hidden>
+        <summary class="header-utility" aria-label="Appearance settings"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">${utilityIcons.appearance}</svg></summary>
+        <div class="appearance-panel"><label for="quick-appearance">Site appearance</label>
+          <select id="quick-appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        </div></details>
       <details class="mobile-menu"><summary aria-label="Menu"> <span aria-hidden="true">☰</span></summary>
         <nav class="main-nav mobile-nav" aria-label="Main navigation">${links(mobileNav)}</nav></details>
     </div>
