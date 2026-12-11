@@ -73,3 +73,61 @@ for (const query of [wide, reduced]) query.addEventListener("change", schedule);
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", schedule, { passive: true });
 schedule();
+
+// Local search indexes only the explicitly rendered public directory.
+const directory = document.querySelector("[data-search-directory]");
+if (directory) {
+  const controls = directory.querySelector("[data-search-controls]");
+  const input = directory.querySelector("#site-query");
+  const count = directory.querySelector("[data-search-count]");
+  const empty = directory.querySelector("[data-search-empty]");
+  const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  const entries = [...directory.querySelectorAll("[data-search-entry]")].map(element => ({
+    element, searchable: normalize(element.textContent),
+  }));
+  function filter() {
+    const terms = normalize(input.value.slice(0, 120)).trim().split(/\s+/).filter(Boolean);
+    let matches = 0;
+    for (const {element, searchable} of entries) {
+      const match = terms.every(term => searchable.includes(term));
+      element.hidden = !match;
+      if (match) matches++;
+    }
+    empty.hidden = matches !== 0;
+    count.textContent = matches + (matches === 1 ? " matching page" : " matching pages");
+  }
+  input.addEventListener("input", filter);
+  input.addEventListener("search", filter);
+  controls.hidden = false;
+  filter();
+}
+
+// Reading settings are separate from the website's global appearance.
+// Only enumerated preferences persist; private content and queries do not.
+const reader = document.querySelector("[data-reader]");
+if (reader) {
+  const controls = reader.querySelector("[data-reader-controls]");
+  const nojs = reader.querySelector("[data-reader-nojs]");
+  for (const [key, attribute, choices, fallback] of [
+    ["paper", "readerPaper", ["system", "light", "sepia", "dark"], "system"],
+    ["size", "readerSize", ["regular", "large", "largest"], "regular"],
+    ["width", "readerWidth", ["regular", "narrow", "wide"], "regular"],
+  ]) {
+    const field = reader.querySelector("[data-reader-" + key + "]");
+    const storageKey = "devonakins-editorial-reader-" + key;
+    let value = fallback;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (choices.includes(saved)) value = saved;
+    } catch {}
+    field.value = value;
+    reader.dataset[attribute] = value;
+    field.addEventListener("change", () => {
+      const next = choices.includes(field.value) ? field.value : fallback;
+      reader.dataset[attribute] = next;
+      try { localStorage.setItem(storageKey, next); } catch {}
+    });
+  }
+  nojs.hidden = true;
+  controls.hidden = false;
+}
