@@ -210,7 +210,7 @@ def visitor_journey(context, origin):
     page.get_by_role("button", name="Clear", exact=True).click()
     expect(query).to_be_focused()
     page.goto(origin + NOTE + "#references")
-    page.get_by_role("link", name="Languages", exact=True).click()
+    page.locator(".site-header").get_by_role("link", name="Languages", exact=True).click()
     expect(page.get_by_role("link", name="Open the English original")).to_have_attribute("href", origin + NOTE + "#references")
     language_query = page.get_by_label("Search languages by name")
     language_query.fill("العربية")

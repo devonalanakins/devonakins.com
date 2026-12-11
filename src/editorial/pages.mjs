@@ -264,17 +264,17 @@ function publicationList(records, { directory = false, filterBy = "category" } =
   if (!records.length) return '<p class="project-status">No public entries in this collection yet.</p>';
   return `<div class="publication-list">${records.map(record =>
     `<article class="publication-card"${directory ? ` data-search-entry data-category="${html(record[filterBy])}"` : ""}><p class="eyebrow">${html(kindLabel(record.kind))}</p>
-    <h3>${link(record.path, record.title)}</h3>
+    <h3><a class="text-link" href="${html(record.path)}">${html(record.title)}</a></h3>
     <p class="publication-meta"><time datetime="${html(record.publishedAt)}">${html(displayDate(record.publishedAt))}</time>${record.revisedAt ? ` · Revised <time datetime="${html(record.revisedAt)}">${html(displayDate(record.revisedAt))}</time>` : ""}</p>
     <p>${html(record.excerpt)}</p></article>`).join("")}</div>`;
 }
 
-function directoryControls(id, label, example, categories = [], filterLabel = "Category") {
+function directoryControls(id, label, example, categories = [], filterLabel = "Category", allLabel = "All categories") {
   return `<div class="search-controls" data-search-controls hidden>
     <div class="search-fields"><div><label for="${id}">${label}</label>
       <input id="${id}" data-search-query type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="${example}"></div>
     ${categories.length ? `<div><label for="${id}-category">${html(filterLabel)}</label>
-      <select id="${id}-category" data-search-category><option value="">All categories</option>
+      <select id="${id}-category" data-search-category><option value="">${html(allLabel)}</option>
       ${categories.map(([key, value]) => `<option value="${key}">${value}</option>`).join("")}</select></div>` : ""}
     <button type="button" class="filter-reset" data-search-clear>Clear</button></div>
     <p role="status" data-search-count class="project-status"><span data-search-label>Results</span>: <span data-search-total></span></p></div>`;
@@ -295,7 +295,7 @@ function publicationIndex() {
   return `${intro("Publications", "Browse approved public work by publication type. Study notes document independent educational work.", "Publication index")}
     <div class="publishing-grid">
       <section data-search-directory><h2>Public catalog</h2>
-        ${directoryControls("publications-query", "Search publications", "Try migration or cryptography", kinds.map(kind => [kind, kindLabel(kind)]), "Publication type")}
+        ${directoryControls("publications-query", "Search publications", "Try migration or cryptography", kinds.map(kind => [kind, kindLabel(kind)]), "Publication type", "All types")}
         ${publicationList(publications, {directory: true, filterBy: "kind"})}
         <p data-search-empty hidden>No publications match these filters.</p>
       </section>
@@ -351,7 +351,7 @@ function searchPage(editions) {
     <section class="reading-width" data-search-directory>
       ${directoryControls("site-query", "Search public titles and descriptions", "Try cryptography, books or engineering", [["research", "Research"], ["writing", "Writing and reading"], ["work", "Professional and engineering"], ["site", "Site information"]])}
       <h2>Public directory</h2><div class="publication-list">${records.map(({path, title, description, type, locale}) =>
-        `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto" translate="no"><h3>${link(path, title)}</h3><p>${html(description)}</p></article>`).join("")}</div>
+        `<article class="publication-card" data-search-entry data-category="${type}" lang="${html(locale)}" dir="auto" translate="no"><h3><a class="text-link" href="${html(path)}">${html(title)}</a></h3><p>${html(description)}</p></article>`).join("")}</div>
       <p data-search-empty hidden>No matching public pages. Try another search term.</p></section>`;
 }
 
