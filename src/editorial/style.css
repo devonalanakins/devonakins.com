@@ -83,7 +83,7 @@ a { color: var(--link); text-underline-offset: .23em; }
 
 .hero {
   position: relative; isolation: isolate; overflow: clip;
-  background: var(--navy); color: var(--night-text); --link: var(--blue);
+  background: var(--navy); color: var(--night-text);
 }
 .hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; }
 .hero-art::after {
@@ -592,7 +592,7 @@ a { color: var(--link); text-underline-offset: .23em; }
     color: var(--ink); max-width: 56ch; font: 400 clamp(1.0625rem, .96rem + .42vw, 1.31rem)/1.56 var(--sans);
     letter-spacing: 0; margin-top: 1.12em;
   }
-  .hero .hero-kicker { width: fit-content; margin-block-end: .85rem; color: var(--link); background: var(--paper); }
+  .hero .hero-kicker { margin-block-end: .85rem; color: var(--link); }
   .hero .button:not(.primary) { color: var(--ink); border-color: var(--control-line); background: var(--surface); }
   .hero .button.primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
   .hero-portrait {

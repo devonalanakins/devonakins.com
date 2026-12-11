@@ -352,7 +352,7 @@ def run(origin, engines, output):
                                 inspect_page(audit_page, origin, path, width)
                                 inspect_media(audit_page)
                                 name = path.strip("/").replace("/", "-")
-                                audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.jpg", quality=78)
+                                audit_page.screenshot(path=output / f"{engine}-{name}-{width}-{theme}.jpg", quality=78, full_page=True)
                                 axe(audit_page)
                             inspect_page(audit_page, origin, "/404/", width, status=404)
                             audit_page.screenshot(path=output / f"{engine}-404-{width}-{theme}.png", full_page=True)
@@ -379,6 +379,13 @@ def run(origin, engines, output):
             page.get_by_role("link", name="References", exact=True).click()
             expect(page).to_have_url(origin + NOTE + "#references")
             expect(page.get_by_role("heading", name="References", exact=True)).to_be_visible()
+            page.emulate_media(media="print")
+            expect(page.locator(".site-header")).to_be_hidden()
+            expect(page.locator(".reader-settings")).to_be_hidden()
+            expect(page.get_by_role("heading", name="References", exact=True)).to_be_visible()
+            page.goto(origin + "/resume/")
+            expect(page.locator(".resume-download")).to_be_hidden()
+            expect(page.get_by_role("heading", name="Professional experience", exact=True)).to_be_visible()
             context.close()
 
             context = browser.new_context(viewport={"width":390, "height":844}, ignore_https_errors=True,
