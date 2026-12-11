@@ -107,7 +107,10 @@ addEventListener("resize", schedule, { passive: true });
 schedule();
 
 // Local search indexes only the explicitly rendered public directory.
-const resultNumbers = new Intl.NumberFormat(root.lang || "en");
+const locale = root.lang || "en";
+// Arabic editions use Arabic-Indic digits even where an engine's generic
+// Arabic locale defaults to Latin digits.
+const resultNumbers = new Intl.NumberFormat(locale, locale === "ar" ? {numberingSystem: "arab"} : {});
 for (const directory of document.querySelectorAll("[data-search-directory]")) {
   const controls = directory.querySelector("[data-search-controls]");
   const input = directory.querySelector("[data-search-query]");

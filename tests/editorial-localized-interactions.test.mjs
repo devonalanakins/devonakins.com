@@ -145,17 +145,17 @@ test("motion interaction retains approved CJK labels through play, stop and redu
 
 test("local Arabic search changes only the localized number and preserves reviewed labels", () => {
   const {search} = browserFixture({locale:"ar", directory:true});
-  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(2));
+  assert.equal(search.total.textContent, "٢");
   search.input.value = "التشفير";
   search.input.fire("input");
-  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(1));
+  assert.equal(search.total.textContent, "١");
   assert.deepEqual(search.entries.map(entry => entry.hidden), [false, true]);
   search.input.value = "不存在";
   search.input.fire("input");
-  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(0));
+  assert.equal(search.total.textContent, "٠");
   assert.equal(search.empty.hidden, false);
   search.clear.fire("click");
-  assert.equal(search.total.textContent, new Intl.NumberFormat("ar").format(2));
+  assert.equal(search.total.textContent, "٢");
   assert.equal(search.input.focused, true);
   assert.equal(search.count.textContent, "النتائج:");
 });

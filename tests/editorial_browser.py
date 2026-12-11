@@ -79,7 +79,7 @@ def axe(page):
     issues = page.evaluate("""async () => (await axe.run({
       runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
     })).violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)}))""")
-    assert not issues, issues
+    assert not issues, (page.url, page.viewport_size, issues)
 
 
 def reader_combinations(context, origin, *, storage_denied=False):
@@ -145,6 +145,10 @@ def visitor_journey(context, origin):
     expect(page.locator("html")).to_have_attribute("data-appearance", "dark")
     select.select_option("system")
     assert page.locator("html").get_attribute("data-appearance") is None
+    page.emulate_media(color_scheme="dark")
+    expect(page.locator("body")).to_have_css("background-color", "rgb(11, 24, 33)")
+    page.emulate_media(color_scheme="light")
+    expect(page.locator("body")).to_have_css("background-color", "rgb(247, 243, 235)")
     expect(page.locator(".hero-copy")).to_have_css("animation-name", "none")
     page.goto(origin + "/research/#lattice")
     slider = page.get_by_role("slider", name="Horizontal component of the second vector")
@@ -188,6 +192,10 @@ def visitor_journey(context, origin):
     page.get_by_role("link", name="Publication index", exact=True).first.click()
     expect(page).to_have_url(origin + "/publications/")
     expect(page.get_by_text("No public entries in this collection yet.")).to_be_visible()
+    page.get_by_label("Publication type").select_option("study-note")
+    expect(page.locator("[data-search-entry]:visible")).to_have_count(1)
+    page.get_by_label("Search publications").fill("zz-no-publication")
+    expect(page.get_by_text("No publications match these filters.")).to_be_visible()
     page.goto(origin + "/search/")
     query = page.locator("#site-query")
     query.fill("cryptographic migration")
