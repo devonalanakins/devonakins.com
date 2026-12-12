@@ -52,6 +52,13 @@ __pycache__/
 /live/
 
 /resume/
+/books/
+/journal/
+/library/
+/publications/
+/search/
+/languages/
+/editions/
 
 # Raster icons and manifest derived from the editorial mark by scripts/assets.mjs.
 /public/editorial/apple-touch-icon.png

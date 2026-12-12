@@ -10,6 +10,7 @@ const mime = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".woff2": "font/woff2",
@@ -34,28 +35,47 @@ async function walk(dir) {
 // Keep retired generated imagery in source history, but do not publish it
 // as accessible assets in the approved 2D laboratory variant. V4 and all
 // other design variants retain their original assets and behavior.
-if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
-  await rm("dist/professional/cinematic",{recursive:true,force:true});
-  execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
-}
 const computational = process.env.LABORATORY_SITE_CANDIDATE==="1" && process.env.COMPUTATIONAL_PORTFOLIO==="1";
 const editorial = computational && process.env.EDITORIAL_PORTFOLIO === "1";
+const editorialReview = editorial && process.env.EDITORIAL_REVIEW === "1";
+if(process.env.LABORATORY_SITE_CANDIDATE==="1"){
+  await rm("dist/professional/cinematic",{recursive:true,force:true});
+  if (editorial) {
+    // Remove generated public assets only. Retain archive source and storage.
+    await rm("dist/christmas",{recursive:true,force:true});
+  } else {
+    execFileSync(process.execPath, ["scripts/build-christmas-preview.mjs", "--public"], { stdio: "inherit", timeout: 120_000 });
+  }
+}
 let editorialStaticPaths;
+const { feedPaths } = await import("../src/editorial/publications.mjs");
+// Feed paths are reserved for the editorial variant, including on repeated builds.
+for (const path of Object.values(feedPaths)) await rm("dist" + path, {force:true});
+await rm("dist/publication-assets", {recursive: true, force: true});
 if (computational) {
   const { publicPages } = await import("../src/public-portfolio.mjs");
-  await writeFile("dist/resume.pdf",await readFile("dist/professional/devon-akins-resume.pdf"));
   if (editorial) {
-    // Fail closed if either exact owner-selected edition has not been installed.
-    for (const [file, expected] of Object.entries({
-      "devon-akins-resume.pdf": "5f84cac1abec2e0dd9bed6554245921f40c0091aa33caa4d24c5ffb2cd6663ae",
-      "devon-akins-resume-print.pdf": "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496",
-    })) {
-      const bytes = await readFile("dist/professional/" + file);
-      if (createHash("sha256").update(bytes).digest("hex") !== expected)
-        throw new Error("Approved résumé edition missing or changed: " + file);
+    const { resumeDownloads } = await import("../src/editorial/profile.mjs");
+    // Select the new application edition only for the editorial release.
+    // Other release variants keep their own existing download.
+    for (const edition of Object.values(resumeDownloads)) {
+      const destination = "dist" + edition.path;
+      const bytes = await readFile(edition.source || destination);
+      if (createHash("sha256").update(bytes).digest("hex") !== edition.sha256)
+        throw new Error("Approved résumé edition missing or changed: " + edition.path);
+      if (edition.source) {
+        await writeFile(destination, bytes);
+        await writeFile("dist/resume.pdf", bytes);
+      }
     }
     const { editorialPaths } = await import("../src/editorial/pages.mjs");
     editorialStaticPaths = [...editorialPaths];
+    const { renderRss, reviewedArticles } = await import("../src/editorial/publications.mjs");
+    const { buildArticleAssets } = await import("./editorial-publication-assets.mjs");
+    await buildArticleAssets(reviewedArticles);
+    await mkdir("dist/feeds", {recursive:true});
+    for (const [category, path] of Object.entries(feedPaths))
+      await writeFile("dist" + path, renderRss(category));
     const editorialAssets = new Set([
       "appearance.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
       "manifest.webmanifest", "social-card.jpg", "source-serif-4.woff2", "source-serif-4-italic.woff2",
@@ -71,6 +91,7 @@ if (computational) {
     // Old external share URLs still resolve to the current portfolio metadata art.
     await writeFile("dist/social-card.jpg", await readFile("dist/editorial/social-card.jpg"));
   } else {
+    await writeFile("dist/resume.pdf", await readFile("dist/professional/devon-akins-resume.pdf"));
     const { css, portfolioInteractions } = await import("../preview/january-2027/jan27.mjs");
     await writeFile("dist/portfolio.css",css);
     await writeFile("dist/portfolio-theme.js",portfolioInteractions);
@@ -85,7 +106,7 @@ if (computational) {
     rm("dist/portfolio-shell.css", { force: true }),
   ]);
 }
-const files = await walk("dist");
+const files = (await walk("dist")).filter(file => file !== "dist/.vite/manifest.json");
 const assets = {};
 let original = 0,
   compressed = 0;
@@ -96,7 +117,8 @@ for (const f of files) {
   original += bytes.length;
   compressed += zipped.length;
   assets[f.slice(4)] = {
-    type: mime[ext] || "application/octet-stream",
+    type: editorial && Object.values(feedPaths).includes(f.slice(4))
+      ? "application/rss+xml; charset=utf-8" : mime[ext] || "application/octet-stream",
     etag:
       '"' + createHash("sha256").update(bytes).digest("hex").slice(0, 24) + '"',
     gzip: zipped.toString("base64"),
@@ -149,14 +171,14 @@ await writeFile(".release/content.mjs",await readFile("src/content.mjs"));
 await writeFile(".release/publication-manifest.mjs",await readFile("src/publication-manifest.mjs"));
 await writeFile(
   ".release/worker.mjs",
-  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}editorialPaths:${JSON.stringify(editorialStaticPaths)},professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
+  `${computational?"import {publicPortfolio} from '../src/public-portfolio.mjs';":""}import assets from './assets.mjs';import {createHandler} from './handler.mjs';export default createHandler(assets,${JSON.stringify(release)},{${computational?`publicPortfolio:request=>publicPortfolio(request,{editorial:${editorial}}),`:""}editorialPaths:${JSON.stringify(editorialStaticPaths)},editorialReview:${editorialReview},professionalCandidate:${JSON.stringify(process.env.PROFESSIONAL_SITE_CANDIDATE === "1")},laboratoryCandidate:${JSON.stringify(process.env.LABORATORY_SITE_CANDIDATE === "1")}});\n`,
 );
 await writeFile(
   ".release/release.json",
   JSON.stringify(
     {
       ...release,
-      editorialReview: editorial && process.env.EDITORIAL_REVIEW === "1",
+      editorialReview,
       assetCount: files.length,
       originalBytes: original,
       compressedBytes: compressed,

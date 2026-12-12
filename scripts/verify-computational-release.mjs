@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { resumeDownloads } from "../src/editorial/profile.mjs";
 import { readFile } from "node:fs/promises";
 import { publicPages } from "../src/public-portfolio.mjs";
 import { editorialPaths } from "../src/editorial/pages.mjs";
 import { editorialRedirects } from "../src/editorial/routes.mjs";
+import { feedPaths, renderRss } from "../src/editorial/publications.mjs";
 import { verifyChristmasArchive } from "./verify-public-christmas.mjs";
+import { approvedPhotoMetadata } from "../src/christmas/public-photos.mjs";
 import worker from "../.release/worker.mjs";
 import { readPublicPage } from "./read-public-release-page.mjs";
 
@@ -53,9 +57,16 @@ for (const path of retained) {
     html.includes('rel="canonical" href="https://devonakins.com' + path + '"'),
     path,
   );
-  assert.doesNotMatch(html, /noindex|Portfolio design review/);
+  if (release.editorialReview) {
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, path);
+    assert.match(r.headers.get("x-robots-tag") || "", /noindex/, path);
+    assert.equal(r.headers.get("cache-control"), "no-store", path);
+  } else {
+    assert.doesNotMatch(html, /noindex|Portfolio design review/);
+  }
   if (isEditorial) {
-    assert.match(r.headers.get("cache-control"), /(?:^|,\s*)no-transform(?:,|$)/, path);
+    if (!release.editorialReview)
+      assert.match(r.headers.get("cache-control"), /(?:^|,\s*)no-transform(?:,|$)/, path);
     assert.doesNotMatch(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/i, path);
     assert.match(html, /class="site-header"/, path);
     assert.doesNotMatch(html, /(?:devon-resume-headshot|\/portrait\.webp|pf-header)/, path);
@@ -66,10 +77,10 @@ if (isEditorial) {
   assert.match(research, /<h1>AI-Assisted Quantum Cybersecurity<\/h1>/);
   assert.match(research, /post-quantum cryptography \(PQC\)/);
   assert.match(research, /My primary focus is computational cryptography/);
-  assert.match(research, /no new cryptographic construction or security guarantee is claimed/);
+  assert.match(research, /Published references, reproducible methods and independent verification/);
   const careerHome = await (await get("/")).text();
   assert.match(careerHome, /post-quantum cryptography \(PQC\)/);
-  assert.match(careerHome, /<h2>Education and writing<\/h2>/);
+  assert.match(careerHome, /<h2 id="pathways-heading">Explore the portfolio<\/h2>/);
   assert.match(careerHome, /<figure class="hero-portrait"><img src="\/editorial\/devon-portrait-576\.avif"/);
   for (const asset of ["devon-portrait-576.avif", "devon-portrait-1152.avif"]) {
     const portraitPath = "/editorial/" + asset;
@@ -83,10 +94,25 @@ if (isEditorial) {
   assert.match(note, /csrc.nist.gov\/pubs\/ir\/8547\/final/);
   for (const path of ["/activity/", "/podcast/", "/watch/", "/live/", "/workshop/", "/setup/",
     "/research/psychopharmacology/", "/work/mizvo/", "/404/", "/portrait.webp", "/portfolio-theme.js",
-    "/professional/devon-resume-headshot.webp", "/editorial/workbench.webp"])
+    "/professional/devon-resume-headshot.webp", "/editorial/devon-editorial-likeness-768.webp", "/editorial/workbench.webp"])
     assert.equal((await get(path)).status, 404, path);
   assert.equal((await get("/resume.pdf")).status, 200);
+  for (const [category, path] of Object.entries(feedPaths)) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type") || "", /^application\/rss\+xml/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(await response.text(), renderRss(category));
+    const head = await get(path, {method: "HEAD"});
+    assert.equal(head.status, 200, path);
+    assert.equal(await head.text(), "");
+    assert.equal(head.headers.get("content-type"), response.headers.get("content-type"));
+  }
+  for (const path of ["/journal/private-draft/", "/feeds/private.xml"])
+    assert.equal((await get(path)).status, 404, path);
 } else {
+  for (const path of ["/journal/", "/publications/", ...Object.values(feedPaths)])
+    assert.equal((await get(path)).status, 404, path);
   assert.match(await (await get("/research/psychopharmacology/?h=2")).text(), /25.00%/);
 }
 const resume = await (await get("/resume/")).text();
@@ -99,16 +125,21 @@ assert.deepEqual(
   await readFile("dist/professional/devon-akins-resume.pdf"),
 );
 if (isEditorial) {
+  assert.match(resume, /Business Operations &amp; Technology Lead \| Independent Software Developer &amp; Researcher/);
   assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
+  assert.ok(resume.includes("December 11, 2026") && resume.includes("print PDF is an earlier edition"));
+  assert.ok(resume.includes("CristyBreathe and IdeaFlow"));
   assert.doesNotMatch(resume, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes("Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."));
   const printPath = "/professional/devon-akins-resume-print.pdf";
   assert.ok(resume.includes(`href="${printPath}" download=`));
-  for (const [path, source] of [[printPath, "dist" + printPath], ["/resume.pdf", "dist/professional/devon-akins-resume.pdf"]]) {
+  for (const [path, edition] of [[printPath, resumeDownloads.print], ["/resume.pdf", resumeDownloads.application], [resumeDownloads.application.path, resumeDownloads.application]]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.ok(response.headers.get("content-type")?.startsWith("application/pdf"), path);
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(source), path);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), edition.sha256, path);
+    assert.deepEqual(bytes, await readFile(edition.source || "dist" + edition.path), path);
   }
 }
 for (const path of [
@@ -126,11 +157,27 @@ const variantAssets = isEditorial ? ["/editorial/manifest.webmanifest"] : [
 for (const path of [...sharedAssets, ...variantAssets])
   assert.equal((await get(path, { method: "HEAD" })).status, 200, path);
 const home = await get("/");
-assert.match(await home.clone().text(), /Christmas ’93 Arcade/);
-await verifyChristmasArchive(get, {
-  requireApprovedPhotos: Boolean(origin),
-  home,
-});
+if (isEditorial) {
+  assert.doesNotMatch(await home.clone().text(), /Christmas ’93 Arcade|(?:href|src)="\/christmas(?:\/|")/i);
+  for (const path of ["/christmas", "/christmas/", "/christmas/index.html", "/christmas/book/",
+    "/christmas/assets/christmas-theme.css", "/christmas/photos/unapproved.webp",
+    "/%63hristmas/book/", "/christmas%2Fbook/", "/CHRISTMAS/",
+    ...approvedPhotoMetadata().map(photo => "/christmas/photos/" + photo.key)]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await get(path, {method});
+      assert.equal(response.status, 404, method + " " + path);
+      assert.match(response.headers.get("Cache-Control") || "", /no-store/);
+      assert.match(response.headers.get("X-Robots-Tag") || "", /noindex/);
+      assert.equal(await response.text(), method === "HEAD" ? "" : "Not found");
+    }
+  }
+} else {
+  assert.match(await home.clone().text(), /Christmas ’93 Arcade/);
+  await verifyChristmasArchive(get, {
+    requireApprovedPhotos: Boolean(origin),
+    home,
+  });
+}
 const sitemap = await (await get("/sitemap.xml")).text();
 for (const path of retained)
   assert.ok(
@@ -139,7 +186,7 @@ for (const path of retained)
   );
 if (isEditorial) {
   const indexed = [...sitemap.matchAll(/<loc>https:\/\/devonakins.com([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(new Set(indexed), new Set([...retained, "/christmas/"]));
+  assert.deepEqual(new Set(indexed), retained);
   for (const [path, destination] of Object.entries(editorialRedirects)) {
     assert.ok(!sitemap.includes("<loc>https://devonakins.com" + path + "</loc>"), path);
     for (const form of [path, path.slice(0, -1), path + "index.html"]) {
