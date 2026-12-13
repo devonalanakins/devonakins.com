@@ -6,7 +6,7 @@ import { publications, reviewedArticles, createPublicationCatalog, renderRss, fe
 import { languageTargets, languageFor } from "./languages.mjs";
 import { approvedEditions, editionSource, indexEditions, renderReviewedEdition, validateEditionSource } from "./editions.mjs";
 import { editorialRedirects } from "./routes.mjs";
-import { profile, resume, resumeDownloads } from "./profile.mjs";
+import { profile, relevantExperience, resume, resumeDownloads } from "./profile.mjs";
 
 const {name, headline, email, github, region} = profile;
 const discipline = "Cryptography and secure computing";
@@ -266,13 +266,14 @@ function migrationNote() {
 }
 
 function professional() {
-  return `${topicIntro("Nonclinical operations and technology", "I support business operations, administrative workflows and technology at Nona Neuropsychology, alongside independent software development.", {
+  return `${topicIntro("Professional background", "My background spans nonclinical practice operations, undergraduate biophysics research, mathematics tutoring and student leadership.", {
     tone: "professional", category: "Professional experience", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
   })}
     <div class="professional-grid experience-timeline">
-      ${resume.experience.filter(({type}) => type !== "project").map(({title, organization, period, description}) => `<section>
-        <h2>${html(organization || title)}</h2>
-        <p class="project-status">${html([organization && title, period].filter(Boolean).join(" · "))}</p>
+      ${relevantExperience.map(({category, title, organization, period, description}) => `<section>
+        <p class="eyebrow">${html(category)}</p>
+        <h2>${html(organization)}</h2>
+        <p class="project-status">${html(title)} · ${html(period)}</p>
         <p>${html(description)}</p></section>`).join("")}
     </div><section class="reading-width content-section"><h2>Clinical responsibility and information privacy</h2>
     <p>Licensed clinicians direct clinical care and are responsible for evaluations, interpretation, and clinical decisions. Clinical and patient records stay outside portfolio demonstrations. Use the practice’s own channels for appointments and referrals.</p></section>`;
@@ -404,8 +405,8 @@ function library(records) {
       <section class="feature-panel collection-sources"><h2>References</h2><p>Source material cited in the published work.</p>${link(notePath + "#references", "Sources on cryptographic migration")}</section>
       <section class="feature-panel collection-books"><h2>Books and manuscripts</h2><p>Original long-form writing and manuscript updates.</p>${link("/books/", "Browse books")}</section>
     </div>
-    <section class="reading-width content-section"><h2>Available study notes</h2>
-    ${publicationList(records.filter(record => record.kind === "study-note"))}</section>`;
+    <section class="reading-width content-section"><h2>Available reading</h2>
+    ${publicationList(records)}</section>`;
 }
 
 function searchPage(editions, pages, topics) {
@@ -491,7 +492,7 @@ function about() {
       <div class="section-heading"><h2 id="background-heading">Background and experience</h2></div>
       <div class="professional-grid">
         <article class="feature-panel"><h3>Education</h3><ul><li>${html(resume.education[0])}</li><li>Undergraduate studies in mathematics at the University of Arkansas and in physics at the University of Central Florida.</li></ul>${link("/resume/", "Education and training")}</article>
-        <article class="feature-panel"><h3>Research and teaching</h3><ul>${resume.research.slice(1,3).map(item => `<li>${html(item)}</li>`).join("")}</ul>${link("/research/", "Research program")}</article>
+        <article class="feature-panel"><h3>Research and teaching</h3><ul>${relevantExperience.slice(1).map(({title, organization, period}) => `<li>${html(title)} · ${html(organization)} (${html(period)})</li>`).join("")}</ul>${link("/research/", "Research program")}</article>
         <article class="feature-panel"><h3>Professional work</h3><p>Nonclinical operations and technology at Nona Neuropsychology, alongside engineering work in open-source tools and accessible software.</p>${link("/professional/", "Professional experience")}${link("/engineering/", "Engineering projects")}</article>
       </div>
     </section>
@@ -529,7 +530,7 @@ function pageRegistry(records, articles) {
   [notePath, [migration.title, migration.excerpt, migrationNote]],
   ["/journal/", ["Journal", "Public research notes, writing and educational work.", () => journal(records)]],
   ["/publications/", ["Publications", "Public writing indexed by its publication type.", () => publicationIndex(records)]],
-  ["/professional/", ["Professional", "Nonclinical operations and technology leadership at Nona Neuropsychology, plus independent software development.", professional]],
+  ["/professional/", ["Professional", "Nonclinical operations at Nona Neuropsychology, undergraduate research, mathematics tutoring and student leadership.", professional]],
   ["/engineering/", ["Engineering", "Accessible software, open-source projects, owner-controlled computing and engineering evidence from Devon Alan Akins.", engineering]],
   ["/writing/", ["Writing", "Public study notes, free learning resources and manuscripts in development.", () => writing(records)]],
   ["/books/", ["Books", "Original books and manuscripts in development.", () => books(records)]],

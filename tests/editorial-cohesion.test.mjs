@@ -137,6 +137,9 @@ test("the public profile connects software, research, accessibility and writing 
   }
   for (const page of [home, professional, about]) assert.doesNotMatch(page, /CristyBreathe|IdeaFlow|DevonStation/);
   assert.doesNotMatch(engineering, /CristyBreathe|IdeaFlow|Independent apps/);
+  assert.match(professional, /Undergraduate Biophysics Research Assistant/);
+  assert.match(professional, /Independent Mathematics Tutor/);
+  assert.match(professional, /Student leadership[\s\S]*The Bat Signal/);
   assert.match(home, /href="\/writing\/#learn"/);
   assert.match(renderEditorialPage("/writing/"), /id="learn"/);
   assert.ok(cv.includes("CristyBreathe and IdeaFlow"));

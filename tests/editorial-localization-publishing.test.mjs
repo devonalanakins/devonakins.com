@@ -140,7 +140,7 @@ test("all fifteen routes can be authored and validated against one complete plan
   assert.match(translatedLanguages, /lang="ar" dir="rtl" translate="no">العربية<\/h3>/);
   assert.match(translatedLanguages, /lang="ja" dir="ltr" translate="no">日本語<\/h3>/);
   assert.match(translatedLanguages, /data-language-original href="\/" hreflang="en">検証 Open the English original/);
-  assert.match(translatedLanguages, /data-language-path href="\/research\/" lang="en" dir="ltr" translate="no">AI-Assisted Quantum Cybersecurity/);
+  assert.match(translatedLanguages, /data-language-path href="\/research\/" lang="en" dir="ltr" translate="no">Cryptography and secure computing/);
   assert.ok(site.render("/editions/ja" + note).includes('href="/editions/ja/languages/?from=%2Fresearch%2Fcryptographic-migration%2F"'));
   assert.match(site.render("/editions/ja" + note), /aria-label="検証 Languages" data-language-switch/);
   assert.doesNotMatch(site.render("/editions/ja" + note), /data-edition-fallback/);

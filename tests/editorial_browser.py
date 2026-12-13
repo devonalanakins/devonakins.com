@@ -23,8 +23,8 @@ READER_OPTIONS = (
     ("Reading width", "width", ("regular", "narrow", "wide")),
 )
 PAGES = {"home": "/", "engineering": "/engineering/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
-WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768, 1280: 900,
-          1440: 970, 1920: 1080, 2560: 1440}
+WIDTHS = {320: 680, 360: 800, 375: 812, 390: 844, 430: 932, 640: 850, 768: 1024,
+          820: 1180, 844: 390, 1024: 768, 1280: 900, 1440: 970, 1920: 1080, 2560: 1440}
 
 
 def inspect_page(page, origin, path, width, *, status=200):
@@ -296,7 +296,7 @@ def visitor_journey(context, origin):
     page.get_by_role("link", name="About the manuscript").click()
     expect(page).to_have_url(origin + "/books/the-genius-idiot/")
     page.goto(origin + "/library/")
-    expect(page.get_by_role("heading", name="Available study notes")).to_be_visible()
+    expect(page.get_by_role("heading", name="Available reading")).to_be_visible()
     expect(page.get_by_role("link", name="Why long-lived data needs cryptographic migration")).to_be_visible()
     page.goto(origin + "/")
     page.get_by_role("link", name="Explore my work").click()
@@ -310,7 +310,11 @@ def visitor_journey(context, origin):
     page.goto(origin + "/work/merit/")
     expect(page).to_have_url(origin + "/engineering/#merit")
     expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
-    page.goto(origin + "/resume/")
+    page.goto(origin + "/professional/")
+    for organization in ("Nona Neuropsychology", "University of Arkansas", "Superprof", "The Bat Signal"):
+        expect(page.get_by_role("heading", name=organization)).to_be_visible()
+    page.get_by_role("link", name="View résumé").click()
+    expect(page).to_have_url(origin + "/resume/")
     with page.expect_download() as pdf:
         page.get_by_role("link", name="Download application résumé (PDF)").click()
     assert sha256(pdf.value.path().read_bytes()).hexdigest() == "568b4894af0a1ba190c50784a6fdc42f10e08a2fe222c30219e6fd855d4dac7f"
@@ -558,7 +562,7 @@ def run(origin, engines, output):
             run_localization(browser, engine, output)
             run_spatial(browser, origin, output, engine)
             browser.close()
-            print(f"{engine}: editorial routes, eleven viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
+            print(f"{engine}: editorial routes, {len(WIDTHS)} viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 
 
 if __name__ == "__main__":

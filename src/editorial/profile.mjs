@@ -6,6 +6,37 @@ export const profile = Object.freeze({
   github: "https://github.com/devonalanakins",
 });
 
+export const relevantExperience = Object.freeze([
+  {
+    category: "Nonclinical operations",
+    title: "Nonclinical Operations & Technology Lead",
+    organization: "Nona Neuropsychology",
+    period: "2026",
+    description: "Configured and tested practice voicemail, documented administrative handoffs and translated practice needs into technical requirements. Licensed clinicians direct patient care.",
+  },
+  {
+    category: "Undergraduate research",
+    title: "Undergraduate Biophysics Research Assistant",
+    organization: "University of Arkansas",
+    period: "2022–2023",
+    description: "Supported literature review, model investigation and documentation on neural systems and criticality.",
+  },
+  {
+    category: "Independent teaching",
+    title: "Independent Mathematics Tutor",
+    organization: "Superprof",
+    period: "From 2022",
+    description: "Provided individualized instruction in algebra, calculus and statistics, emphasizing conceptual understanding and guided problem-solving.",
+  },
+  {
+    category: "Student leadership",
+    title: "Founder & President",
+    organization: "The Bat Signal",
+    period: "2022–2023",
+    description: "Founded and led a mathematics and science student organization. Organized peer study, guest lectures, hands-on activities and educational outreach.",
+  },
+]);
+
 export const resumeDownloads = Object.freeze({
   application: {
     path: "/professional/devon-akins-resume.pdf",
