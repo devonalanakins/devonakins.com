@@ -136,17 +136,18 @@ function browserFixture({locale = "en", directory = false, ranked = false, paire
     parallel.checked = false;
     add(parallel, "[data-parallel-control]");
   }
+  let observeHero;
   runInNewContext(browser, {
     document, Intl, URL,
     reduced, matchMedia: query => query.includes("prefers-reduced-motion") ? reduced : Object.assign(new Element(), {matches:false}),
-    ResizeObserver: class { observe() {} }, IntersectionObserver: class { observe() {} },
+    ResizeObserver: class { observe() {} }, IntersectionObserver: class { constructor(callback) { observeHero = callback; } observe() {} },
     CSS: {supports:() => false}, requestAnimationFrame: () => 1,
     addEventListener: (type, listener) => window.addEventListener(type, listener),
     localStorage: {getItem(key) { if (storageDenied) throw new Error("Storage denied"); return storage.get(key) ?? null; },
       setItem(key, value) { if (storageDenied) throw new Error("Storage denied"); storage.set(key, value); }},
     location,
   });
-  return {document, window, location, motion, play, stop, orbit, reduced, search, reader, parallel, languageLink, originalLink, root, appearanceSelect, picker, quickSelect, pickerToggle, menu, menuToggle, storage};
+  return {document, window, location, motion, play, stop, orbit, reduced, depth, setHeroVisibility: isIntersecting => observeHero([{isIntersecting}]), search, reader, parallel, languageLink, originalLink, root, appearanceSelect, picker, quickSelect, pickerToggle, menu, menuToggle, storage};
 }
 
 test("header and footer appearance controls share validated preferences, including restored pages and other tabs", () => {
@@ -208,24 +209,43 @@ test("header disclosures close each other and restore focus on Escape", () => {
   assert.equal(picker.open, false);
 });
 
-test("motion interaction retains approved CJK labels through play, stop and reduced motion", () => {
-  const {document, motion, play, stop, orbit, reduced} = browserFixture({locale:"zh-Hans"});
-  motion.fire("click");
+test("motion autoplays, suspends offscreen, honors manual stop and retains reviewed CJK labels", () => {
+  const {document, motion, play, stop, depth, reduced, setHeroVisibility} = browserFixture({locale:"zh-Hans"});
   assert.equal(motion.getAttribute("aria-pressed"), "true");
   assert.equal(play.hidden, true);
   assert.equal(stop.hidden, false);
-  orbit.fire("animationend");
-  assert.equal(play.hidden, false);
-  assert.equal(stop.hidden, true);
-  motion.fire("click");
+  assert.equal(depth.classList.contains("orbit-suspended"), true);
+  setHeroVisibility(true);
+  assert.equal(depth.classList.contains("orbit-suspended"), false);
+  setHeroVisibility(false);
+  assert.equal(depth.classList.contains("orbit-suspended"), true);
+  setHeroVisibility(true);
   document.hidden = true;
   document.fire("visibilitychange");
-  assert.equal(motion.getAttribute("aria-pressed"), "false");
+  assert.equal(depth.classList.contains("orbit-suspended"), true);
+  document.hidden = false;
+  document.fire("visibilitychange");
+  assert.equal(depth.classList.contains("orbit-suspended"), false);
   motion.fire("click");
+  assert.equal(motion.getAttribute("aria-pressed"), "false");
+  assert.equal(play.hidden, false);
+  assert.equal(stop.hidden, true);
+  setHeroVisibility(false);
+  setHeroVisibility(true);
+  assert.equal(depth.classList.contains("orbit-playing"), false);
   reduced.matches = true;
   reduced.fire("change");
   assert.equal(motion.hidden, true);
+  reduced.matches = false;
+  reduced.fire("change");
+  assert.equal(motion.hidden, false);
   assert.equal(motion.getAttribute("aria-pressed"), "false");
+  motion.fire("click");
+  assert.equal(motion.getAttribute("aria-pressed"), "true");
+  reduced.matches = true;
+  reduced.fire("change");
+  assert.equal(depth.classList.contains("orbit-playing"), false);
+  assert.equal(motion.hidden, true);
   assert.equal(play.textContent, "轨道动画：播放");
   assert.equal(stop.textContent, "轨道动画：停止");
 });
