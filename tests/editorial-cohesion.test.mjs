@@ -64,6 +64,12 @@ test("the current career direction is explicit on the home and research pages wi
     assert.ok(page.includes("computational cryptography"));
   }
   assert.ok(home.includes("Explore the portfolio"));
+  assert.match(home, /accessible technology and secure computing/);
+  assert.match(research, /information-theoretic security/);
+  assert.match(research, /local-first computing and data sovereignty/);
+  assert.match(research, /areas of inquiry, not established discoveries or guarantees/);
+  assert.match(renderEditorialPage("/engineering/"), /assistive technology, local-first computing and secure connected devices/);
+  assert.match(writing, /tools to develop and express their own ideas/);
   assert.ok(research.includes("AI can help generate questions and check steps"));
   assert.ok(research.includes("Published references, reproducible methods and independent verification"));
   assert.ok(writing.includes("Educational mission"));
@@ -115,7 +121,7 @@ test("the research instrument explains the determinant without requiring JavaScr
   assert.match(page, /id="lattice-unit-grid"/);
 });
 
-test("the public profile leads with cybersecurity, Nona Neuropsychology and writing while retaining the approved résumé", () => {
+test("the public profile connects software, research, accessibility and writing while retaining the approved résumé", () => {
   const home = renderEditorialPage("/");
   const professional = renderEditorialPage("/professional/");
   const about = renderEditorialPage("/about/");
@@ -123,7 +129,7 @@ test("the public profile leads with cybersecurity, Nona Neuropsychology and writ
   const cv = renderEditorialPage("/resume/");
   const headline = "Business Operations &amp; Technology Lead | Independent Software Developer &amp; Researcher";
   assert.ok(cv.includes(headline));
-  for (const page of [home, about]) assert.ok(page.includes("Independent cybersecurity researcher and writer"));
+  for (const page of [home, about]) assert.ok(page.includes("Independent software developer, researcher and writer"));
   assert.deepEqual([...home.matchAll(/class="pathway-([a-z]+)"/g)].map(([, id]) => id),
     ["research", "professional", "writing", "engineering"]);
   for (const page of [home, professional, about, cv]) {
