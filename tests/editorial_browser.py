@@ -23,8 +23,8 @@ READER_OPTIONS = (
     ("Reading width", "width", ("regular", "narrow", "wide")),
 )
 PAGES = {"home": "/", "engineering": "/engineering/", "resume": "/resume/", "about": "/about/", "research": "/research/"}
-WIDTHS = {320: 680, 375: 812, 390: 844, 430: 932, 768: 1024, 844: 390, 1024: 768, 1280: 900,
-          1440: 970, 1920: 1080, 2560: 1440}
+WIDTHS = {320: 680, 360: 800, 375: 812, 390: 844, 430: 932, 640: 850, 768: 1024,
+          820: 1180, 844: 390, 1024: 768, 1280: 900, 1440: 970, 1920: 1080, 2560: 1440}
 
 
 def inspect_page(page, origin, path, width, *, status=200):
@@ -296,14 +296,28 @@ def visitor_journey(context, origin):
     page.get_by_role("link", name="About the manuscript").click()
     expect(page).to_have_url(origin + "/books/the-genius-idiot/")
     page.goto(origin + "/library/")
-    expect(page.get_by_text("No reviewed public reading entries have been released yet.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Available reading")).to_be_visible()
+    expect(page.get_by_role("link", name="Why long-lived data needs cryptographic migration")).to_be_visible()
+    page.goto(origin + "/")
+    page.get_by_role("link", name="Explore my work").click()
+    expect(page).to_have_url(origin + "/#explore")
+    page.get_by_role("link", name="Start learning").click()
+    expect(page).to_have_url(origin + "/writing/#learn")
+    expect(page.get_by_role("heading", name="Start learning")).to_be_visible()
+    page.get_by_role("link", name="Open the lattice illustration").click()
+    expect(page).to_have_url(origin + "/research/#lattice")
+    expect(page.locator("#lattice")).to_be_visible()
     page.goto(origin + "/work/merit/")
     expect(page).to_have_url(origin + "/engineering/#merit")
     expect(page.get_by_role("heading", name="Merit", exact=True)).to_be_visible()
-    page.goto(origin + "/resume/")
+    page.goto(origin + "/professional/")
+    for organization in ("Nona Neuropsychology", "University of Arkansas", "Superprof", "The Bat Signal"):
+        expect(page.get_by_role("heading", name=organization)).to_be_visible()
+    page.get_by_role("link", name="View résumé").click()
+    expect(page).to_have_url(origin + "/resume/")
     with page.expect_download() as pdf:
         page.get_by_role("link", name="Download application résumé (PDF)").click()
-    assert sha256(pdf.value.path().read_bytes()).hexdigest() == "568b4894af0a1ba190c50784a6fdc42f10e08a2fe222c30219e6fd855d4dac7f"
+    assert sha256(pdf.value.path().read_bytes()).hexdigest() == "4d88b79c1be6b6539f3dc34a91d4bfeeadda536151cc3cccbd450072dcbb97fa"
     with page.expect_download() as print_pdf:
         page.get_by_role("link", name="Download print edition (PDF)").click()
     assert sha256(print_pdf.value.path().read_bytes()).hexdigest() == "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496"
@@ -468,22 +482,61 @@ def run(origin, engines, output):
             expect(page.locator(".reader-settings")).to_be_hidden()
             expect(page.get_by_role("heading", name="References", exact=True)).to_be_visible()
             page.goto(origin + "/resume/")
-            expect(page.locator(".resume-download")).to_be_hidden()
-            expect(page.get_by_role("heading", name="Professional experience", exact=True)).to_be_visible()
+            expect(page.locator(".resume-download a[download]:visible")).to_have_count(0)
+            expect(page.get_by_role("heading", name="Relevant experience", exact=True)).to_be_visible()
             context.close()
 
             context = browser.new_context(viewport={"width":390, "height":844}, ignore_https_errors=True,
                                           reduced_motion="no-preference")
             page = context.new_page()
             page.goto(origin + "/")
-            orbit = page.get_by_role("button", name="Play lattice motion")
-            expect(orbit).to_be_visible()
-            orbit.click()
-            expect(page.get_by_role("button", name="Stop lattice motion")).to_have_attribute("aria-pressed", "true")
-            page.get_by_role("button", name="Stop lattice motion").click()
-            expect(orbit).to_have_attribute("aria-pressed", "false")
+            play = page.get_by_role("button", name="Play lattice motion")
+            stop = page.get_by_role("button", name="Stop lattice motion")
+            lattice = page.locator(".hero-depth .hero-lattice")
+            expect(stop).to_have_attribute("aria-pressed", "true")
+            expect(lattice).to_have_css("animation-iteration-count", "infinite")
+            expect(lattice).to_have_css("animation-play-state", "running")
+
+            page.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
+            expect(lattice).to_have_css("animation-play-state", "paused")
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+            expect(lattice).to_have_css("animation-play-state", "running")
+
+            # Headless engines do not reliably background tabs on demand.
+            # Exercise the visibility event while asserting the rendered CSS state.
+            page.evaluate("""
+                Object.defineProperty(document, 'hidden', {value: true, configurable: true})
+                document.dispatchEvent(new Event('visibilitychange'))
+            """)
+            expect(lattice).to_have_css("animation-play-state", "paused")
+            page.evaluate("""
+                delete document.hidden
+                document.dispatchEvent(new Event('visibilitychange'))
+            """)
+            expect(lattice).to_have_css("animation-play-state", "running")
+
+            stop.click()
+            expect(play).to_have_attribute("aria-pressed", "false")
+            expect(lattice).to_have_css("animation-name", "none")
+            page.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
             page.emulate_media(reduced_motion="reduce", forced_colors="active")
-            expect(orbit).to_be_hidden()
+            expect(page.locator("[data-hero-motion]")).to_be_hidden()
+            expect(lattice).to_have_css("animation-name", "none")
+            page.emulate_media(reduced_motion="no-preference", forced_colors="none")
+            expect(play).to_have_attribute("aria-pressed", "false")
+            expect(lattice).to_have_css("animation-name", "none")
+            page.goto(origin + "/about/")
+            page.goto(origin + "/")
+            expect(play).to_have_attribute("aria-pressed", "false")
+            expect(lattice).to_have_css("animation-name", "none")
+            play.click()
+            expect(lattice).to_have_css("animation-play-state", "running")
+            page.emulate_media(reduced_motion="reduce")
+            expect(page.locator("[data-hero-motion]")).to_be_hidden()
+            expect(lattice).to_have_css("animation-name", "none")
+            page.emulate_media(reduced_motion="no-preference")
+            expect(lattice).to_have_css("animation-play-state", "running")
             context.close()
 
             context = browser.new_context(viewport={"width":1440, "height":900}, ignore_https_errors=True)
@@ -509,7 +562,7 @@ def run(origin, engines, output):
             run_localization(browser, engine, output)
             run_spatial(browser, origin, output, engine)
             browser.close()
-            print(f"{engine}: editorial routes, eleven viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
+            print(f"{engine}: editorial routes, {len(WIDTHS)} viewports, light/dark axe, media, menu, keyboard, zoom, themes and 404 passed")
 
 
 if __name__ == "__main__":

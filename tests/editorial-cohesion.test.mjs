@@ -30,11 +30,11 @@ test("editorial redirects are specific and independent of legacy release variant
 
 test("credentials keep the approved title and live download path while About uses the approved photograph", () => {
   const resume = renderEditorialPage("/resume/");
-  assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
+  assert.match(resume, /Nona Neuropsychology · Nonclinical Operations &amp; Technology Lead/);
   assert.match(resume, /href="\/professional\/devon-akins-resume\.pdf" download=/);
   assert.doesNotMatch(resume, /<img|Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
   assert.ok(resume.includes('href="/professional/devon-akins-resume-print.pdf" download='));
-  for (const text of ["Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements.", "Undergraduate Research Assistant (2022–2023)", "Mathematics Tutor, Superprof", "Credential expired in 2022", "Technical skills"]) assert.ok(resume.includes(text), text);
+  for (const text of ["Configured and tested practice voicemail, documented administrative handoffs and translated practice needs into technical requirements.", "Undergraduate Biophysics Research Assistant", "Superprof · Independent Mathematics Tutor", "Credential expired in 2022", "Technical skills"]) assert.ok(resume.includes(text), text);
   assert.match(renderEditorialPage("/about/"), /devon-portrait-576\.avif/);
 });
 
@@ -64,6 +64,12 @@ test("the current career direction is explicit on the home and research pages wi
     assert.ok(page.includes("computational cryptography"));
   }
   assert.ok(home.includes("Explore the portfolio"));
+  assert.match(home, /accessible technology and secure computing/);
+  assert.match(research, /information-theoretic security/);
+  assert.match(research, /local-first computing and data sovereignty/);
+  assert.match(research, /areas of inquiry, not established discoveries or guarantees/);
+  assert.match(renderEditorialPage("/engineering/"), /assistive technology, local-first computing and secure connected devices/);
+  assert.match(writing, /tools to develop and express their own ideas/);
   assert.ok(research.includes("AI can help generate questions and check steps"));
   assert.ok(research.includes("Published references, reproducible methods and independent verification"));
   assert.ok(writing.includes("Educational mission"));
@@ -115,26 +121,29 @@ test("the research instrument explains the determinant without requiring JavaScr
   assert.match(page, /id="lattice-unit-grid"/);
 });
 
-test("the public profile leads with cybersecurity, Nona Neuropsychology and writing while retaining the approved résumé", () => {
+test("the public profile connects software, research, accessibility and writing while retaining the approved résumé", () => {
   const home = renderEditorialPage("/");
   const professional = renderEditorialPage("/professional/");
   const about = renderEditorialPage("/about/");
   const engineering = renderEditorialPage("/engineering/");
   const cv = renderEditorialPage("/resume/");
-  const headline = "Business Operations &amp; Technology Lead | Independent Software Developer &amp; Researcher";
+  const headline = "Independent software developer, researcher and writer";
   assert.ok(cv.includes(headline));
-  for (const page of [home, about]) assert.ok(page.includes("Independent cybersecurity researcher and writer"));
+  assert.match(home, /download="Devon_Alan_Akins_Resume_2026-12-12.pdf"/);
+  for (const page of [home, about]) assert.ok(page.includes("Independent software developer, researcher and writer"));
   assert.deepEqual([...home.matchAll(/class="pathway-([a-z]+)"/g)].map(([, id]) => id),
-    ["research", "professional", "writing", "engineering"]);
+    ["research", "engineering", "writing", "education"]);
   for (const page of [home, professional, about, cv]) {
     assert.ok(page.includes("Nona Neuropsychology"));
   }
   for (const page of [home, professional, about]) assert.doesNotMatch(page, /CristyBreathe|IdeaFlow|DevonStation/);
-  const apps = engineering.match(/<section[^>]+aria-labelledby="independent-apps"[^>]*>([\s\S]+?)<\/section>/)?.[1];
-  assert.ok(apps);
-  assert.doesNotMatch(apps, /href=/);
-  for (const name of ["CristyBreathe", "IdeaFlow", "DevonStation"]) assert.ok(apps.includes(`<strong>${name}</strong>`), name);
-  assert.ok(cv.includes("CristyBreathe and IdeaFlow"));
-  for (const value of ["December 11, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "print PDF is an earlier edition", "Credential expired in 2022"]) assert.ok(cv.includes(value), value);
+  assert.doesNotMatch(engineering, /CristyBreathe|IdeaFlow|Independent apps/);
+  assert.match(professional, /Undergraduate Biophysics Research Assistant/);
+  assert.match(professional, /Independent Mathematics Tutor/);
+  assert.match(professional, /Student leadership[\s\S]*The Bat Signal/);
+  assert.match(home, /href="\/writing\/#learn"/);
+  assert.match(renderEditorialPage("/writing/"), /id="learn"/);
+  assert.doesNotMatch(cv, /CristyBreathe|IdeaFlow|DevonStation|ANEVUM|2023–2024|2025–2026/);
+  for (const value of ["December 12, 2026", "DevonAkins.com", "Merit", "Superprof", "The Bat Signal", "Vite", "mathematical verification", "earlier edition", "Credential expired in 2022"]) assert.ok(cv.includes(value), value);
   assert.doesNotMatch(cv, /Nona Neuropsychology · 2026–Present/);
 });
