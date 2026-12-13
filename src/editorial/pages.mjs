@@ -10,7 +10,7 @@ import { profile, resume, resumeDownloads } from "./profile.mjs";
 
 const {name, headline, email, github, region} = profile;
 const discipline = "AI-Assisted Quantum Cybersecurity";
-const portfolioFocus = "Independent cybersecurity researcher and writer";
+const portfolioFocus = "Independent software developer, researcher and writer";
 const migration = publications.find(record => record.id === "cryptographic-migration");
 if (!migration) throw new Error("The existing study requires an approved publication record");
 const notePath = migration.path;
@@ -99,7 +99,7 @@ function hero() {
       <p class="eyebrow hero-kicker">${html(region)}</p>
       <h1 id="hero-title">${name}</h1>
       <p class="hero-role">${html(portfolioFocus)}</p>
-      <p class="hero-question">I study how to protect long-lived information in the quantum era and write about what I learn. At Nona Neuropsychology, I lead nonclinical operations and technology.</p>
+      <p class="hero-question">I explore how mathematics, accessible technology and secure computing can help people learn, create and retain control of their information. At Nona Neuropsychology, I lead nonclinical operations and technology.</p>
       <div class="actions"><a class="button primary" href="/research/">Explore research ${arrow}</a><a class="button" href="/resume/">View résumé</a></div>
       <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden><span data-hero-play>Play lattice motion</span><span data-hero-stop hidden>Stop lattice motion</span></button>
       </div>
@@ -110,14 +110,14 @@ function hero() {
 }
 
 const pathways = [
-  {title: "Cybersecurity research", path: "/research/", label: "Research program", art: "research",
-    description: "Explore computational cryptography, post-quantum cryptography (PQC), and the mathematics that supports them."},
+  {title: "Cryptography and security research", path: "/research/", label: "Research program", art: "research",
+    description: "Computational cryptography, post-quantum cryptography (PQC), quantum information and the foundations of secure computing."},
   {title: "Nona Neuropsychology", path: "/professional/", label: "Professional experience", art: "professional",
     description: "Practice operations, administrative workflows, and the technology that supports them."},
   {title: "Writing & library", path: "/writing/", label: "Writing and reading", art: "writing",
-    description: "Public study notes, accessible technical education, and manuscripts in development."},
+    description: "Essays, public study notes, accessible education and original manuscripts in development."},
   {title: "Engineering", path: "/engineering/", label: "Selected projects", art: "engineering",
-    description: "Accessible software, owner-controlled records, and open-source tools for reproducible work."},
+    description: "Accessible software, owner-controlled records and open-source tools that help people build and verify their own work."},
 ];
 
 function featureNote() {
@@ -139,7 +139,7 @@ function home() {
     <div class="frame home-content">
       <section aria-labelledby="pathways-heading">
         <div class="section-heading"><h2 id="pathways-heading">Explore the portfolio</h2>
-          <p>I use worked examples and reproducible code to make mathematics and software easier to learn and verify.</p></div>
+          <p>I use worked examples and reproducible code to make mathematics and software easier to learn, verify and apply.</p></div>
         <div class="directions">${pathways.map(({title, path, label, art, description}) => `<article class="pathway-${art}">
           <h3>${html(title)}</h3><p>${html(description)}</p>${link(path, label)}</article>`).join("")}</div>
       </section>
@@ -154,7 +154,7 @@ function home() {
       ${personalInterests()}
       <section class="contact-panel" id="contact" aria-labelledby="contact-title">
         <div><h2 id="contact-title">Contact & collaboration</h2>
-        <p>Get in touch about post-quantum cryptography education, accessible software, scientific writing, or teaching. For appointments or referrals, use the practice’s own contact channels.</p></div>
+        <p>Get in touch about cryptography, accessibility, open-source engineering, writing or education. For appointments or referrals, use the practice’s own contact channels.</p></div>
         <div class="contact-links">${link("mailto:" + email, email)}${link(github, "GitHub profile")}${link(feedPaths.all, "Journal RSS")}</div>
       </section>
     </div>`;
@@ -169,12 +169,13 @@ function topicIntro(title, description, {tone, category, links = []}) {
 }
 
 function research(records) {
-  return `${topicIntro(discipline, "Independent research in computational cryptography, post-quantum cryptography (PQC), quantum information, and AI-assisted mathematical inquiry.", {
+  return `${topicIntro(discipline, "Independent research in computational cryptography, post-quantum cryptography (PQC), quantum information and AI-assisted mathematical inquiry. A broader interest is trustworthy, accessible computing.", {
     tone: "research", category: "Research", links: [["#lattice", "Explore the lattice"], ["/publications/", "Browse publications"]],
   })}
     <div class="research-overview">${featureNote()}<section class="feature-panel">
       <h2>Research scope</h2><p>My primary focus is computational cryptography. I study how mathematical assumptions and computational limits affect the confidentiality, integrity and authenticity of long-lived information.</p>
       <p>AI can help generate questions and check steps. Published references, reproducible methods and independent verification support any resulting claims.</p>
+      <p>Further questions include information-theoretic security, AI security, formal verification and how security properties compose across systems. I am interested in local-first computing and data sovereignty. These are areas of inquiry, not established discoveries or guarantees.</p>
     </section></div>
     <section class="content-section" aria-labelledby="study-path">
       <div class="section-heading"><h2 id="study-path">Study path</h2><p>Current and planned study</p></div>
@@ -184,6 +185,7 @@ function research(records) {
         <li><h3>Quantum information</h3><p>Algorithms, computation and the physical resources they require.</p></li>
         <li><h3>Post-quantum methods</h3><p>Reproduce results for established methods using synthetic data.</p></li>
         <li><h3>Verification</h3><p>Apply formal methods where appropriate and submit claims to independent review.</p></li>
+        <li><h3>Secure computing</h3><p>Study threat models, cryptographic composition, privacy, accessibility and user-controlled systems.</p></li>
       </ol>
     </section>
     ${latticeStudy()}
@@ -260,7 +262,7 @@ function migrationNote() {
 }
 
 function professional() {
-  return `${topicIntro("Nonclinical operations and technology", "I work on the administrative processes and technical systems that help Nona Neuropsychology run day to day.", {
+  return `${topicIntro("Nonclinical operations and technology", "I support business operations, administrative workflows and technology at Nona Neuropsychology, alongside independent software development.", {
     tone: "professional", category: "Professional experience", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
   })}
     <div class="professional-grid experience-timeline">
@@ -286,7 +288,7 @@ function projectDiagram(project) {
 }
 
 function engineering() {
-  return `${topicIntro("Engineering", "I build accessible software and open-source tools with attention to privacy, repeatable testing, and owner control of data.", {
+  return `${topicIntro("Engineering", "I build accessible software and open-source tools with attention to privacy, repeatable testing and owner control of data. My interests include assistive technology, local-first computing and secure connected devices.", {
     tone: "engineering", category: "Selected software and systems", links: [["/resume/", "View résumé"], ["/#contact", "Get in touch"]],
   })}
     <nav aria-label="Selected projects" class="inline-links project-index">${selected.map(project =>
@@ -309,6 +311,7 @@ function engineering() {
         <li>Minimize data collection and keep records under owner control.</li>
         <li>Link test evidence to the version under review.</li>
         <li>Use open source and document how to recover or move data.</li>
+        <li>Design for independent use: accommodate different abilities, devices and learning environments.</li>
       </ul></section>
     </div>
     <section class="reading-width content-section" aria-labelledby="independent-apps">
@@ -458,7 +461,7 @@ function languagesPage(editions, pages) {
 }
 
 function writing(records) {
-  return `${topicIntro("Writing", "Public study notes, open technical education, and original manuscripts in development.", {
+  return `${topicIntro("Writing", "Essays, public study notes, open technical education and original manuscripts in development.", {
     tone: "writing", category: "Writing and reading", links: [["/library/", "Explore the library"], ["/publications/", "Publication index"]],
   })}
     <section class="book-feature">${bookConcept(true)}<div class="book-copy">
@@ -467,7 +470,7 @@ function writing(records) {
       ${link("/books/the-genius-idiot/", "About the manuscript")} ${link("/books/", "Browse books")}</div></section>
     <div class="publishing-grid">
       <section><h2>Available to read</h2>${publicationList(records)}</section>
-      <aside class="feature-panel publishing-aside"><h2>Educational mission</h2><p>I use worked examples and reproducible code to explain mathematical and computational ideas. Future publications will identify the evidence and assumptions behind each claim.</p>
+      <aside class="feature-panel publishing-aside"><h2>Educational mission</h2><p>I use worked examples and reproducible code to explain mathematical and computational ideas. My broader writing explores learning, independent judgment and the human experience. I want more people to have the tools to develop and express their own ideas. Future technical publications will identify the evidence and assumptions behind each claim.</p>
       ${link("/journal/", "Browse the journal")}${link(feedPaths.all, "Journal RSS")}</aside>
     </div>`;
 }
@@ -475,7 +478,7 @@ function writing(records) {
 function about() {
   return `<section class="about" aria-label="About Devon"><div>
     ${intro(name, portfolioFocus, "About")}
-    <p>My independent research focuses on computational cryptography, post-quantum security and AI security. I write about cryptography and mathematics and lead nonclinical operations and technology at Nona Neuropsychology.</p>
+    <p>I work across software development, computational cryptography, accessible education and writing. My engineering interests include open-source systems, assistive technology and user-controlled computing. My writing explores mathematics, learning, judgment and the human experience. I lead nonclinical operations and technology at Nona Neuropsychology.</p>
     <div class="actions"><a class="button primary" href="/resume/">View résumé ${arrow}</a><a class="button" href="/#contact">Contact</a></div>
     </div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></section>
     <section class="content-section" aria-labelledby="background-heading">
@@ -487,7 +490,7 @@ function about() {
       </div>
     </section>
     ${personalInterests({ includeAbout: false })}
-    <section class="contact-panel content-section"><div><h2>Contact & collaboration</h2><p>Reach out about software, mathematics education, cryptography, or writing.</p></div>
+    <section class="contact-panel content-section"><div><h2>Contact & collaboration</h2><p>Reach out about software, accessibility, mathematics education, cryptography or writing.</p></div>
       <div class="contact-links">${link("mailto:" + email, email)}${link(github, "GitHub profile")}${link(feedPaths.all, "Journal RSS")}</div></section>`;
 }
 
@@ -515,20 +518,20 @@ function résumé() {
 function pageRegistry(records, articles) {
   const topics = new Map(articles.map(article => [article.metadata.path, article.body.topics.map(topic => topic.replaceAll("-", " "))]));
   const pages = new Map([
-  ["/", ["Portfolio", "Devon Alan Akins: independent cybersecurity and post-quantum cryptography research, nonclinical technology leadership at Nona Neuropsychology, and writing.", home]],
-  ["/research/", [discipline, "Early-stage independent research in computational cryptography, post-quantum security, quantum information and AI-assisted inquiry.", () => research(records)]],
+  ["/", ["Portfolio", "Devon Alan Akins: independent software developer, researcher and writer. Cryptography, accessible technology, open education and nonclinical business technology.", home]],
+  ["/research/", [discipline, "Early-stage research in cryptography, quantum information, AI security, formal verification and user-controlled computing.", () => research(records)]],
   [notePath, [migration.title, migration.excerpt, migrationNote]],
   ["/journal/", ["Journal", "Public research notes, writing and educational work.", () => journal(records)]],
   ["/publications/", ["Publications", "Public writing indexed by its publication type.", () => publicationIndex(records)]],
   ["/professional/", ["Professional", "Nonclinical operations and technology leadership at Nona Neuropsychology, plus independent software development.", professional]],
-  ["/engineering/", ["Engineering", "Public software projects and engineering evidence from Devon Alan Akins.", engineering]],
-  ["/writing/", ["Writing", "Freely accessible study notes, educational goals and manuscripts in development.", () => writing(records)]],
+  ["/engineering/", ["Engineering", "Accessible software, open-source projects, owner-controlled computing and engineering evidence from Devon Alan Akins.", engineering]],
+  ["/writing/", ["Writing", "Essays, freely accessible study notes, education and original manuscripts in development.", () => writing(records)]],
   ["/books/", ["Books", "Original books and manuscripts in development.", () => books(records)]],
   ["/books/the-genius-idiot/", ["The Genius Idiot", "A manuscript in development about judgment and understanding.", geniusIdiot]],
   ["/library/", ["Library", "Reading collection and public study notes.", () => library(records)]],
   ["/search/", ["Search", "Find public pages, research notes and books.", editions => searchPage(editions, pages, topics)]],
   ["/languages/", ["Languages", "Find the original and reviewed language editions.", editions => languagesPage(editions, pages)]],
-  ["/about/", ["About", "Devon Alan Akins’s background in cybersecurity research, writing, and nonclinical operations and technology at Nona Neuropsychology.", about]],
+  ["/about/", ["About", "Devon Alan Akins’s background in software development, cryptography, accessible education, writing and nonclinical technology leadership.", about]],
   ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<div class="inline-links">${link("/", "Return to the portfolio")}${link("/search/", "Search the publication")}</div>`]],
 ]);
