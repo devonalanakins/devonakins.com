@@ -740,7 +740,8 @@ a { color: var(--link); text-underline-offset: .23em; }
     .hero-portrait { grid-row: auto; width: 100%; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .orbit-playing .hero-lattice { transform-origin: 62% 54%; animation: editorial-orbit 6s cubic-bezier(.45,.1,.4,1); }
+    .orbit-playing .hero-lattice { transform-origin: 62% 54%; animation: editorial-orbit 6s cubic-bezier(.45,.1,.4,1) infinite; }
+    .orbit-playing.orbit-suspended .hero-lattice { animation-play-state: paused; }
     @keyframes editorial-orbit { 50% { transform: rotate(9deg) scale(1.055); } }
     .book-volume { transition: transform var(--motion-standard) cubic-bezier(.2,.65,.3,1); }
   }
