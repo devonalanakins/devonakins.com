@@ -111,7 +111,7 @@ function hero() {
 
 const pathways = [
   {title: "Cryptography and security research", path: "/research/", label: "Research program", art: "research",
-    description: "Computational cryptography, post-quantum cryptography (PQC), quantum information and the foundations of secure computing."},
+    description: "Study notes on computational cryptography, post-quantum cryptography (PQC), quantum information and the foundations of secure computing."},
   {title: "Nona Neuropsychology", path: "/professional/", label: "Professional experience", art: "professional",
     description: "Practice operations, administrative workflows, and the technology that supports them."},
   {title: "Writing & library", path: "/writing/", label: "Writing and reading", art: "writing",
