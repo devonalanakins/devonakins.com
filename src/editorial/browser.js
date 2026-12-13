@@ -90,6 +90,8 @@ const progress = header.querySelector(".progress");
 const nativeProgress = CSS.supports("animation-timeline: scroll()");
 const orbitToggle = document.querySelector("[data-hero-motion]");
 const orbit = depth?.querySelector(".hero-lattice");
+let visible = false;
+let orbitEnabled = true;
 function setOrbit(playing) {
   if (!orbitToggle) return;
   depth.classList.toggle("orbit-playing", playing);
@@ -103,20 +105,24 @@ function setOrbit(playing) {
     stopLabel.hidden = !playing;
   }
 }
+function syncOrbit() {
+  if (!orbitToggle || !orbit) return;
+  setOrbit(orbitEnabled && !reduced.matches);
+  depth.classList.toggle("orbit-suspended", !visible || Boolean(document.hidden));
+}
 if (orbitToggle && orbit) {
   function updateMotionPreference() {
     orbitToggle.hidden = reduced.matches;
-    if (reduced.matches) setOrbit(false);
+    syncOrbit();
   }
-  orbitToggle.addEventListener("click", () => setOrbit(!depth.classList.contains("orbit-playing")));
-  orbit.addEventListener("animationend", () => setOrbit(false));
-  reduced.addEventListener("change", updateMotionPreference);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) setOrbit(false);
+  orbitToggle.addEventListener("click", () => {
+    orbitEnabled = !orbitEnabled;
+    syncOrbit();
   });
+  reduced.addEventListener("change", updateMotionPreference);
+  document.addEventListener("visibilitychange", syncOrbit);
   updateMotionPreference();
 }
-let visible = false;
 let frame = 0;
 let updateArticleProgress;
 function draw() {
@@ -138,7 +144,7 @@ function schedule() {
 if (depth) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible) setOrbit(false);
+    syncOrbit();
     schedule();
   }).observe(depth.parentElement);
 }
