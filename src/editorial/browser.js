@@ -90,8 +90,12 @@ const progress = header.querySelector(".progress");
 const nativeProgress = CSS.supports("animation-timeline: scroll()");
 const orbitToggle = document.querySelector("[data-hero-motion]");
 const orbit = depth?.querySelector(".hero-lattice");
+const orbitPreference = "devonakins-editorial-motion";
 let visible = false;
 let orbitEnabled = true;
+function restoreOrbitPreference() {
+  try { orbitEnabled = localStorage.getItem(orbitPreference) !== "off"; } catch {}
+}
 function setOrbit(playing) {
   if (!orbitToggle) return;
   depth.classList.toggle("orbit-playing", playing);
@@ -111,13 +115,27 @@ function syncOrbit() {
   depth.classList.toggle("orbit-suspended", !visible || Boolean(document.hidden));
 }
 if (orbitToggle && orbit) {
+  restoreOrbitPreference();
   function updateMotionPreference() {
     orbitToggle.hidden = reduced.matches;
     syncOrbit();
   }
   orbitToggle.addEventListener("click", () => {
     orbitEnabled = !orbitEnabled;
+    try { localStorage.setItem(orbitPreference, orbitEnabled ? "on" : "off"); } catch {}
     syncOrbit();
+    schedule();
+  });
+  function restoreOrbit() {
+    restoreOrbitPreference();
+    syncOrbit();
+    schedule();
+  }
+  addEventListener("storage", event => {
+    if (event.key === orbitPreference || event.key === null) restoreOrbit();
+  });
+  addEventListener("pageshow", event => {
+    if (event.persisted) restoreOrbit();
   });
   reduced.addEventListener("change", updateMotionPreference);
   document.addEventListener("visibilitychange", syncOrbit);
@@ -135,7 +153,7 @@ function draw() {
     progress.style.removeProperty("scale");
   }
   if (!depth) return;
-  if (visible && wide.matches && !reduced.matches) depth.style.translate = `0 ${Math.min(28, scrollY * .055)}px`;
+  if (visible && !document.hidden && orbitEnabled && wide.matches && !reduced.matches) depth.style.translate = `0 ${Math.min(28, scrollY * .055)}px`;
   else depth.style.removeProperty("translate");
 }
 function schedule() {

@@ -131,15 +131,14 @@ test("the public profile connects software, research, accessibility and writing 
   assert.ok(cv.includes(headline));
   for (const page of [home, about]) assert.ok(page.includes("Independent software developer, researcher and writer"));
   assert.deepEqual([...home.matchAll(/class="pathway-([a-z]+)"/g)].map(([, id]) => id),
-    ["research", "professional", "writing", "engineering"]);
+    ["research", "engineering", "writing", "education"]);
   for (const page of [home, professional, about, cv]) {
     assert.ok(page.includes("Nona Neuropsychology"));
   }
   for (const page of [home, professional, about]) assert.doesNotMatch(page, /CristyBreathe|IdeaFlow|DevonStation/);
-  const apps = engineering.match(/<section[^>]+aria-labelledby="independent-apps"[^>]*>([\s\S]+?)<\/section>/)?.[1];
-  assert.ok(apps);
-  assert.doesNotMatch(apps, /href=/);
-  for (const name of ["CristyBreathe", "IdeaFlow", "DevonStation"]) assert.ok(apps.includes(`<strong>${name}</strong>`), name);
+  assert.doesNotMatch(engineering, /CristyBreathe|IdeaFlow|Independent apps/);
+  assert.match(home, /href="\/writing\/#learn"/);
+  assert.match(renderEditorialPage("/writing/"), /id="learn"/);
   assert.ok(cv.includes("CristyBreathe and IdeaFlow"));
   for (const value of ["December 11, 2026", "DevonStation Knowledge", "ANEVUM", "Superprof", "The Bat Signal", "React", "formal verification", "print PDF is an earlier edition", "Credential expired in 2022"]) assert.ok(cv.includes(value), value);
   assert.doesNotMatch(cv, /Nona Neuropsychology · 2026–Present/);

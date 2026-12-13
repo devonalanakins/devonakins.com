@@ -74,7 +74,7 @@ for (const path of retained) {
 }
 if (isEditorial) {
   const research = await (await get("/research/")).text();
-  assert.match(research, /<h1>AI-Assisted Quantum Cybersecurity<\/h1>/);
+  assert.match(research, /<h1>Cryptography and secure computing<\/h1>/);
   assert.match(research, /post-quantum cryptography \(PQC\)/);
   assert.match(research, /My primary focus is computational cryptography/);
   assert.match(research, /Published references, reproducible methods and independent verification/);
