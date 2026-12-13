@@ -627,6 +627,7 @@ a { color: var(--link); text-underline-offset: .23em; }
     letter-spacing: 0; margin-top: .7em;
   }
   .hero .hero-kicker { margin-block-end: .85rem; color: var(--link); }
+  .hero-resume { margin-block-start: .5rem; }
   .hero .button:not(.primary) { color: var(--ink); border-color: var(--control-line); background: var(--surface); }
   .hero .button.primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
   .hero-portrait {

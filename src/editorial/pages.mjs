@@ -10,7 +10,6 @@ import { profile, relevantExperience, resume, resumeDownloads } from "./profile.
 
 const {name, headline, email, github, region} = profile;
 const discipline = "Cryptography and secure computing";
-const portfolioFocus = "Independent software developer, researcher and writer";
 const migration = publications.find(record => record.id === "cryptographic-migration");
 if (!migration) throw new Error("The existing study requires an approved publication record");
 const notePath = migration.path;
@@ -98,10 +97,11 @@ function hero() {
       <div class="hero-intro">
       <p class="eyebrow hero-kicker">${html(region)}</p>
       <h1 id="hero-title">${name}</h1>
-      <p class="hero-role">${html(portfolioFocus)}</p>
+      <p class="hero-role">${html(headline)}</p>
       <p class="hero-tagline">Think independently. Create freely.</p>
       <p class="hero-question">I explore how mathematics, accessible technology and secure computing can help people learn, create and retain control of their information. I share what I learn through writing, software and open education.</p>
-      <div class="actions"><a class="button primary" href="#explore">Explore my work ${arrow}</a><a class="button" href="/writing/">Read my writing</a><a class="button" href="/resume/">View résumé</a></div>
+      <div class="actions"><a class="button primary" href="#explore">Explore my work ${arrow}</a><a class="button" href="/writing/">Read my writing</a></div>
+      <div class="inline-links hero-resume"><a class="text-link" href="/resume/">View résumé</a><a class="text-link" href="${resumeDownloads.application.path}" download="${resumeDownloads.application.filename}">Download résumé (PDF)</a></div>
       <button class="orbit-toggle" type="button" data-hero-motion aria-pressed="false" hidden><span data-hero-play>Play lattice motion</span><span data-hero-stop hidden>Stop lattice motion</span></button>
       </div>
       <figure class="hero-portrait">${portraitImage("(max-width: 639px) min(66vw, 240px), (max-width: 1100px) 32vw, 390px", true)}</figure>
@@ -179,8 +179,10 @@ function research(records) {
     <div class="research-overview">${featureNote()}<section class="feature-panel">
       <h2>Research scope</h2><p>My primary focus is computational cryptography. I study how mathematical assumptions and computational limits affect the confidentiality, integrity and authenticity of long-lived information.</p>
       <p>AI can help generate questions and check steps. Published references, reproducible methods and independent verification support any resulting claims.</p>
-      <p>Further questions include information-theoretic security, AI security, formal verification and how security properties compose across systems. I am interested in local-first computing and data sovereignty. These are areas of inquiry, not established discoveries or guarantees.</p>
     </section></div>
+    <section class="reading-width content-section"><h2>Future investigations</h2>
+      <p>Further questions include information-theoretic security, AI security, formal verification and how security properties compose across systems. I am interested in local-first computing and data sovereignty. These are areas of inquiry, not established discoveries or guarantees.</p>
+    </section>
     <section class="content-section" aria-labelledby="study-path">
       <div class="section-heading"><h2 id="study-path">Study path</h2><p>Current and planned study</p></div>
       <ol class="study-path">
@@ -472,7 +474,7 @@ function writing(records) {
     <section id="learn" class="content-section editorial-jump" aria-labelledby="learn-heading">
       <div class="section-heading"><h2 id="learn-heading">Start learning</h2><p>Free illustrations and readings to explore at your own pace.</p></div>
       <div class="featured-grid">
-        <article class="feature-panel"><h3>Explore a lattice</h3><p>See how two vectors generate a repeating grid. Change the basis and compare the area of one cell. The diagram includes numerical values and instructions.</p>${link("/research/#lattice", "Open the lattice illustration")}</article>
+        <article class="feature-panel"><h3>Explore a lattice</h3><p>See how two vectors generate a repeating grid. Change the basis and compare the area of one cell. The diagram includes numerical values and instructions.</p><div class="inline-links">${link("/research/#lattice", "Open the lattice illustration")}${link(approvedProject("devonakins").url + "/blob/main/src/editorial/studies.mjs", "Read the model source")}</div></article>
         <article class="feature-panel"><h3>Read a cryptography study note</h3><p>Start with why organizations plan to replace encryption and signature algorithms. Follow the references to compare the note with the published standards.</p><div class="inline-links">${link(notePath, "Read the study note")}${link(notePath + "#references", "Open the references")}</div></article>
       </div>
     </section>
@@ -484,7 +486,7 @@ function writing(records) {
 
 function about() {
   return `<section class="about" aria-label="About Devon"><div>
-    ${intro(name, portfolioFocus, "About")}
+    ${intro(name, headline, "About")}
     <p>I work across software development, computational cryptography, accessible education and writing. My engineering interests include open-source systems, assistive technology and user-controlled computing. My writing explores mathematics, learning, judgment and the human experience. I lead nonclinical operations and technology at Nona Neuropsychology.</p>
     <div class="actions"><a class="button primary" href="/resume/">View résumé ${arrow}</a><a class="button" href="/#contact">Contact</a></div>
     </div><figure>${portraitImage("(max-width: 760px) min(80vw, 360px), 340px")}</figure></section>
@@ -506,19 +508,24 @@ function résumé() {
   return `<article class="reading-width resume">${intro(name, headline, "Résumé")}
     <p class="project-status"><time datetime="${application.date}">${application.label}</time> · ${html(region)}</p>
     <p>${contact} · <a href="${origin}">devonakins.com</a> · <a href="${github}">GitHub</a></p>
-    <div class="resume-download"><div class="actions">
-      <a class="button primary" href="${application.path}" download="${application.filename}">Download application résumé (PDF)</a>
-      <a class="button" href="${print.path}" download="${print.filename}">Download print edition (PDF) — earlier edition</a>
-    </div><p class="project-status">The HTML résumé and application PDF reflect the ${application.label} revision. The print PDF is an earlier edition. Use the browser’s print command for the current HTML version.</p></div>
+    <div class="resume-download">
+      <div class="actions"><a class="button primary" href="${application.path}" download="${application.filename}">Download application résumé (PDF)</a></div>
+      <p class="project-status">For a printout of this version, download the current PDF or use your browser’s print command.</p>
+    </div>
     <section><h2>Professional profile</h2><p>${html(resume.profile)}</p></section>
-    <section><h2>Professional experience</h2>
-      ${resume.experience.map(({title, organization, period, description}) => `<h3>${html(organization ? title + ", " + organization : title)}</h3>
-        ${period ? `<p class="project-status">${html(period)}</p>` : ""}<p>${html(description)}</p>`).join("")}</section>
-    <section><h2>Research, education &amp; writing</h2><ul>${resume.research.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
-    <section><h2>Selected engineering projects</h2><ul>${resume.engineering.map(([slug,title,description]) =>
-      `<li>${link("/engineering/#" + slug, title)} · ${html(description)}</li>`).join("")}</ul></section>
-    <section><h2>Education &amp; technical foundation</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
-    <section><h2>Technical skills</h2><p>${html(resume.skills.join(" · "))}</p></section>
+    <section><h2>Relevant experience</h2>
+      ${relevantExperience.map(({key, title, organization, period, description}) => `<div data-translation-id="resume-${key}"><h3>${html(organization)} · ${html(title)}</h3>
+        <p class="project-status">${html(period)}</p><p>${html(description)}</p></div>`).join("")}</section>
+    <section><h2>Selected independent engineering</h2>
+      ${resume.engineering.map(([slug, title, role, description]) => `<h3>${link("/engineering/#" + slug, title)} · ${html(role)}</h3><p>${html(description)}</p>`).join("")}</section>
+    <section><h2>Research &amp; writing</h2><ul>
+      <li><strong>Independent research</strong> · ${html(resume.research)}</li>
+      <li><strong>Public study note (${html(migration.publishedAt.slice(0, 4))})</strong> · <a href="${notePath}">${html(migration.title)}</a>. Educational technical writing.</li>
+      <li><strong>The Genius Idiot</strong> · ${html(resume.manuscript)}</li>
+    </ul></section>
+    <section><h2>Education &amp; training</h2><ul>${resume.education.map(item => `<li>${html(item)}</li>`).join("")}</ul></section>
+    <section><h2>Technical skills</h2><p>${html(resume.skills.join(", "))}. ${html(resume.practices)}</p></section>
+    <p class="resume-download project-status"><a href="${print.path}" download="${print.filename}">Download print edition (PDF) — earlier edition</a></p>
   </article>`;
 }
 
@@ -539,7 +546,7 @@ function pageRegistry(records, articles) {
   ["/search/", ["Search", "Find public pages, research notes and books.", editions => searchPage(editions, pages, topics)]],
   ["/languages/", ["Languages", "Find the original and reviewed language editions.", editions => languagesPage(editions, pages)]],
   ["/about/", ["About", "Devon Alan Akins’s background in software development, cryptography, accessible education, writing and nonclinical technology leadership.", about]],
-  ["/resume/", ["Résumé", "Professional experience, engineering work, education and training.", résumé]],
+  ["/resume/", ["Résumé", "Devon Alan Akins’s résumé. Nonclinical operations, undergraduate biophysics research, mathematics tutoring, independent engineering, writing and education.", résumé]],
   ["/404/", ["Page not found", "The requested page could not be found.", () => `${intro("Page not found", "This address no longer opens a portfolio page.")}<div class="inline-links">${link("/", "Return to the portfolio")}${link("/search/", "Search the publication")}</div>`]],
 ]);
 

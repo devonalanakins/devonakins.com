@@ -125,12 +125,12 @@ assert.deepEqual(
   await readFile("dist/professional/devon-akins-resume.pdf"),
 );
 if (isEditorial) {
-  assert.match(resume, /Business Operations &amp; Technology Lead \| Independent Software Developer &amp; Researcher/);
-  assert.match(resume, /Nonclinical Operations &amp; Technology Lead, Nona Neuropsychology/);
-  assert.ok(resume.includes("December 11, 2026") && resume.includes("print PDF is an earlier edition"));
-  assert.ok(resume.includes("CristyBreathe and IdeaFlow"));
+  assert.match(resume, /Independent software developer, researcher and writer/);
+  assert.match(resume, /Nona Neuropsychology · Nonclinical Operations &amp; Technology Lead/);
+  assert.ok(resume.includes("December 12, 2026") && resume.includes("earlier edition"));
+  assert.doesNotMatch(resume, /CristyBreathe|IdeaFlow|DevonStation|ANEVUM/);
   assert.doesNotMatch(resume, /Chief Executive Officer|\bCEO\b|internally appointed|formal corporate records pending/i);
-  assert.ok(resume.includes("Configured and tested practice voicemail, documented administrative handoffs, and translated practice needs into technical requirements."));
+  assert.ok(resume.includes("Configured and tested practice voicemail, documented administrative handoffs and translated practice needs into technical requirements."));
   const printPath = "/professional/devon-akins-resume-print.pdf";
   assert.ok(resume.includes(`href="${printPath}" download=`));
   for (const [path, edition] of [[printPath, resumeDownloads.print], ["/resume.pdf", resumeDownloads.application], [resumeDownloads.application.path, resumeDownloads.application]]) {

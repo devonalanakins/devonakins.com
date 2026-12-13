@@ -317,7 +317,7 @@ def visitor_journey(context, origin):
     expect(page).to_have_url(origin + "/resume/")
     with page.expect_download() as pdf:
         page.get_by_role("link", name="Download application résumé (PDF)").click()
-    assert sha256(pdf.value.path().read_bytes()).hexdigest() == "568b4894af0a1ba190c50784a6fdc42f10e08a2fe222c30219e6fd855d4dac7f"
+    assert sha256(pdf.value.path().read_bytes()).hexdigest() == "4d88b79c1be6b6539f3dc34a91d4bfeeadda536151cc3cccbd450072dcbb97fa"
     with page.expect_download() as print_pdf:
         page.get_by_role("link", name="Download print edition (PDF)").click()
     assert sha256(print_pdf.value.path().read_bytes()).hexdigest() == "f601029b6dd8ddb711c06d44e62d7f9c2b3f3e5bf220f80831f16a7e5ed58496"
@@ -482,8 +482,8 @@ def run(origin, engines, output):
             expect(page.locator(".reader-settings")).to_be_hidden()
             expect(page.get_by_role("heading", name="References", exact=True)).to_be_visible()
             page.goto(origin + "/resume/")
-            expect(page.locator(".resume-download")).to_be_hidden()
-            expect(page.get_by_role("heading", name="Professional experience", exact=True)).to_be_visible()
+            expect(page.locator(".resume-download a[download]:visible")).to_have_count(0)
+            expect(page.get_by_role("heading", name="Relevant experience", exact=True)).to_be_visible()
             context.close()
 
             context = browser.new_context(viewport={"width":390, "height":844}, ignore_https_errors=True,

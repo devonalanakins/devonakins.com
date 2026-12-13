@@ -6,6 +6,7 @@ import {resolve} from "node:path";
 import {createEditorialSite, prepareEditorialSource} from "../src/editorial/pages.mjs";
 import {fixtureArticle, syntheticPdf, syntheticPlot} from "./editorial-article-fixtures.mjs";
 import {editionSource} from "../src/editorial/editions.mjs";
+import {resumeDownloads} from "../src/editorial/profile.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const note = "/research/cryptographic-migration/";
@@ -62,7 +63,7 @@ const assets = new Map([
     "social-card.jpg", "research-sky-960.webp", "research-sky-1920.webp",
     "devon-portrait-576.avif", "devon-portrait-1152.avif"]
     .map(name => ["/editorial/" + name, "public/editorial/" + name]),
-  ["/professional/devon-akins-resume.pdf", "src/editorial/resume-2026-12-11.pdf"],
+  [resumeDownloads.application.path, fileURLToPath(resumeDownloads.application.source)],
   ["/professional/devon-akins-resume-print.pdf", "public/professional/devon-akins-resume-print.pdf"],
 ]);
 const types = {css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
