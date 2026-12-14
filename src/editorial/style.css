@@ -751,6 +751,10 @@ a { color: var(--link); text-underline-offset: .23em; }
     @keyframes editorial-orbit { 50% { transform: rotate(9deg) scale(1.055); } }
     .book-volume { transition: transform var(--motion-standard) cubic-bezier(.2,.65,.3,1); }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-toggle { display: none; }
+    .hero-depth { translate: none !important; }
+  }
   @media (forced-colors: active) {
     .header-utility, .orbit-toggle { border: 1px solid ButtonText; }
     .book-volume { box-shadow: none; transform: none; }
