@@ -111,15 +111,12 @@ function setOrbit(playing) {
 }
 function syncOrbit() {
   if (!orbitToggle || !orbit) return;
-  setOrbit(orbitEnabled && !reduced.matches);
+  setOrbit(orbitEnabled);
   depth.classList.toggle("orbit-suspended", !visible || Boolean(document.hidden));
 }
 if (orbitToggle && orbit) {
   restoreOrbitPreference();
-  function updateMotionPreference() {
-    orbitToggle.hidden = reduced.matches;
-    syncOrbit();
-  }
+  orbitToggle.hidden = false;
   orbitToggle.addEventListener("click", () => {
     orbitEnabled = !orbitEnabled;
     try { localStorage.setItem(orbitPreference, orbitEnabled ? "on" : "off"); } catch {}
@@ -137,9 +134,8 @@ if (orbitToggle && orbit) {
   addEventListener("pageshow", event => {
     if (event.persisted) restoreOrbit();
   });
-  reduced.addEventListener("change", updateMotionPreference);
   document.addEventListener("visibilitychange", syncOrbit);
-  updateMotionPreference();
+  syncOrbit();
 }
 let frame = 0;
 let updateArticleProgress;

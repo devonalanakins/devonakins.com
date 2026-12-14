@@ -537,6 +537,37 @@ def run(origin, engines, output):
             expect(lattice).to_have_css("animation-name", "none")
             page.emulate_media(reduced_motion="no-preference")
             expect(lattice).to_have_css("animation-play-state", "running")
+
+            # The media setting must take effect even when the browser's
+            # JavaScript media-query notification is delayed.
+            page = context.new_page()
+            page.add_init_script("""
+                const nativeMatchMedia = window.matchMedia.bind(window);
+                window.matchMedia = query => {
+                    const result = nativeMatchMedia(query);
+                    if (query === '(prefers-reduced-motion: reduce)') {
+                        const addListener = result.addEventListener.bind(result);
+                        result.addEventListener = (type, ...args) => {
+                            if (type !== 'change') addListener(type, ...args);
+                        };
+                    }
+                    return result;
+                };
+            """)
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(origin + "/")
+            lattice = page.locator(".hero-depth .hero-lattice")
+            expect(page.locator("[data-hero-motion]")).to_be_hidden()
+            expect(lattice).to_have_css("animation-name", "none")
+            page.emulate_media(reduced_motion="no-preference")
+            expect(page.get_by_role("button", name="Stop lattice motion")).to_be_visible()
+            expect(lattice).to_have_css("animation-play-state", "running")
+            page.get_by_role("button", name="Stop lattice motion").click()
+            page.emulate_media(reduced_motion="reduce")
+            expect(page.locator("[data-hero-motion]")).to_be_hidden()
+            page.emulate_media(reduced_motion="no-preference")
+            expect(page.get_by_role("button", name="Play lattice motion")).to_have_attribute("aria-pressed", "false")
+            expect(lattice).to_have_css("animation-name", "none")
             context.close()
 
             context = browser.new_context(viewport={"width":1440, "height":900}, ignore_https_errors=True)

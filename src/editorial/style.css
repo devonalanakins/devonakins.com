@@ -253,9 +253,14 @@ a { color: var(--link); text-underline-offset: .23em; }
 @media print {
   :root { color-scheme: light; --paper: white; --ink: black; --muted: #333; --link: black; }
   .site-header, .site-footer, .skip, .resume-download { display: none; }
-  .resume { width: 100%; }
-  .resume h1 { font-size: 29pt; }
+  .resume { width: 100%; font-size: 11pt; line-height: 1.45; }
+  .resume .detail-intro { padding-block-end: 10pt; margin-block-end: 10pt; }
+  .resume .lede { font-size: 12pt; }
+  .resume h1 { font-size: 24pt; }
+  .resume h2 { font-size: 15pt; }
+  .resume h3 { font-size: 11pt; }
   .resume section { break-inside: avoid; }
+  .resume section + section { margin-block-start: 12pt; padding-block-start: 9pt; }
 }
 
 /* Spatial editorial system: native platform typography, adaptive material,
@@ -750,6 +755,10 @@ a { color: var(--link); text-underline-offset: .23em; }
     .orbit-playing.orbit-suspended .hero-lattice { animation-play-state: paused; }
     @keyframes editorial-orbit { 50% { transform: rotate(9deg) scale(1.055); } }
     .book-volume { transition: transform var(--motion-standard) cubic-bezier(.2,.65,.3,1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-toggle { display: none; }
+    .hero-depth { translate: none !important; }
   }
   @media (forced-colors: active) {
     .header-utility, .orbit-toggle { border: 1px solid ButtonText; }
