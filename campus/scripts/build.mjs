@@ -1,3 +1,4 @@
+import { orbitLab } from './orbit.mjs'
 import { openDoor } from './open-door.mjs'
 import { portfolio } from './portfolio.mjs'
 import {replay} from './replay.mjs'
@@ -72,8 +73,9 @@ function emit(key, title, summary, html, opts = {}, text = '') {
   )
   if (['paddock','explore'].includes(key)) scopes.push('laboratory','academy')
   if (key === 'formula-physics' || key === 'lap-replay') scopes.push('academy','laboratory')
+  if (key === 'orbit-lab') scopes.push('academy','laboratory','observatory')
   if(key.startsWith('learn/'))scopes.push('academy')
-  const label = key.startsWith('learn/')?'Race challenge':
+  const label = key === 'orbit-lab' ? 'Daily challenge' : key.startsWith('learn/')?'Race challenge':
     notes[key]?.[1] ||
     profiles[key]?.[0] ||
     (places[key] ? 'Destination' : 'Navigation')
@@ -83,6 +85,7 @@ emit('', 'Portfolio and free lessons', 'Software, independent research, writing 
 emit('open-door','The Open Door','Contact Devon, explore student resources and get involved in your community.',openDoor(),{kind:'door'},'UCF student advocacy tutoring volunteering accessibility criticism accommodations appeals feedback')
 emit('paddock', 'Formula Physics', 'Race the Alpine Circuit and explore the physics of speed.',paddock(),{kind:'paddock'})
 emit('lap-replay','Lap replay','Replay a simulated lap, compare sector times and test the effect of wing settings.',replay(),{kind:'replay'},'speed telemetry aerodynamics drag downforce physics ghost')
+emit('orbit-lab', 'Orbit Lab', 'Match a daily orbit, vary a probe’s speed and export a full period of data.', orbitLab(), {kind:'orbit'}, 'Kepler astronomy physics ellipse orbital mechanics CSV eccentricity gravity periapsis apoapsis simulation')
 emit('explore','Down the rabbit hole','Explore coordinate systems, orbits, polar roses and modular arithmetic.',explorer(),{kind:'explore'},'math art cryptography astronomy Cartesian polar')
 emit('garage','Garage','Set up the car for your time trial.',garage(),{kind:'pitpage'})
 emit('campus','Campus','Explore six learning halls in 3D.',home(),{kind:'home'})

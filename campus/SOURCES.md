@@ -54,3 +54,7 @@ The campus now serves /research/, /research/cryptographic-migration/, /fieldnote
 - The fictional circuit geometry, car parameters, ghost behavior and challenge thresholds are project choices. They have not been measured on a Formula One car. No affiliation with a series or team is claimed.
 - Original racing illustrations were generated for this staging site. The recorded reference guided the camera and reflection treatment. No frames from it ship in the build. The car, grandstand, skyline, road shader, signage, track and synthesized audio are generated in code. Three.js includes the Reflector helper used for the road.
 - [W3C Gamepad standard](https://www.w3.org/TR/gamepad/) for the standard layout. Hardware support depends on browser, OS, permissions and controller.
+
+## Orbit Lab
+
+The planet, its texture and the star field are original procedural illustrations. The two-body example uses invented physical parameters. The homepage reuses the campus observatory artwork. The equations follow Bryan Weber, *Orbital Mechanics & Astrodynamics*, [Elliptical Orbits](https://orbital-mechanics.space/the-orbit-equation/elliptical-orbits/) and [Circular and Elliptical Orbits](https://orbital-mechanics.space/time-since-periapsis-and-keplers-equation/elliptical-orbits/). No observed flight data are used.

@@ -6,7 +6,7 @@ One site serves the portfolio, free lessons, research, interactive lab and journ
 
 - The homepage lives in `scripts/portfolio.mjs`. Edit the shared header and reading templates in `scripts/templates.mjs`. Navigation must work without 3D. Keep `/` for the portfolio, `/academy/` for free resources, `/paddock/` for Formula Physics, `/formula-physics/` for the driving view and `/campus/` for the optional world.
 - Define lessons in `content/catalog.mjs` and the corresponding Markdown. Keep old article links and fragment identifiers. Include only public material. The search index contains every lesson.
-- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 45 searchable pages and a 404. Keep generated output out of version control.
+- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 46 searchable pages and a 404. Keep generated output out of version control.
 - The existing public site uses a separate Cloudflare Worker route. GitHub's older root application serves other paths. Preserve that fallback, the current résumé, existing URLs and the public campus until a tested cutover is approved. The public GPT Site has a pending custom domain, which is not the production route.
 - For a source-only GitHub checkout, run `node scripts/media.mjs /path/to/preview/src/assets` with a trusted export before building. The script checks each required binary against the preview manifest and refuses to clobber modified files. No external download or deployment is involved. In the full Sites checkout the media is already present.
 
@@ -136,3 +136,9 @@ Review the configured account, domain, bindings and build before running `wrangl
 Verify the root and www redirect, all six bookmarks listed in SOURCES.md, the PDF, /search.json, /world.js, /sitemap.xml and a legacy feed. Confirm the release header on the campus and check a mobile browser. If the launch needs to be reversed, remove only the route `devonakins.com/*` assigned to **devonakins-campus** under Workers & Pages. Leave both Custom Domains attached to **devonakins-personal**. For a later campus-only update use the previous campus deployment in Cloudflare. Recheck the homepage, feeds and downloads after rollback.
 
 The public GitHub portfolio still supplies the previous service and historical source materials. Do not overwrite that repository with this export. The current campus source belongs to the Sites project and this independent package.
+
+## Orbit Lab
+
+Open /orbit-lab/ to match a target orbit. Each UTC date selects a reachable pair of controls from a repeating 940-day cycle. Choose another date for practice. The far point and period must each fall within 1% of the unrounded targets. Use the time slider for a paused view. Reduced motion starts paused.
+
+The model uses tangential departure at the nearest point and solves Kepler’s equation for a point probe moving around a fictional planet. src/orbit-model.js handles the math, challenge, links and CSV. src/orbit-view.js draws the orbit and src/orbit.js controls playback. Run npm run release:check to include the analytic and navigation tests. A URL fragment holds only the selected date and two controls. Saving a setup writes one replaceable browser-local entry. Clear save removes that entry. No account or server storage is involved.

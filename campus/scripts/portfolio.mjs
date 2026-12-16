@@ -28,6 +28,12 @@ export function portfolio() {
       <div class="paths"><a href="/academy/">${icon('book')}Free lessons</a><a href="/about/">About my work</a></div>
     </div>
   </section>
+  <a class="orbit-invite" href="/orbit-lab/">
+    <img src="/assets/room-3.webp" alt="">
+    <div><small>Daily challenge</small><h2>Orbit Lab</h2>
+    <p>Can you match a spacecraft’s orbit with just two controls? Try a new target each day.</p></div>
+    <strong>${icon('scope')}Try today’s orbit</strong>
+  </a>
   <section class="selections" aria-labelledby="featured">
     <div class="section-head"><h2 id="featured">Selected work</h2><a href="/directory/">Browse the library</a></div>
     <div class="features">${projects.map(([slug, label, title, description, src]) =>

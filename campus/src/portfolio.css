@@ -97,3 +97,19 @@ html[data-theme=paper] .reading{--blue:#16486b}
 @media(max-width:1180px){.bar nav{display:none}}
 @media(max-width:520px){.bar .actions-bar .door-link{padding:0}.bar .door-link span{display:none}.bar .door-link svg{display:block}}
 @media(max-width:350px){.bar .signature img{display:none}.bar .signature{font-size:1rem}.bar .actions-bar{gap:4px}}
+
+/* A direct route to the current experiment, without a script on the homepage. */
+.orbit-invite {display:flex;position:relative;align-items:center;gap:1.5rem;justify-content:space-between;isolation:isolate;overflow:hidden;margin:.5rem var(--pad) 1rem;padding:clamp(1.4rem,3vw,3rem);border:1px solid #9fcee944;border-radius:1rem;background:#0a1d32}
+.orbit-invite img,.orbit-invite:after {position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:cover;object-position:50% 53%;z-index:-2}
+.orbit-invite:after {content:'';z-index:-1;background:linear-gradient(90deg,#0a1d32,transparent 85%),linear-gradient(0deg,#0006,transparent)}
+.orbit-invite small {display:block;font-size:.87rem;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.orbit-invite h2 {font-size:clamp(2.2rem,3.4vw,3.9rem);margin:.25rem 0 .6rem}
+.orbit-invite p {color:#e2edf9;max-width:42ch;font-size:1.05rem}
+.orbit-invite strong {display:flex;align-items:center;gap:.55rem;color:#0a1d32;background:var(--gold);border-radius:.55rem;padding:.85rem 1.25rem;white-space:nowrap}
+.orbit-invite:hover strong {background:#fff}
+@media(max-width:700px) {
+  .orbit-invite {margin-top:2rem;flex-direction:column;align-items:start;gap:1rem;padding-top:clamp(7.5rem,31vw,12rem)}
+  .orbit-invite img,.orbit-invite:after {inset:0 0 auto;width:100%;height:54%;object-position:50% 42%}
+  .orbit-invite:after {background:linear-gradient(0deg,#0a1d32 7%,#0a1d32c9 35%,transparent 80%)}
+  .orbit-invite p {font-size:1rem}
+}

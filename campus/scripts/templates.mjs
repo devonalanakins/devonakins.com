@@ -11,7 +11,7 @@ const destinations = Object.entries(places)
   .join('')
 function header(slug) {
   const primary = [['about','Portfolio'],['academy','Academy'],['research','Research'],['laboratory','Interactive Lab'],['journal','Journal']]
-  const current = ['paddock','formula-physics','lap-replay','garage','explore'].includes(slug) || slug.startsWith('learn/') ? 'laboratory' : slug
+  const current = ['paddock','formula-physics','lap-replay','garage','explore','orbit-lab'].includes(slug) || slug.startsWith('learn/') ? 'laboratory' : slug
   const links = primary.map(([key,name]) => link(key,name,current)).join('')
   return `<a class="skip" href="#main">Skip to content</a>
   <header class="bar">
@@ -24,7 +24,7 @@ function header(slug) {
       <a class="direct" href="/open-door/">The Open Door · Contact Devon</a><nav aria-label="Site sections" class="shortcuts">${link('','Home',slug)}${links}</nav>
       <div class="line"><a href="/directory/" class="nav-library">Library</a><a href="/campus/">${icon('map')}3D campus</a></div>
       <nav aria-label="Collections" class="dropdown">${destinations}</nav>
-      <nav aria-label="Racing lab" class="shortcuts">${link('paddock','Formula Physics',slug)}${link('lap-replay','Lap replay',slug)}${link('garage','Garage',slug)}${link('explore','Visual math',slug)}</nav>
+      <nav aria-label="Racing lab" class="shortcuts">${link('paddock','Formula Physics',slug)}${link('lap-replay','Lap replay',slug)}${link('garage','Garage',slug)}${link('explore','Visual math',slug)}${link('orbit-lab','Orbit Lab',slug)}</nav>
       <div class="nav-bio"><img alt="" src="/assets/portrait.webp" width="54" height="54" loading="lazy"><div><strong>Devon Alan Akins</strong><div>${link('resume','Résumé',slug)}${link('contact','Contact',slug)}</div></div></div>
       <button id="install" class="go" hidden>Install Devon Akins</button><details><summary>Install on your phone</summary><p>On iPhone, open in Safari and use Share, then Add to Home Screen. On Android, use the browser’s Install app or Add to Home screen option.</p></details>
     </div>
@@ -59,6 +59,7 @@ ${kind === 'home' ? '<link rel="stylesheet" href="/world.css"><script type="modu
 ${kind === 'explore' ? '<script type="module" src="/explore.js"></script>' : ''}
 ${kind === 'formula' ? '<link rel="stylesheet" href="/formula.css"><script type="module" src="/formula.js"></script>' : ''}
 <link rel="stylesheet" href="/paddock.css"><link rel="stylesheet" href="/portfolio.css">
+${kind==='orbit'?'<link rel="stylesheet" href="/orbit.css"><script type="module" src="/orbit.js"></script>':''}
 ${kind==='door'?'<link rel="stylesheet" href="/open-door.css">':''}
 ${kind==='replay'?'<link rel="stylesheet" href="/replay.css"><script type="module" src="/replay.js"></script>':''}
 ${model ? '<script type="module" src="/demos.js"></script>' : ''}</head>
@@ -132,7 +133,8 @@ export function place(key) {
     .join('')
   return `<div class="wrap place ${key}"><div class="banner"><div><a href="/directory/" class="eyebrow">${icon('book')} Library</a><h1>${title}</h1><p class="lede">${desc}</p></div><div class="campus-crop" aria-hidden="true"></div></div>
  ${key==='academy' ? '<div class="first-lesson"><strong>Learning together?</strong> Start with <a href="/clock/">clock arithmetic</a> for addition practice. For graphing, try <a href="/tangent/">the slope of a curve</a>. Both lessons let you change the numbers and check your prediction.</div>' : ''}<div class="space-between"><h2 class="eyebrow">${icon(ic)} ${key === 'academy' ? 'Learning resources' : 'Collection'}</h2><a href="/directory/" class="pill" data-search data-scope="${key}">${icon('search')}Search collection</a></div>
- <div class="rows">${key === 'academy' ? items : ''}${['academy','laboratory'].includes(key) ? [
+ <div class="rows">${key === 'academy' ? items : ''}${['academy','laboratory','observatory'].includes(key) ?
+   `<a class="entry" href="/orbit-lab/"><span class="kind">Daily challenge</span><div><h2>Orbit Lab</h2><p>Match an orbit, watch the probe change speed and export the data.</p></div>${icon('scope')}</a>` : ''}${['academy','laboratory'].includes(key) ? [
    ['paddock','Racing lab','Formula Physics','Set up the car, drive the circuit or try four short physics challenges.'],
    ['lap-replay','Data analysis','Lap replay','Read a simulated speed trace and experiment with wing settings.'],
    ['explore','Visual math','Down the rabbit hole','Follow a bend in the track into polar coordinates, orbits and patterns.']
