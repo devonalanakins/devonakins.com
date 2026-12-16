@@ -142,3 +142,11 @@ The public GitHub portfolio still supplies the previous service and historical s
 Open /orbit-lab/ to match a target orbit. Each UTC date selects a reachable pair of controls from a repeating 940-day cycle. Choose another date for practice. The far point and period must each fall within 1% of the unrounded targets. Use the time slider for a paused view. Reduced motion starts paused.
 
 The model uses tangential departure at the nearest point and solves Kepler’s equation for a point probe moving around a fictional planet. src/orbit-model.js handles the math, challenge, links and CSV. src/orbit-view.js draws the orbit and src/orbit.js controls playback. Run npm run release:check to include the analytic and navigation tests. A URL fragment holds only the selected date and two controls. Saving a setup writes one replaceable browser-local entry. Clear save removes that entry. No account or server storage is involved.
+
+## Formula 33 studio
+
+The landing page presents Formula Physics and four labs with links to the full catalog and portfolio. The illustrated backdrop is static. The circuit trace samples the actual spline in games/track.js. Pause animation stops the running marker and reflected light. Motion preferences apply on load and can change during a visit.
+
+View in 3D loads the local Three.js bundle on demand. The studio uses its own purpose-built chassis with the race's wheel geometry. Drag to rotate, use the arrow keys to turn or tilt, or use the rotation controls. Paint changes last for the current page and do not change race handling or vehicle settings. The renderer uses WebGL2 with studio reflections or a reduced-detail software projection when WebGL2 is unavailable. Without JavaScript the secondary action links to the garage.
+
+Keep test pages outside the deployed build. Run node scripts/media.mjs and npm run release:check in campus. Check the viewer at phone widths, turn it overhead, switch paint, pause and reopen. The source retains the previous headshot for history. The build excludes it from distribution.

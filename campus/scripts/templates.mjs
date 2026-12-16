@@ -10,7 +10,7 @@ const destinations = Object.entries(places)
   .map(([k, [title, , ic]]) => link(k, icon(ic) + title))
   .join('')
 function header(slug) {
-  const primary = [['about','Portfolio'],['academy','Academy'],['research','Research'],['laboratory','Interactive Lab'],['journal','Journal']]
+  const primary = [['','Home'],['about','Portfolio'],['academy','Academy'],['research','Research'],['laboratory','Labs'],['journal','Journal']]
   const current = ['paddock','formula-physics','lap-replay','garage','explore','orbit-lab'].includes(slug) || slug.startsWith('learn/') ? 'laboratory' : slug
   const links = primary.map(([key,name]) => link(key,name,current)).join('')
   return `<a class="skip" href="#main">Skip to content</a>
@@ -21,11 +21,11 @@ function header(slug) {
   <dialog id="navigator" aria-label="Navigation">
     <div class="nav-drawer">
       <div class="line"><h2>Explore</h2>${button('close','Close navigation','data-close autofocus')}</div>
-      <a class="direct" href="/open-door/">The Open Door · Contact Devon</a><nav aria-label="Site sections" class="shortcuts">${link('','Home',slug)}${links}</nav>
+      <a class="direct" href="/open-door/">The Open Door · Contact Devon</a><nav aria-label="Site sections" class="shortcuts">${links}</nav>
       <div class="line"><a href="/directory/" class="nav-library">Library</a><a href="/campus/">${icon('map')}3D campus</a></div>
       <nav aria-label="Collections" class="dropdown">${destinations}</nav>
       <nav aria-label="Racing lab" class="shortcuts">${link('paddock','Formula Physics',slug)}${link('lap-replay','Lap replay',slug)}${link('garage','Garage',slug)}${link('explore','Visual math',slug)}${link('orbit-lab','Orbit Lab',slug)}</nav>
-      <div class="nav-bio"><img alt="" src="/assets/portrait.webp" width="54" height="54" loading="lazy"><div><strong>Devon Alan Akins</strong><div>${link('resume','Résumé',slug)}${link('contact','Contact',slug)}</div></div></div>
+      <div class="nav-bio"><img alt="" src="/assets/mark.svg" width="54" height="54" loading="lazy"><div><strong>Devon Alan Akins</strong><div>${link('resume','Résumé',slug)}${link('contact','Contact',slug)}</div></div></div>
       <button id="install" class="go" hidden>Install Devon Akins</button><details><summary>Install on your phone</summary><p>On iPhone, open in Safari and use Share, then Add to Home Screen. On Android, use the browser’s Install app or Add to Home screen option.</p></details>
     </div>
   </dialog>
@@ -38,7 +38,7 @@ export function page(
   html,
   { kind = '', math = false, model = false } = {},
 ) {
-  const racing = ['formula','paddock','replay','pitpage'].includes(kind)
+  const racing = ['portfolio','formula','paddock','replay','pitpage'].includes(kind)
   const url = 'https://devonakins.com/' + (slug ? slug + '/' : '')
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -48,7 +48,7 @@ ${slug === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <meta name="robots" content="index,follow">
 <meta property="og:site_name" content="Devon Alan Akins"><meta property="og:type" content="${notes[slug] ? 'article' : 'website'}">
 <meta property="og:title" content="${e(title)} · Devon Alan Akins"><meta property="og:description" content="${e(desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="https://devonakins.com/assets/${racing ? 'alpine' : 'library'}.webp">
+<meta property="og:url" content="${url}"><meta property="og:image" content="https://devonakins.com/assets/${racing ? 'velocity' : 'library'}.webp">
 <meta property="og:image:alt" content="${racing ? 'Red race car on an alpine circuit' : 'Globe beneath the glass dome of a library'}"><meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="#080c12"><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="icon" href="/assets/mark.svg">
@@ -59,6 +59,7 @@ ${kind === 'home' ? '<link rel="stylesheet" href="/world.css"><script type="modu
 ${kind === 'explore' ? '<script type="module" src="/explore.js"></script>' : ''}
 ${kind === 'formula' ? '<link rel="stylesheet" href="/formula.css"><script type="module" src="/formula.js"></script>' : ''}
 <link rel="stylesheet" href="/paddock.css"><link rel="stylesheet" href="/portfolio.css">
+${kind==='portfolio'?'<script type="module" src="/grid.js"></script>':''}
 ${kind==='orbit'?'<link rel="stylesheet" href="/orbit.css"><script type="module" src="/orbit.js"></script>':''}
 ${kind==='door'?'<link rel="stylesheet" href="/open-door.css">':''}
 ${kind==='replay'?'<link rel="stylesheet" href="/replay.css"><script type="module" src="/replay.js"></script>':''}
@@ -166,7 +167,7 @@ export function reading(key, body) {
     : link('', icon('compass') + 'Home')
   return `<article class="article ${key.replaceAll("/", "-")}">
  <div class="article-tools space-between">${crumb}${readingSettings}</div>
- ${key === 'about' ? '<img class="portrait" src="/assets/portrait.webp" width="160" height="160" alt="Devon Akins wearing a dark cap and yellow hoodie">' : ''}
+ ${key === 'about' ? '<img class="author-mark" src="/assets/mark.svg" width="100" height="50" alt="">' : ''}
  <p class="eyebrow">${e(type)}</p><h1>${e(title)}</h1><p class="lede">${e(summary)}</p>
  ${key === 'contact' ? `<div class="actions"><a class="pill" href="mailto:hello@devonakins.com">Email Devon</a><button id="copy" class="pill">${icon('copy')}Copy address</button><span role="status"></span></div>` : ''}
  <div class="prose">${body}</div>${pitNotes(key)}

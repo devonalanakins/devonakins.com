@@ -17,7 +17,7 @@ Checked December 15, 2026. Existing visual systems, templates and application co
 | [Mathematics fieldnote](https://devonakins.com/fieldnotes/periodic-signals/) and [engineering fieldnote](https://devonakins.com/fieldnotes/public-evidence/) | Historical public fieldnotes, distinct from the current publication index. The original articles and the newer reading companions have distinct URLs. |
 | [Engineering](https://devonakins.com/engineering/), [Merit](https://github.com/devonalanakins/merit), [Knowledge](https://github.com/devonalanakins/knowledge) | Project descriptions based on verified public source, without deployment or service access claims |
 
-The portrait comes from the public GitHub repository. The preview résumé comes from Devon’s public-facing edition.
+The historical portrait comes from the public GitHub repository and is excluded from the built site. The preview résumé comes from Devon’s public-facing edition.
 
 - Devon_Akins_Resume_Public_2026-12-15.pdf — stored as devon-akins-resume.pdf, SHA-256 26c9fc4856171ff2f6efb5c8cb9452f43dcb6d95624e8f039f03bbf9f6719144. The HTML résumé and biography use its nonclinical job title.
 - public/professional/devon-resume-headshot.webp — d54f17102684c5a5b6ce75658c6ae43a7abd1079, stored locally as portrait.webp
@@ -57,4 +57,8 @@ The campus now serves /research/, /research/cryptographic-migration/, /fieldnote
 
 ## Orbit Lab
 
-The planet, its texture and the star field are original procedural illustrations. The two-body example uses invented physical parameters. The homepage reuses the campus observatory artwork. The equations follow Bryan Weber, *Orbital Mechanics & Astrodynamics*, [Elliptical Orbits](https://orbital-mechanics.space/the-orbit-equation/elliptical-orbits/) and [Circular and Elliptical Orbits](https://orbital-mechanics.space/time-since-periapsis-and-keplers-equation/elliptical-orbits/). No observed flight data are used.
+The planet, its texture and the star field are original procedural illustrations. The two-body example uses invented physical parameters. The equations follow Bryan Weber, *Orbital Mechanics & Astrodynamics*, [Elliptical Orbits](https://orbital-mechanics.space/the-orbit-equation/elliptical-orbits/) and [Circular and Elliptical Orbits](https://orbital-mechanics.space/time-since-periapsis-and-keplers-equation/elliptical-orbits/). No observed flight data are used.
+
+## Racing homepage
+
+The sunset Alpine Circuit illustration (velocity.webp) and four-panel lab artwork (labs.webp) were created for this site with OpenAI image generation and delivered as WebP. They depict fictional environments. The DA monogram and lab icons are original SVG paths. The Formula 33 viewer generates the 3D geometry locally from mathematical cross-sections and the game's running gear. It uses Three.js and its RoomEnvironment under the bundled MIT license. No sponsor marks, official race data or external vehicle models are used.

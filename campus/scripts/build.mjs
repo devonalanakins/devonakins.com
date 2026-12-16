@@ -18,7 +18,7 @@ import { page, reading, home, directory, place } from './templates.mjs'
 import { formula } from './formula.mjs'
 
 rmSync('dist', { recursive: true, force: true })
-cp('src', 'dist', { recursive: true })
+cp('src', 'dist', { recursive: true, filter: file => !file.endsWith('/portrait.webp') })
 const katex = 'node_modules/katex/dist/'
 mkdirSync('dist/katex/fonts', { recursive: true })
 for (const f of readdirSync(katex + 'fonts'))
@@ -81,7 +81,7 @@ function emit(key, title, summary, html, opts = {}, text = '') {
     (places[key] ? 'Destination' : 'Navigation')
   search.push({ key, title, summary, scopes, label, text })
 }
-emit('', 'Portfolio and free lessons', 'Software, independent research, writing and free interactive math lessons for families.', portfolio(), {kind:'portfolio'})
+emit('', 'Formula Physics · Portfolio and free lessons', 'Drive the Alpine Circuit, explore interactive math and physics labs, and read independent research by Devon Akins.', portfolio(), {kind:'portfolio'})
 emit('open-door','The Open Door','Contact Devon, explore student resources and get involved in your community.',openDoor(),{kind:'door'},'UCF student advocacy tutoring volunteering accessibility criticism accommodations appeals feedback')
 emit('paddock', 'Formula Physics', 'Race the Alpine Circuit and explore the physics of speed.',paddock(),{kind:'paddock'})
 emit('lap-replay','Lap replay','Replay a simulated lap, compare sector times and test the effect of wing settings.',replay(),{kind:'replay'},'speed telemetry aerodynamics drag downforce physics ghost')
@@ -144,6 +144,7 @@ await build({
 })
 cp('node_modules/three/LICENSE', 'dist/assets/three-license.txt')
 
+await build({entryPoints:['games/showroom.js'],outfile:'dist/showroom.js',bundle:true,format:'esm',target:'es2021',minify:true,legalComments:'none'})
 await build({entryPoints:['games/replay.js'],outfile:'dist/replay.js',bundle:true,format:'esm',target:'es2021',minify:true,legalComments:'none'})
 await build({entryPoints:['games/formula.js'],outfile:'dist/formula.js',bundle:true,format:'esm',target:'es2021',minify:true,legalComments:'none'})
 

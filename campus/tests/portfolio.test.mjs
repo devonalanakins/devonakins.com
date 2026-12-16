@@ -6,16 +6,16 @@ import { parseHTML } from 'linkedom'
 const doc = (route) => parseHTML(readFileSync('dist/' + route + '/index.html', 'utf8')).document
 const links = (el) => Array.from(el.querySelectorAll('a'), a => a.getAttribute('href'))
 
-test('portfolio is the front door and both navigation layouts expose the five sections', () => {
+test('portfolio is the front door and both navigation layouts expose Home and the five sections', () => {
   const d = doc('')
   assert.equal(d.querySelector('h1').textContent, 'Devon Akins')
   const routes = ['/about/', '/academy/', '/research/', '/laboratory/', '/journal/']
-  assert.deepEqual(links(d.querySelector('nav[aria-label="Main"]')), routes)
+  assert.deepEqual(links(d.querySelector('nav[aria-label="Main"]')), ['/', ...routes])
   assert.deepEqual(links(d.querySelector('nav[aria-label="Site sections"]')), ['/', ...routes])
   for (const path of ['/academy/', '/about/', '/resume/', '/clock/', '/paddock/', '/campus/'])
     assert.ok(links(d.querySelector('main')).includes(path), path)
   assert.equal(d.querySelector('canvas,script[src="/start.js"],script[src="/formula.js"],script[src="/world.js"]'), null)
-  assert.ok(!d.querySelector('meta[property="og:image"]').content.includes('alpine'))
+  assert.match(d.querySelector('meta[property="og:image"]').content, /velocity.webp$/)
 })
 
 test('free lessons come first and both immersive destinations remain opt-in', () => {
