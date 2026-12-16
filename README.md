@@ -2,9 +2,11 @@
 
 # Devon Akins — personal website
 
+[Public site](https://devonakins.com) · [Pull requests](https://github.com/devonalanakins/devonakins.com/pulls)
+
 ## Portfolio and open education
 
-Use [campus/](campus/) for the unified homepage, Academy, research, interactive labs and journal. The imported source includes the approved public media. The staging notes in its README describe the original preview. Make future edits here and use that same private preview to check them. Keep this repository’s root application for the existing fallback service.
+The personal site brings together Devon Akins’s software work, writing, research, and interactive learning. [`campus/`](campus/) contains the unified campus implementation, with Academy, interactive labs, and journal pages. The root application and campus Worker have their own build and release paths. Consult the applicable workflow and its deployment evidence before attributing a public page to either build.
 
 From the repository root, verify a change with Node 22 or newer.
 
