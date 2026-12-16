@@ -1,0 +1,13 @@
+name = "devonakins-campus"
+main = ".edge/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "devonakins.com/*", zone_name = "devonakins.com" }]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = true

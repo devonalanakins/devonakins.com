@@ -2,6 +2,23 @@
 
 # Devon Akins — personal website
 
+## Portfolio and open education
+
+Use [campus/](campus/) for the unified homepage, Academy, research, interactive labs and journal. The imported source includes the approved public media. The staging notes in its README describe the original preview. Make future edits here and use that same private preview to check them. Keep this repository’s root application for the existing fallback service.
+
+From the repository root, verify a change with Node 22 or newer.
+
+```sh
+cd campus
+npm ci
+node scripts/media.mjs
+npm run release:check
+```
+
+The build emits static files in `campus/dist/` and the Worker in `campus/.edge/`. The campus Worker serves known static routes on the apex domain and forwards other requests to the original service. The manual root deployment workflow targets the older application. Review the campus release separately and retain the prior Worker version for rollback.
+
+## Original application
+
 Cloud task presence: [private pairing, reporter, and disclosure contract](docs/CLOUD_PRESENCE.md).
 
 > **Public documentation note · November 4, 2026:** The source contains a public personal website and a manually maintained ChatGPT profile mirror. Screenshot-derived statistics are snapshots, not an authenticated live analytics feed. Deployment status must be verified against the actual Cloudflare Worker.
