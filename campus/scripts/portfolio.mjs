@@ -42,6 +42,7 @@ export function portfolio() {
     <nav aria-label="More work"><a href="/workshop/">${icon('box')}Open-source software</a>
     <a href="/journal/">${icon('feather')}Essays and fieldnotes</a>
     <a href="/books/">${icon('archive')}Books in progress</a>
+    <a href="/open-door/">${icon('feather')}The Open Door · Ask or get involved</a>
     <a href="/campus/">${icon('map')}Visit the 3D campus</a></nav>
   </section>`
 }

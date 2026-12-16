@@ -6,6 +6,11 @@ export function createCampus(paths, release, origin = fetch) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url)
+      // The public release must never relay intake bodies to the legacy service.
+      if (url.hostname === hostname && (
+        /^\/(api|owner)\/open-door(?:\/|$)/i.test(url.pathname) ||
+        (/^\/(open-door|contact)(?:\/|$)/i.test(url.pathname) && !['GET','HEAD'].includes(request.method))
+      )) return new Response(null, {status: 404, headers: {'Cache-Control':'no-store'}})
       if (url.hostname !== hostname || !['GET', 'HEAD'].includes(request.method))
         return origin(request)
 

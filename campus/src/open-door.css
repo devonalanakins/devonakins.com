@@ -1,0 +1,54 @@
+body.door{background:var(--night);color:#edf4ff}
+.door .bar{position:absolute;inset:0 0 auto;background:linear-gradient(#020a15ed,transparent)}
+.door main{animation:none;overflow-wrap:anywhere}
+.welcome{position:relative;isolation:isolate;padding:calc(8.5rem + env(safe-area-inset-top)) var(--pad) 4rem}
+.welcome img,.welcome:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 56%;z-index:-2}
+.welcome:after{content:'';z-index:-1;background:linear-gradient(0deg,var(--night),transparent 26%),linear-gradient(90deg,#061221fc,#061221dd 36%,#06122133 78%)}
+.welcome>div{max-width:35rem}
+.kicker{color:var(--gold);text-transform:uppercase;font-weight:650;letter-spacing:.14em;font-size:.84rem}
+.door h1,.door h2{font:550 clamp(4rem,8vw,8rem)/1.04 Cormorant,Georgia,serif;letter-spacing:-.045em}
+.door h1{margin:.65rem 0 1rem}
+.welcome h1+p{font-size:clamp(1.1rem,1.55vw,1.36rem);text-wrap:pretty}
+.student-link,.conversation a{text-decoration:underline;text-underline-offset:.21em;color:#a8deff}
+.student-link{display:inline-flex;padding:.9rem 0}
+.conversation{max-width:49rem;margin:auto;padding:0 1.4rem 2rem;font-size:1.09rem;line-height:1.68}
+.conversation section{padding:2.9rem 0;border-bottom:1px solid #ffffff32;scroll-margin:1rem}
+.conversation h2{margin:.65rem 0 1.2rem;font-size:clamp(2.45rem,5vw,3.6rem)}
+.conversation p:not(.kicker){margin:1rem 0;color:#d2deed}
+.conversation h3{font-size:1.33rem;margin:0}
+.mail{background:#102439;padding:clamp(1rem,4vw,1.9rem);border-radius:1rem;margin:1.6rem 0}
+.mail button{min-height:44px;background:transparent;gap:.5rem;color:var(--gold);padding:.6rem .9rem;border:1px solid #e5cdaa66;border-radius:.6rem;font-size:1rem}
+.mail [role=status]{display:block}
+.email-link{display:inline-block;padding:.7rem 1rem .7rem 0;font-weight:650}
+.conversation details{border-block-start:1px solid #ffffff36}
+.conversation summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 0;font-weight:600}
+.conversation summary::-webkit-details-marker{display:none}
+.conversation summary:after{content:'+';color:var(--gold);font-size:1.5rem;line-height:1}
+.conversation details[open] summary:after{content:'−'}
+.conversation details[open] summary{color:var(--gold)}
+.conversation blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--gold)}
+.conversation aside{font-size:1rem;color:#cbdaeb;margin-top:1.2rem}
+.conversation .reviewed{font-size:.93rem}
+.share{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.share img{border-radius:.3rem}
+.share div{flex:1 1 17rem}
+.share h2{font-size:2.25rem}
+.door :focus-visible{outline:3px solid #ffd596;outline-offset:4px}
+@media(max-width:700px){
+ .welcome{padding:11rem var(--pad) 1rem}
+ .welcome:after{background:linear-gradient(#020b1b22,var(--night) 65%)}
+ .welcome img{object-position:83% top;height:20rem}
+ .welcome .paths a{font-size:.95rem}
+ .conversation{font-size:1.03rem;padding-inline:var(--pad)}
+ .conversation section{padding-block:2rem}
+ .share{gap:1rem}
+}
+@media print{
+ .door .bar,.door footer,.welcome img,.welcome:after,.welcome .paths,.student-link,.conversation section:not(.share),.share a{display:none}
+ .door,.door main,.welcome,.door p,.door h1,.door h2{background:white!important;color:black!important}
+ .welcome{padding:2rem 0}
+}
+@media(max-width:360px){
+ .welcome h1{font-size:clamp(2.5rem,15vw,3.4rem)}
+ .welcome .paths{flex-wrap:wrap}
+}

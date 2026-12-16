@@ -36,7 +36,7 @@ export function formula(){
  <input type="range" id="sample" min="0" value="0"><a id="review-lap" href="/lap-replay/">${icon('replay')} Replay my lap</a><span id="save-warning"></span></div>
  <div class="launch"><button class="go" id="start">${icon('play')} Start race</button><button class="adjust" id="restart" hidden>Restart</button><a class="adjust" href="/garage/">${icon('settings')} Garage</a></div>
  <div class="options"><button id="camera-mode">Camera · Chase</button><button id="quality">Graphics · Auto</button><button id="guide" aria-pressed="true">Line · On</button><button id="visual">Track map mode</button></div>
- <div class="exits"><a href="/paddock/">${icon('back')} Paddock</a><a href="/lap-replay/" id="preview-lap">Lap replay</a><a href="/academy/">Academy</a></div>
+ <div class="exits"><a href="/paddock/">${icon('back')} Paddock</a><a href="/lap-replay/" id="preview-lap">Lap replay</a><a href="/academy/">Academy</a><a href="/open-door/">Open Door</a></div>
 </div></div>
 <noscript>Enable JavaScript to drive. <a href="/academy/">Open the Academy</a></noscript>
 </section>`
