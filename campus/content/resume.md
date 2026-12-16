@@ -37,7 +37,7 @@ Organized peer study and science activities, including guest lectures and outrea
 
 Selected coursework includes Calculus I–II, linear algebra, probability and statistics.
 
-Florida Emergency Medical Technician (EMT) · Involuntary/Inactive. Issued in 2018 and expired in 2022.
+Emergency Medical Technician (EMT), Florida (expired). Training completed in 2018; credential expired in 2022.
 
 ## Research and writing
 
