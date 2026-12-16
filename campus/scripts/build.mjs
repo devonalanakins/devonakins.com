@@ -1,3 +1,4 @@
+import { openDoor } from './open-door.mjs'
 import { portfolio } from './portfolio.mjs'
 import {replay} from './replay.mjs'
 import {explorer} from './explore.mjs'
@@ -79,6 +80,7 @@ function emit(key, title, summary, html, opts = {}, text = '') {
   search.push({ key, title, summary, scopes, label, text })
 }
 emit('', 'Portfolio and free lessons', 'Software, independent research, writing and free interactive math lessons for families.', portfolio(), {kind:'portfolio'})
+emit('open-door','The Open Door','Contact Devon, explore student resources and get involved in your community.',openDoor(),{kind:'door'},'UCF student advocacy tutoring volunteering accessibility criticism accommodations appeals feedback')
 emit('paddock', 'Formula Physics', 'Race the Alpine Circuit and explore the physics of speed.',paddock(),{kind:'paddock'})
 emit('lap-replay','Lap replay','Replay a simulated lap, compare sector times and test the effect of wing settings.',replay(),{kind:'replay'},'speed telemetry aerodynamics drag downforce physics ghost')
 emit('explore','Down the rabbit hole','Explore coordinate systems, orbits, polar roses and modular arithmetic.',explorer(),{kind:'explore'},'math art cryptography astronomy Cartesian polar')

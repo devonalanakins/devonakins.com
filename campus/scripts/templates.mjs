@@ -17,11 +17,11 @@ function header(slug) {
   <header class="bar">
   <a class="signature" href="/" aria-label="Devon Alan Akins home"><img src="/assets/mark.svg" alt="">Devon Akins</a>
   <nav aria-label="Main">${links}</nav>
-  <div class="actions-bar"><a data-search href="/directory/" aria-label="Search">${icon('search')}</a>${button('menu','Open navigation','id="open-nav" aria-haspopup="dialog" aria-controls="navigator"')}</div></header>
+  <div class="actions-bar"><a class="door-link" href="/open-door/" aria-label="Open Door, contact Devon" ${slug==='open-door'?'aria-current="page"':''}><span>Open Door</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h18v13H10l-6 4v-4H3zM7 9h10m-10 4h6"/></svg></a><a data-search href="/directory/" aria-label="Search">${icon('search')}</a>${button('menu','Open navigation','id="open-nav" aria-haspopup="dialog" aria-controls="navigator"')}</div></header>
   <dialog id="navigator" aria-label="Navigation">
     <div class="nav-drawer">
       <div class="line"><h2>Explore</h2>${button('close','Close navigation','data-close autofocus')}</div>
-      <nav aria-label="Site sections" class="shortcuts">${link('','Home',slug)}${links}</nav>
+      <a class="direct" href="/open-door/">The Open Door · Contact Devon</a><nav aria-label="Site sections" class="shortcuts">${link('','Home',slug)}${links}</nav>
       <div class="line"><a href="/directory/" class="nav-library">Library</a><a href="/campus/">${icon('map')}3D campus</a></div>
       <nav aria-label="Collections" class="dropdown">${destinations}</nav>
       <nav aria-label="Racing lab" class="shortcuts">${link('paddock','Formula Physics',slug)}${link('lap-replay','Lap replay',slug)}${link('garage','Garage',slug)}${link('explore','Visual math',slug)}</nav>
@@ -59,10 +59,11 @@ ${kind === 'home' ? '<link rel="stylesheet" href="/world.css"><script type="modu
 ${kind === 'explore' ? '<script type="module" src="/explore.js"></script>' : ''}
 ${kind === 'formula' ? '<link rel="stylesheet" href="/formula.css"><script type="module" src="/formula.js"></script>' : ''}
 <link rel="stylesheet" href="/paddock.css"><link rel="stylesheet" href="/portfolio.css">
+${kind==='door'?'<link rel="stylesheet" href="/open-door.css">':''}
 ${kind==='replay'?'<link rel="stylesheet" href="/replay.css"><script type="module" src="/replay.js"></script>':''}
 ${model ? '<script type="module" src="/demos.js"></script>' : ''}</head>
 <body class="${kind}">${header(slug)}<main tabindex="-1" id="main">${html}</main>
-${['home','paddock','formula','pitpage'].includes(kind) ? '' : `<footer>${link('', 'Devon Alan Akins')}<div>${link('directory', 'Directory')}${link('about', 'About')}${link('resume', 'Résumé')}${link('contact', 'Contact')}</div></footer>`}</body></html>`
+${['home','paddock','formula','pitpage'].includes(kind) ? '' : `<footer>${link('', 'Devon Alan Akins')}<div>${link('directory', 'Directory')}${link('about', 'About')}${link('resume', 'Résumé')}${link('open-door', 'The Open Door')}</div></footer>`}</body></html>`
 }
 export function home() {
   return `<div class="map-window">
@@ -136,7 +137,7 @@ export function place(key) {
    ['lap-replay','Data analysis','Lap replay','Read a simulated speed trace and experiment with wing settings.'],
    ['explore','Visual math','Down the rabbit hole','Follow a bend in the track into polar coordinates, orbits and patterns.']
  ].map(([path,label,name,summary])=>`<a class="entry" href="/${path}/"><span class="kind">${label}</span><div><h2>${name}</h2><p>${summary}</p></div>${icon('flask')}</a>`).join('') : ''}${key === 'academy' ? '' : items}</div>${gaps[key] ? `<p class="note">${gaps[key]}</p>` : ''}
- <nav class="nearby" aria-label="Other destinations">${Object.entries(places)
+ <p class="door-note"><a href="/open-door/">Ask a question or suggest a resource</a></p><nav class="nearby" aria-label="Other destinations">${Object.entries(places)
    .filter(([k]) => key !== k)
    .map(([k, [t, , i]]) => link(k, icon(i) + t))
    .join('')}</nav></div>`
@@ -167,5 +168,6 @@ export function reading(key, body) {
  <p class="eyebrow">${e(type)}</p><h1>${e(title)}</h1><p class="lede">${e(summary)}</p>
  ${key === 'contact' ? `<div class="actions"><a class="pill" href="mailto:hello@devonakins.com">Email Devon</a><button id="copy" class="pill">${icon('copy')}Copy address</button><span role="status"></span></div>` : ''}
  <div class="prose">${body}</div>${pitNotes(key)}
+ ${notes[key]?'<p class="door-note"><a href="/open-door/">Have a question or a correction? Contact Devon.</a></p>':''}
  ${key==='about'?'<section class="workbench"><h2>Selected work</h2><a href="/formula-physics/">3D game development · Formula Physics</a><a href="/explore/">Interactive math visualizations · Down the rabbit hole</a><a href="/merit/">Software development · Merit</a><a href="/knowledge/">Information systems · Knowledge</a><a href="/research/">Cryptography and secure computing · Research</a><a href="/resume/">Professional experience · Résumé</a></section>':''}<div class="end">${crumb}</div></article>`
 }

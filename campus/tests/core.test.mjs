@@ -14,7 +14,7 @@ import { findPages } from '../src/search.js'
 import { places, notes, profiles } from '../content/catalog.mjs'
 const files = [
   '',
-  'paddock','explore','directory','campus','garage','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry',
+  'open-door','paddock','explore','directory','campus','garage','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry',
   'formula-physics','lap-replay',
   ...Object.keys(places),
   ...Object.keys(notes),

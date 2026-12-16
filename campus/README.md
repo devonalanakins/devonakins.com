@@ -1,12 +1,12 @@
 # Devon Akins · Portfolio and open education
 
-One site serves the portfolio, free lessons, research, interactive lab and journal. This is the active owner-only preview. Keep its project and URL when editing. No new Site is needed for a lesson, experiment or redesign.
+One site serves the portfolio, free lessons, research, interactive lab and journal. This source powers the live campus Worker and the owner-only preview. Keep its project and URL when editing. No new Site is needed for a lesson, experiment or redesign.
 
 ## Working on the site
 
 - The homepage lives in `scripts/portfolio.mjs`. Edit the shared header and reading templates in `scripts/templates.mjs`. Navigation must work without 3D. Keep `/` for the portfolio, `/academy/` for free resources, `/paddock/` for Formula Physics, `/formula-physics/` for the driving view and `/campus/` for the optional world.
 - Define lessons in `content/catalog.mjs` and the corresponding Markdown. Keep old article links and fragment identifiers. Include only public material. The search index contains every lesson.
-- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 44 searchable pages and a 404. Keep generated output out of version control.
+- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 45 searchable pages and a 404. Keep generated output out of version control.
 - The existing public site uses a separate Cloudflare Worker route. GitHub's older root application serves other paths. Preserve that fallback, the current résumé, existing URLs and the public campus until a tested cutover is approved. The public GPT Site has a pending custom domain, which is not the production route.
 - For a source-only GitHub checkout, run `node scripts/media.mjs /path/to/preview/src/assets` with a trusted export before building. The script checks each required binary against the preview manifest and refuses to clobber modified files. No external download or deployment is involved. In the full Sites checkout the media is already present.
 
