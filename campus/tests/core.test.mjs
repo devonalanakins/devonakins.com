@@ -14,7 +14,7 @@ import { findPages } from '../src/search.js'
 import { places, notes, profiles } from '../content/catalog.mjs'
 const files = [
   '',
-  'open-door','paddock','explore','directory','campus','garage','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry',
+  'open-door','orbit-lab','paddock','explore','directory','campus','garage','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry',
   'formula-physics','lap-replay',
   ...Object.keys(places),
   ...Object.keys(notes),
@@ -127,7 +127,7 @@ test('search matches accents, multiple words, scoped resources and no-match case
   assert.ok(matches('sine physics', 'academy').includes('waves'))
   assert.deepEqual(
     matches('', 'academy').sort(),
-    [...places.academy[3], 'paddock','explore', 'formula-physics','lap-replay','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry'].sort(),
+    [...places.academy[3], 'orbit-lab','paddock','explore', 'formula-physics','lap-replay','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry'].sort(),
   )
   assert.deepEqual(matches('merit', 'academy'), [])
   assert.deepEqual(matches('<script>alert(123456789)</script>'), [])

@@ -1,0 +1,111 @@
+body.orbit {
+  --ice: #8ee9f8;
+  --dim: #bfcee1;
+  --rule: 1px solid #9cccf035;
+  background: radial-gradient(ellipse at 15% 18%, #102e49, transparent 58%), #061120;
+  font-variant-numeric: tabular-nums;
+}
+.orb-shell { max-width: 96rem; margin: 0 auto; padding: 1.4rem var(--pad) 3rem }
+.orb-head,.orb-day,.orb-actions,.orb-playback,.orb-tools,.orb-legend,.orb-more,.orb-adjust {
+  display: flex; align-items: center; gap: .8rem;
+}
+.orb-head,.orb-tools,.orb-more,.orb-day { flex-wrap: wrap }
+.orb-head { justify-content: space-between; margin: 0 0 1.45rem }
+.orb-head h1 { font: 560 clamp(3rem,5vw,5.4rem)/1 Cormorant,Georgia,serif; letter-spacing: -.045em }
+.orb-day { gap: .6rem; color: var(--gold); font-weight: 550 }
+.orb-day input,#share-url { background: #0f2237; padding: .55rem; color: white; border: var(--rule); border-radius: .5rem; min-height: 44px; max-width: 100% }
+.orb-lab { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(23rem,1fr); border: var(--rule); border-radius: 1.1rem; overflow: hidden; background: #0b1c30 }
+.orb-window { display: flex; flex-direction: column; background:#040c1a; min-width: 0 }
+.orb-legend { justify-content: center; gap: 1.6rem; font-size: .92rem; padding: 1.1rem 0 0; color: var(--ice) }
+.orb-legend span:before { content: ''; display:inline-block; width: 1.55rem; margin: 0 .55rem .24rem 0; border-bottom: 2px solid }
+.orb-legend span + span { color: var(--gold) }
+.orb-legend span + span:before { border-bottom-style: dashed }
+.orb-stage { position: relative; flex: 1; min-height: 19rem }
+.orb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+#sky { mask-image: linear-gradient(transparent,#000 10%,#000 90%,transparent) }
+.orb-window figcaption { padding: 0 5% .85rem; border: 0; text-align: left; margin: 0 }
+.orb-telemetry { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; color: var(--dim); font-size: .875rem }
+.orb-telemetry b { display: block; font-weight: 550; font-size: clamp(1rem,1.45vw,1.32rem); color: #fff }
+.orb-playback { margin-top: .7rem }
+.orb-shell button,.orb-more a { min-height:44px; padding: .5rem .85rem; border: 1px solid #a8cbea50; border-radius:.55rem; font-weight: 560; background:#112944; color:#f1f8ff }
+.orb-shell button:hover:not(:disabled),.orb-more a:hover { background: #234360; color: white }
+.orb-shell button.primary { background: var(--gold); color: #091a2d; border-color: transparent; flex: 1 }
+.orb-shell button.primary:hover { background: #ffe4b9; color: #091a2d }
+.orb-shell input[type=range] { width:100%; min-width:0; height:44px; margin:0; accent-color:var(--ice); cursor: pointer }
+.orb-playback button,.orb-adjust button { min-width: 44px; padding: 0; border-radius: 50% }
+.orb-playback #rate { background:transparent; border:none; color:var(--ice) }
+#play.playing .i-play,#play:not(.playing) .i-motion { display: none }
+.orb-controls { padding: clamp(1.2rem,2.3vw,2.35rem); border-left:var(--rule) }
+.orb-shell h2 { font: 600 clamp(1.85rem,2.4vw,2.7rem)/1.04 Cormorant,Georgia,serif; letter-spacing: -.02em }
+.orb-shell p { color:var(--dim); margin: .7rem 0; line-height:1.48 }
+.orb-shell table { width:100%; text-align:right; border-collapse: collapse; margin: 1.15rem 0; font-size:1rem }
+.orb-shell th,.orb-shell td { padding:.28rem 0; border:0; font-weight:560 }
+.orb-shell th:first-child { text-align:left; font-weight:480 }
+.orb-shell thead th { font-size:.875rem; color: var(--dim); border-bottom:var(--rule) }
+.orb-shell tr > :nth-child(2) { color: var(--ice) }
+.orb-shell tr > :last-child { color: var(--gold) }
+.orb-control { margin-top:.9rem }
+.orb-control label { display:flex; align-items:baseline; justify-content:space-between; gap:.4rem; flex-wrap:wrap; margin-bottom:.28rem; font-weight:580 }
+.orb-control label span { color:var(--ice) }
+.orb-adjust button { background:#142f48; border:none }
+.orb-adjust .icon { width:1.05rem }
+.orb-controls .orb-note,#clue { font-size:.93rem }
+.orb-controls #verdict { color: white; font-size:.94rem; margin: 1rem 0; font-weight:550 }
+.orb-controls #verdict.matched { color:#87ffca }
+#clue { margin-bottom:0; color: var(--gold) }
+.orb-tools { padding-top:1rem; gap:.3rem 1.25rem }
+.orb-tools button, .orb-more a { padding:.55rem .35rem; font-size: .97rem; background:transparent; border:none; color: var(--ice) }
+.orb-tools .icon { width:1.05rem }
+#feedback { color:var(--gold) }
+#share-url { width:100% }
+.orb-notes { margin: 1rem 0 .75rem; border-block:var(--rule) }
+.orb-notes summary { font-size:1.14rem; font-weight:600; padding:1.25rem 0; display:flex; justify-content:space-between }
+.orb-notes[open] summary svg { transform:rotate(180deg) }
+.orb-math { display:grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; padding: .7rem 0 1.8rem; overflow-wrap:anywhere }
+.orb-math a { text-decoration: underline; color:var(--ice) }
+.orb-math .orb-formulas { white-space:pre-line; color:var(--gold); font-size:1.12rem; line-height:1.75 }
+.orb-more {gap:.3rem 1.5rem}
+@media (max-width: 940px) {
+  .orb-shell { padding-inline: max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right)); padding-top: .5rem }
+  .orb-controls { padding:1.15rem }
+  .orb-lab { grid-template-columns:minmax(0,1fr) minmax(21rem,1fr) }
+  .orb-day {font-size:.93rem}
+}
+@media (max-width: 740px) {
+  .orb-head { gap:.8rem; margin-bottom:.8rem }
+  .orb-lab,.orb-math { grid-template-columns:1fr }
+  .orb-day { gap:.35rem; width:100%; justify-content:space-between }
+  .orb-day button {padding:.4rem .65rem}
+  .orb-day input { padding:.3rem; font-size:1rem }
+  .orb-legend { padding:.72rem 0 0 }
+  .orb-stage { min-height:0; flex:none; height:clamp(13rem,65vw,24rem) }
+  .orb-window figcaption { padding:0 .6rem .45rem }
+  .orb-telemetry b,.orb-shell table,.orb-control label {font-size:.94rem}
+  .orb-telemetry,.orb-legend {font-size:.84rem}
+  .orb-controls {border:0; border-top:var(--rule);padding:1rem}
+  .orb-playback { margin-top:.35rem }
+  .orb-math {gap:1rem}
+  .orb-tools { gap:.2rem .9rem }
+  .orb-controls table { margin:.75rem 0 }
+}
+@media (max-width: 370px) {
+  .orb-day label {width:100%}
+  .orb-controls {padding:.8rem}
+  .orb-shell table,.orb-telemetry b {font-size:.86rem}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:741px) {
+  .orb-window { position: sticky; top: 0; height: 100svh; align-self:start }
+  .orb-stage { min-height: 0 }
+  .orb-lab {overflow:clip}
+  .orb-legend {padding-top:.5rem}
+  .orb-window figcaption {padding:0 .75rem .5rem}
+}
+/* Keep the plot in sight during portrait adjustments. Leave short or zoomed
+   viewports free to scroll, and reserve enough room for keyboard focus. */
+@media (max-width:740px) and (min-height:43rem) {
+  .orb-lab { overflow:clip }
+  .orb-window { position:sticky; top:0; z-index:1; align-self:start; border-bottom:var(--rule) }
+  .orb-stage { height: min(58vw,25svh) }
+  .orb-controls :is(input,button) { scroll-margin-block-start: calc(25svh + 10rem) }
+  .orb-window figcaption { padding-bottom:.25rem }
+}

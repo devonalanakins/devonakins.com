@@ -17,7 +17,7 @@ body:has(#navigator[open]){overflow:hidden}
 .nav-drawer{padding:calc(1.1rem + env(safe-area-inset-top)) clamp(1rem,4vw,1.8rem) calc(1.3rem + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
 .nav-drawer h2,.nav-library{font:var(--race);font-size:2.4rem;text-transform:uppercase}
 .nav-drawer .line:has(.nav-library){margin-top:.9rem}.nav-library{font-size:1.8rem}
-#navigator .nav-race{padding:1rem 1.1rem;margin-top:1rem;min-height:7.6rem;background:linear-gradient(90deg,#000b1760,#05091100),linear-gradient(90deg,#000819d4,transparent 82%),url(/assets/alpine.webp) 72% center/cover;border-radius:.8rem;box-shadow:inset 0 0 0 1px #ffffff2e;gap:.8rem}
+#navigator .nav-race{padding:1rem 1.1rem;margin-top:1rem;min-height:7.6rem;background:linear-gradient(90deg,#000b1760,#05091100),linear-gradient(90deg,#000819d4,transparent 82%),url(/assets/velocity.webp) 72% center/cover;border-radius:.8rem;box-shadow:inset 0 0 0 1px #ffffff2e;gap:.8rem}
 .nav-race span{font:var(--race);font-size:1.65rem;text-transform:uppercase}
 .nav-race small{display:block;font:600 .82rem/1.3 DM,sans-serif;text-transform:none;margin-top:.5rem;color:#e3edff}
 .nav-race .icon{width:40px;height:40px;background:#d2351a;border-radius:50%;padding:.65rem;fill:white}
@@ -37,7 +37,7 @@ body:has(#navigator[open]){overflow:hidden}
 #navigator details{padding-top:1rem;color:#cbd6e2}
 .feature{isolation:isolate;position:relative;min-height:100svh;display:flex;flex-direction:column;background:#06090f}
 .runway{flex:1;display:flex;align-items:center;min-height:max(65svh,33rem);padding:calc(6rem + env(safe-area-inset-top)) var(--pad) 2.5rem}
-.runway:before{content:'';position:absolute;inset:0 0 auto;height:82%;background:linear-gradient(0deg,#06090f,transparent 31%),linear-gradient(90deg,#04080feb, #04080f76 34%,transparent 68%),url(/assets/alpine.webp) center 52%/cover;z-index:-1}
+.runway:before{content:'';position:absolute;inset:0 0 auto;height:82%;background:linear-gradient(0deg,#06090f,transparent 31%),linear-gradient(90deg,#04080feb, #04080f76 34%,transparent 68%),url(/assets/velocity.webp) center 52%/cover;z-index:-1}
 .billboard{padding:1.5rem 0 0}
 .ticker{gap:.7rem;text-transform:uppercase;font-size:.8rem;letter-spacing:.16em;color:#e2e6ed;font-weight:700}
 .ticker i,.shelf h2:before{content:'';display:inline-block;width:1.4rem;height:.9rem;transform:skew(-25deg);background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 7px)}
@@ -87,7 +87,7 @@ html[data-theme=paper] .bar{background:#0c1420}
 @media(max-width:600px){
 .bar{height:calc(4.3rem + env(safe-area-inset-top))}.signature{font-size:1.34rem}.signature img{width:2.1rem}.actions-bar{gap:.45rem}
 .runway{min-height:0;padding:calc(54vw + 5rem + env(safe-area-inset-top)) var(--pad) 1rem}
-.runway:before{height:calc(74vw + 7rem);background:linear-gradient(0deg,#06090f,transparent 45%,#03091212 72%,#030710ba),url(/assets/alpine.webp) 70% center/cover}
+.runway:before{height:calc(74vw + 7rem);background:linear-gradient(0deg,#06090f,transparent 45%,#03091212 72%,#030710ba),url(/assets/velocity.webp) 70% center/cover}
 .billboard{padding:0;width:100%}.billboard h1{margin:.8rem 0;font-size:clamp(2.3rem,11.5vw,4.1rem);transform:none}.billboard em{display:inline}.billboard p{max-width:24rem;width:auto}.ticker{font-size:.75rem;letter-spacing:.105em}
 .launch{margin-top:1.25rem;gap:.55rem}.launch>*{flex:1;padding:.7rem .55rem;font-size:.95rem}
 .shelf .line{margin-bottom:1rem}.shelf h2{font-size:1.35rem}.shelf .line a{font-size:.85rem}.lesson{aspect-ratio:1.22;padding:.65rem;border-radius:.65rem}.lesson span{font-size:1.12rem}.lesson i{display:none}.lesson i:not(:has(svg)){display:grid;min-width:1.3rem;height:1.3rem}
