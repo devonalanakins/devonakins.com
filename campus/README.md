@@ -1,12 +1,12 @@
-# Devon Akins · Portfolio and open education
+# Devon Akins · Library and open education
 
 One site serves the portfolio, free lessons, research, interactive lab and journal. This source powers the live campus Worker and the owner-only preview. Keep its project and URL when editing. No new Site is needed for a lesson, experiment or redesign.
 
 ## Working on the site
 
-- The homepage lives in `scripts/portfolio.mjs`. Edit the shared header and reading templates in `scripts/templates.mjs`. Navigation must work without 3D. Keep `/` for the portfolio, `/academy/` for free resources, `/paddock/` for Formula Physics, `/formula-physics/` for the driving view and `/campus/` for the optional world.
+- The homepage and family library live in `scripts/library.mjs`. The original Formula Physics homepage remains at `/studio/` in `scripts/portfolio.mjs`. Edit the shared header and reading templates in `scripts/templates.mjs`. Navigation must work without 3D. Keep `/` for the portfolio, `/academy/` for free resources, `/paddock/` for Formula Physics, `/formula-physics/` for the driving view and `/campus/` for the optional world.
 - Define lessons in `content/catalog.mjs` and the corresponding Markdown. Keep old article links and fragment identifiers. Include only public material. The search index contains every lesson.
-- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 46 searchable pages and a 404. Keep generated output out of version control.
+- Run `npm ci` and `npm run release:check` from this directory. Confirm the preview on desktop and phone. The build generates 59 searchable pages and a 404. Keep generated output out of version control.
 - The existing public site uses a separate Cloudflare Worker route. GitHub's older root application serves other paths. Preserve that fallback, the current résumé, existing URLs and the public campus until a tested cutover is approved. The public GPT Site has a pending custom domain, which is not the production route.
 - For a source-only GitHub checkout, run `node scripts/media.mjs /path/to/preview/src/assets` with a trusted export before building. The script checks each required binary against the preview manifest and refuses to clobber modified files. No external download or deployment is involved. In the full Sites checkout the media is already present.
 
@@ -135,7 +135,7 @@ Review the configured account, domain, bindings and build before running `wrangl
 
 Verify the root and www redirect, all six bookmarks listed in SOURCES.md, the PDF, /search.json, /world.js, /sitemap.xml and a legacy feed. Confirm the release header on the campus and check a mobile browser. If the launch needs to be reversed, remove only the route `devonakins.com/*` assigned to **devonakins-campus** under Workers & Pages. Leave both Custom Domains attached to **devonakins-personal**. For a later campus-only update use the previous campus deployment in Cloudflare. Recheck the homepage, feeds and downloads after rollback.
 
-The public GitHub portfolio still supplies the previous service and historical source materials. Do not overwrite that repository with this export. The current campus source belongs to the Sites project and this independent package.
+Use the campus directory in the GitHub repository for the public Worker build. The repository root continues to supply the original fallback service. Keep the owner-only preview separate.
 
 ## Orbit Lab
 
@@ -145,8 +145,14 @@ The model uses tangential departure at the nearest point and solves Kepler’s e
 
 ## Formula 33 studio
 
-The landing page presents Formula Physics and four labs with links to the full catalog and portfolio. The illustrated backdrop is static. The circuit trace samples the actual spline in games/track.js. Pause animation stops the running marker and reflected light. Motion preferences apply on load and can change during a visit.
+The /studio/ page presents Formula Physics and four labs with links to the full catalog and portfolio. The illustrated backdrop is static. The circuit trace samples the actual spline in games/track.js. Pause animation stops the running marker and reflected light. Motion preferences apply on load and can change during a visit.
 
 View in 3D loads the local Three.js bundle on demand. The studio uses its own purpose-built chassis with the race's wheel geometry. Drag to rotate, use the arrow keys to turn or tilt, or use the rotation controls. Paint changes last for the current page and do not change race handling or vehicle settings. The renderer uses WebGL2 with studio reflections or a reduced-detail software projection when WebGL2 is unavailable. Without JavaScript the secondary action links to the garage.
 
 Keep test pages outside the deployed build. Run node scripts/media.mjs and npm run release:check in campus. Check the viewer at phone widths, turn it overhead, switch paint, pause and reopen. The source retains the previous headshot for history. The build excludes it from distribution.
+
+## Family library
+
+The six launch articles in `content/library/` are rendered from Markdown. Register new titles, summaries and subject filters in `content/library.mjs`. Check the publication date, substantive claims, source links and authorship before release. The signal explorer has a static fallback. Its examples are educational and do not collect any responses. Book project pages are public descriptions only. Keep draft manuscripts outside the public repository.
+
+Images study, mind, regulation, parenthood and writing are generated illustrations for the site. They do not depict the author's home or family. Source Serif 4 is bundled with its OFL license. Reader settings use the existing local preference keys.

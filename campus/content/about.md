@@ -1,15 +1,17 @@
-Devon builds software for the web and Apple platforms. He studies how the mathematics behind secure computing can be explained, tested and taught. His independent research interests include computational cryptography and quantum information.
+I’m Devon Akins, a stay-at-home father of two boys in Central Florida. I write and build things that help people learn. A lot of what interests me starts with a question I can’t answer in one sentence.
 
-As an undergraduate research assistant at the University of Arkansas, he helped review biophysics literature and investigate models of neural systems. He also tutored mathematics and founded [The Bat Signal](/bat-signal/), a student group for mathematics and science.
+What does a kid have to remember just to get out the door in the morning? How do you explain a nerve signal without handing somebody a biology textbook? Could you teach a physics lesson by letting someone drive a car?
 
-Devon leads nonclinical operations and technology at Nona Neuropsychology. Licensed clinicians direct care. His independent research and this educational site are separate from the practice.
+[The library](/library/) is where I work through questions like those. Everything here is free to read and share by link. For the science pieces, I include the sources so you can check the explanation for yourself.
 
-## Teaching through software
+## Writing and teaching
 
-[Formula Physics](/formula-physics/) turns a racing lap into a physics exercise. Compare two cars at the same point on the circuit in [Lap replay](/lap-replay/) or use [Down the rabbit hole](/explore/) to describe the same bend with different coordinate systems.
+I’m working on [two books](/books/), including one about what it means to be a dependable man and father. My interest in teaching goes back to tutoring mathematics and founding [The Bat Signal](/bat-signal/), a student group for math and science. As an undergraduate research assistant at the University of Arkansas, I helped review biophysics literature and investigate models of neural systems.
 
-## Outside the laboratory
+## Professional work
 
-Devon is a father, a writer and the founder of ANEVUM, a family creative studio. His interests away from the screen include bonsai, chess, learning languages and the engineering of Formula One cars.
+I lead operations and technology at Nona Neuropsychology. My role is nonclinical. Licensed clinicians direct care. This is my independent educational website and writing portfolio. I don’t evaluate, diagnose or treat readers.
 
-[Explore the manuscripts](/manuscripts/) · [View the résumé](/resume/) · [Contact Devon](/contact/)
+I also develop software for the web and Apple platforms and founded ANEVUM, a family creative studio. In [the Laboratory](/laboratory/), you can try my interactive projects, including [Formula Physics](/studio/) and [Orbit Lab](/orbit-lab/).
+
+[Professional résumé](/resume/) · [Open-source work](/workshop/) · [Contact me](/contact/)

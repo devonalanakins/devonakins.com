@@ -1,3 +1,4 @@
+import { front, publishLibrary } from './library.mjs'
 import { orbitLab } from './orbit.mjs'
 import { openDoor } from './open-door.mjs'
 import { portfolio } from './portfolio.mjs'
@@ -14,7 +15,7 @@ import {
 } from 'node:fs'
 import { notes, places, profiles } from '../content/catalog.mjs'
 import { renderMarkdown } from './markdown.mjs'
-import { page, reading, home, directory, place } from './templates.mjs'
+import { page, reading, readingSettings, home, directory, place } from './templates.mjs'
 import { formula } from './formula.mjs'
 
 rmSync('dist', { recursive: true, force: true })
@@ -75,13 +76,15 @@ function emit(key, title, summary, html, opts = {}, text = '') {
   if (key === 'formula-physics' || key === 'lap-replay') scopes.push('academy','laboratory')
   if (key === 'orbit-lab') scopes.push('academy','laboratory','observatory')
   if(key.startsWith('learn/'))scopes.push('academy')
-  const label = key === 'orbit-lab' ? 'Daily challenge' : key.startsWith('learn/')?'Race challenge':
+  const label = key.startsWith('library/') ? (opts.article?'Article':'Topic') : key.startsWith('books/')?'Book':key === 'orbit-lab' ? 'Daily challenge' : key.startsWith('learn/')?'Race challenge':
     notes[key]?.[1] ||
     profiles[key]?.[0] ||
     (places[key] ? 'Destination' : 'Navigation')
   search.push({ key, title, summary, scopes, label, text })
 }
-emit('', 'Formula Physics · Portfolio and free lessons', 'Drive the Alpine Circuit, explore interactive math and physics labs, and read independent research by Devon Akins.', portfolio(), {kind:'portfolio'})
+emit('', 'Family library, books and portfolio', 'Devon Akins writes about the brain, fatherhood and everyday life at home. Explore free articles, books and interactive science lessons.', front(),{kind:'edition-index'})
+publishLibrary(emit, readingSettings)
+emit('studio', 'Formula Physics · Portfolio and free lessons', 'Drive the Alpine Circuit, explore interactive math and physics labs, and read independent research by Devon Akins.', portfolio(), {kind:'portfolio'})
 emit('open-door','The Open Door','Contact Devon, explore student resources and get involved in your community.',openDoor(),{kind:'door'},'UCF student advocacy tutoring volunteering accessibility criticism accommodations appeals feedback')
 emit('paddock', 'Formula Physics', 'Race the Alpine Circuit and explore the physics of speed.',paddock(),{kind:'paddock'})
 emit('lap-replay','Lap replay','Replay a simulated lap, compare sector times and test the effect of wing settings.',replay(),{kind:'replay'},'speed telemetry aerodynamics drag downforce physics ghost')

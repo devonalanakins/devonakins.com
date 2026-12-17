@@ -1,15 +1,11 @@
-## The Genius Idiot
+## Earlier projects
 
-**Nonfiction · In development**
+I’ve also written about learning and judgment in [The Genius Idiot](/books/the-genius-idiot/) and explored speculative fiction in [Trans Cosmic](/manuscripts/).
 
-A nonfiction manuscript about intelligence, learning and the human experience, including the role of judgment.
+## Essays and fieldnotes
 
-[About the manuscript](/books/the-genius-idiot/)
+- [The pause before you answer](/library/the-pause/)
+- [What public engineering evidence proves](/fieldnotes/public-evidence/)
+- [How two sine waves draw a curve](/fieldnotes/periodic-signals/)
 
-## Trans Cosmic
-
-**Speculative fiction · In development**
-
-No excerpt or release date has been announced here.
-
-[Browse Devon’s writing](/writing/) · [Read the journal](/journal/)
+[Browse the journal](/journal/)

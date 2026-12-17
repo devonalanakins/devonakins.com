@@ -12,6 +12,6 @@ I use worked examples and reproducible code to explain mathematical and computat
 
 Change the basis in [the lattice model](/lattice/) and compare the area of one cell. Then read [the study note’s references](/research/cryptographic-migration/#references) to see how the mathematical questions relate to published standards.
 
-## Books in progress
+## Books
 
-Read about [The Genius Idiot](/books/the-genius-idiot/) and [Trans Cosmic](/books/).
+[Current writing projects](/books/) · [Earlier manuscripts](/manuscripts/)

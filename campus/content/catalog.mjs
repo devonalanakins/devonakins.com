@@ -93,9 +93,9 @@ export const notes = {
   ],
   books: [
     'archive',
-    'Manuscript catalog',
+    'Reading room',
     'Books',
-    'Original writing and manuscripts in development.',
+    'Two books in progress and a selection of shorter pieces to read today.',
     'author nonfiction fiction',
   ],
   'books/the-genius-idiot': [
@@ -142,9 +142,9 @@ export const notes = {
   ],
   manuscripts: [
     'archive',
-    'Manuscripts in development',
+    'Earlier manuscripts',
     'The Genius Idiot & Trans Cosmic',
-    'Two works in progress, one about judgment and the other speculative fiction.',
+    'Two earlier projects, one about judgment and the other speculative fiction.',
     'philosophy book author writing intelligence',
   ],
   merit: [
@@ -216,7 +216,7 @@ export const profiles = {
   about: [
     'About Devon',
     'Devon Alan Akins',
-    'Independent software developer, researcher and writer based in Central Florida.',
+    'Father, author and independent software developer in Central Florida.',
   ],
   resume: [
     'Résumé',
