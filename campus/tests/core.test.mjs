@@ -13,7 +13,7 @@ import { renderMarkdown } from '../scripts/markdown.mjs'
 import { findPages } from '../src/search.js'
 import { places, notes, profiles } from '../content/catalog.mjs'
 const files = [
-  '',
+  '', 'studio','library','library/mind','library/parenthood','library/regulation','library/one-step','library/the-pause','library/after-the-storm','library/the-nervous-system','library/listening','library/working-memory','books/a-man-worth-becoming','books/the-green-city',
   'open-door','orbit-lab','paddock','explore','directory','campus','garage','learn/aerodynamics','learn/braking','learn/cornering','learn/telemetry',
   'formula-physics','lap-replay',
   ...Object.keys(places),

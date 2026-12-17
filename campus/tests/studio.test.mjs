@@ -19,7 +19,7 @@ test('headshot is excluded from all published pages and the bundle',()=>{
 })
 
 test('direct routes and motion controls work independently of the optional viewer bundle',()=>{
-  const d=parseHTML(readFileSync('dist/index.html','utf8')).document
+  const d=parseHTML(readFileSync('dist/studio/index.html','utf8')).document
   for(const page of ['formula-physics','garage','paddock','orbit-lab','lap-replay','explore','campus','laboratory']){
     assert.ok(d.querySelector('main a[href="/'+page+'/"]'))
   }

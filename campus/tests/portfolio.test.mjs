@@ -6,16 +6,16 @@ import { parseHTML } from 'linkedom'
 const doc = (route) => parseHTML(readFileSync('dist/' + route + '/index.html', 'utf8')).document
 const links = (el) => Array.from(el.querySelectorAll('a'), a => a.getAttribute('href'))
 
-test('portfolio is the front door and both navigation layouts expose Home and the five sections', () => {
+test('family library is the front door and both navigation layouts expose core sections', () => {
   const d = doc('')
-  assert.equal(d.querySelector('h1').textContent, 'Devon Akins')
-  const routes = ['/about/', '/academy/', '/research/', '/laboratory/', '/journal/']
+  assert.match(d.querySelector('h1').textContent, /Understanding ourselves.*Raising better generations/)
+  const routes = ['/library/', '/books/', '/laboratory/', '/about/']
   assert.deepEqual(links(d.querySelector('nav[aria-label="Main"]')), ['/', ...routes])
-  assert.deepEqual(links(d.querySelector('nav[aria-label="Site sections"]')), ['/', ...routes])
+  assert.deepEqual(links(d.querySelector('nav[aria-label="Site sections"]')), ['/', ...routes, '/research/'])
   for (const path of ['/academy/', '/about/', '/resume/', '/clock/', '/paddock/', '/campus/'])
     assert.ok(links(d.querySelector('main')).includes(path), path)
   assert.equal(d.querySelector('canvas,script[src="/start.js"],script[src="/formula.js"],script[src="/world.js"]'), null)
-  assert.match(d.querySelector('meta[property="og:image"]').content, /velocity.webp$/)
+  assert.match(d.querySelector('meta[property="og:image"]').content, /study.webp$/)
 })
 
 test('free lessons come first and both immersive destinations remain opt-in', () => {
@@ -37,6 +37,6 @@ test('search and installation identify the same site', () => {
   assert.equal(manifest.short_name, 'Devon Akins')
   const index = JSON.parse(readFileSync('dist/search.json'))
   assert.equal(index.find(x => x.key === 'paddock').title, 'Formula Physics')
-  assert.match(index.find(x => x.key === '').title, /Portfolio/)
+  assert.match(index.find(x => x.key === '').title, /portfolio/)
   for (const row of index) assert.ok(doc(row.key).querySelector('.signature[href="/"]'))
 })
